@@ -1,0 +1,104 @@
+/*
+ * Shared pieces of the landing's chrome: the handoff screen for ?prompt= links and the cookie
+ * banner. Tokens only (app/design-tokens.css, DESIGN.md).
+ */
+
+/* ---------- Handoff: on the way to the app with a prompt link ---------- */
+
+.handoff {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: var(--spacing-lg);
+  background:
+    radial-gradient(55% 75% at 12% 16%, var(--color-light-peach) 0%, transparent 70%),
+    radial-gradient(62% 70% at 94% 96%, var(--color-light-lavender) 0%, transparent 72%),
+    var(--color-paper);
+  animation: handoffIn var(--duration-base) var(--ease-standard) both;
+}
+
+@keyframes handoffIn {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---------- The cookie banner ---------- */
+
+.consent {
+  position: fixed;
+  z-index: 70;
+  right: var(--spacing-md);
+  bottom: var(--spacing-md);
+  left: var(--spacing-md);
+  display: grid;
+  gap: var(--spacing-md);
+  padding: var(--spacing-lg);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--color-ink) 6%, transparent),
+    var(--shadow-lifted);
+  color: var(--color-ink);
+  font-size: var(--text-body-sm);
+  line-height: var(--text-body-sm--line-height);
+  animation: consentIn var(--duration-slow) var(--ease-enter) both;
+}
+
+.consent[data-phase="leaving"] {
+  animation: consentOut var(--duration-base) var(--ease-exit) both;
+}
+
+@keyframes consentIn {
+  from {
+    opacity: 0;
+    transform: translateY(var(--spacing-lg));
+  }
+}
+
+@keyframes consentOut {
+  to {
+    opacity: 0;
+    transform: translateY(var(--spacing-lg));
+  }
+}
+
+.consentText {
+  margin: 0;
+  color: var(--color-ink-2);
+  text-wrap: pretty;
+}
+
+.consentLink {
+  color: var(--color-indigo);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.consentActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--spacing-sm);
+}
+
+@media (min-width: 640px) {
+  .consent {
+    left: auto;
+    right: var(--l-margin, var(--spacing-xl));
+    bottom: var(--spacing-lg);
+    /* 420px: the narrowest dialog in the kit. */
+    width: calc(var(--spacing-xxxl) * 6 + var(--spacing-lg) + var(--spacing-sm));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .handoff,
+  .consent,
+  .consent[data-phase="leaving"] {
+    animation: none;
+  }
+}

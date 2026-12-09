@@ -1,0 +1,741 @@
+/* Chapter 07, Iconography: library candidates, the recommended set in use, the retired set. Tokens only. */
+
+/* ---------- 7.1 Side by side ---------- */
+
+.matrixWrap {
+  overflow-x: auto;
+}
+
+.matrix {
+  display: grid;
+  column-gap: var(--spacing-xxs);
+  min-width: calc(var(--spacing-xxxl) * 14);
+  font-size: var(--text-caption);
+  color: var(--color-ink);
+}
+
+.mCorner {
+  border-bottom: 1px solid var(--color-ink);
+}
+
+.mLib {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: var(--spacing-xs);
+  padding-bottom: var(--spacing-xs);
+  border-bottom: 1px solid var(--color-ink);
+  font-size: var(--text-label);
+  font-weight: 600;
+  font-stretch: 112%;
+  white-space: nowrap;
+}
+
+.mLib em {
+  font-size: var(--text-caption);
+  font-style: normal;
+  font-weight: 500;
+  font-stretch: 100%;
+  color: var(--color-indigo);
+}
+
+.mLibPick {
+  border-bottom-color: var(--color-indigo);
+}
+
+.mCornerNote {
+  display: flex;
+  align-items: center;
+  padding-block: var(--spacing-sm);
+  border-bottom: 1px solid var(--color-rule-strong);
+  color: var(--color-ink-2);
+}
+
+.mVar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-sm) var(--spacing-xxs);
+  border-bottom: 1px solid var(--color-rule-strong);
+  color: var(--color-ink-2);
+  text-align: center;
+  line-height: var(--text-caption--line-height);
+}
+
+.mVarPick {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.mConcept {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-right: var(--spacing-xs);
+  border-top: 1px solid var(--color-rule);
+  font-size: var(--text-label);
+  font-weight: 500;
+  line-height: var(--text-label--line-height);
+}
+
+.mConcept small {
+  font-size: var(--text-caption);
+  font-weight: 400;
+  color: var(--color-ink-2);
+}
+
+.mPaper,
+.mTint {
+  display: grid;
+  place-items: center;
+  height: calc(var(--spacing-xl) + var(--spacing-sm));
+  border-top: 1px solid var(--color-rule);
+}
+
+.mTint {
+  background: var(--color-mist);
+}
+
+/* ---------- 7.1 The five libraries ---------- */
+
+.libs {
+  display: grid;
+  border-top: 1px solid var(--color-ink);
+}
+
+.lib {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--spacing-xl);
+  align-items: start;
+  padding-block: var(--spacing-xl);
+  border-bottom: 1px solid var(--color-rule);
+}
+
+.libStage {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--spacing-md);
+  min-height: calc(var(--spacing-xxl) * 3);
+  padding: var(--spacing-lg);
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-ink) 6%, transparent);
+}
+
+.libRow {
+  display: grid;
+  gap: var(--spacing-xs);
+}
+
+.libRowName {
+  font-size: var(--text-caption);
+  color: var(--color-ink-2);
+}
+
+.libIcons {
+  display: flex;
+  justify-content: space-between;
+  color: var(--color-ink);
+}
+
+.libMain {
+  display: grid;
+  gap: var(--spacing-xs);
+}
+
+.libTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.pickTag {
+  padding: var(--spacing-xxs) var(--spacing-sm);
+  border-radius: var(--radius-pill);
+  background: var(--color-indigo-soft);
+  color: var(--color-indigo-deep);
+  font-size: var(--text-caption);
+  font-weight: 600;
+  line-height: var(--text-caption--line-height);
+}
+
+.feel {
+  margin: 0;
+  font-size: var(--text-body-sm);
+  color: var(--color-ink-2);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--spacing-xs) var(--spacing-md);
+  margin: var(--spacing-sm) 0 0;
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+}
+
+.facts dt {
+  color: var(--color-ink-2);
+}
+
+.facts dd {
+  margin: 0;
+  color: var(--color-ink);
+}
+
+.facts dd b {
+  font-weight: 600;
+}
+
+.libVerdict {
+  display: grid;
+  gap: var(--spacing-xs);
+}
+
+.vHead {
+  margin: 0;
+  font-size: var(--text-caption);
+  color: var(--color-ink-2);
+}
+
+.vList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vPro,
+.vCon {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--spacing-xs);
+  align-items: start;
+  padding-block: var(--spacing-xs);
+  border-top: 1px solid var(--color-rule);
+  font-size: var(--text-body-sm);
+  line-height: var(--text-body-sm--line-height);
+}
+
+.vPro svg,
+.vCon svg {
+  margin-top: var(--spacing-xxs);
+}
+
+.vCon {
+  color: var(--color-ink-2);
+}
+
+.libPick .libStage {
+  box-shadow: 0 0 0 1.5px var(--color-indigo);
+}
+
+/* ---------- 7.1 Recommendation ---------- */
+
+.pick {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: var(--spacing-xxl);
+  padding: var(--spacing-xxl);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.pickMain {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.pickLabel {
+  font-size: var(--text-label);
+  font-weight: 600;
+  color: var(--color-indigo);
+}
+
+.pickName {
+  margin: 0;
+}
+
+.pickLead {
+  margin: 0;
+  color: var(--color-ink-2);
+}
+
+.pickSpecimen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-md);
+  margin-top: auto;
+  padding-top: var(--spacing-lg);
+  color: var(--color-ink);
+}
+
+.pickWhy {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: why;
+}
+
+.pickWhy li {
+  position: relative;
+  padding: var(--spacing-md) 0 var(--spacing-md) var(--spacing-xl);
+  border-top: 1px solid var(--color-rule);
+  font-size: var(--text-body-sm);
+  line-height: var(--text-body-sm--line-height);
+  color: var(--color-ink-2);
+  counter-increment: why;
+}
+
+.pickWhy li:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.pickWhy li::before {
+  content: counter(why);
+  position: absolute;
+  left: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink);
+}
+
+.pickWhy li b {
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.pickWhy .runner {
+  margin-top: var(--spacing-xs);
+  padding: var(--spacing-md) var(--spacing-lg);
+  border-top: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-paper);
+}
+
+.pickWhy .runner::before {
+  content: none;
+}
+
+/* ---------- 7.2 In use ---------- */
+
+.useGrid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--spacing-lg);
+}
+
+.span5 {
+  grid-column: span 5;
+}
+
+.span6 {
+  grid-column: span 6;
+}
+
+.span7 {
+  grid-column: span 7;
+}
+
+.span12 {
+  grid-column: span 12;
+}
+
+.fig {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  min-width: 0;
+  margin: 0;
+}
+
+.figStage {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(var(--spacing-xxl) * 2);
+  padding: var(--spacing-xl);
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-ink) 7%, transparent);
+}
+
+.figPaper {
+  background: var(--color-paper);
+}
+
+.figFlush {
+  padding: 0;
+}
+
+.figCap {
+  max-width: 46em;
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  color: var(--color-ink-2);
+}
+
+.figCap b {
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.btnBlock {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--spacing-xl);
+  align-items: center;
+  width: 100%;
+}
+
+.btnRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-md);
+}
+
+.anno {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: var(--spacing-xs) var(--spacing-lg);
+  margin: 0;
+  font-size: var(--text-caption);
+}
+
+.anno dt {
+  color: var(--color-ink-2);
+}
+
+.anno dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.nav {
+  width: 100%;
+  max-width: calc(var(--spacing-xxxl) * 4);
+}
+
+.navFoot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xxs);
+}
+
+.navFoot span {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-xs) var(--spacing-sm);
+  font-size: var(--text-label);
+  font-weight: 500;
+  color: var(--color-ink-2);
+}
+
+.list {
+  width: 100%;
+}
+
+.tile {
+  display: grid;
+  place-items: center;
+  width: calc(var(--spacing-xl) + var(--spacing-xs));
+  height: calc(var(--spacing-xl) + var(--spacing-xs));
+  border-radius: var(--radius-sm);
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+.listMore {
+  display: grid;
+  place-items: center;
+  color: var(--color-ink-2);
+}
+
+.stages {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--spacing-sm);
+}
+
+.stage {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  padding: var(--spacing-xs) var(--spacing-md) var(--spacing-xs) var(--spacing-sm);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  box-shadow: 0 0 0 1px var(--color-rule);
+  font-size: var(--text-label);
+  font-weight: 500;
+  color: var(--color-ink);
+}
+
+.stageNow {
+  background: var(--color-indigo);
+  box-shadow: none;
+  color: var(--color-on-indigo);
+}
+
+/* ---------- 7.2 Weight beside Archivo ---------- */
+
+.weights {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--spacing-lg);
+}
+
+.weight {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  margin: 0;
+}
+
+.weightStage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  padding: var(--spacing-xl);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-ink) 7%, transparent);
+  color: var(--color-ink);
+}
+
+.weightPick .weightStage {
+  box-shadow: 0 0 0 1.5px var(--color-ink);
+}
+
+.wSm,
+.wMd {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+
+.wSm {
+  font-size: var(--text-body-sm);
+  line-height: var(--text-body-sm--line-height);
+}
+
+.wMd {
+  font-size: var(--text-body-md);
+  line-height: var(--text-body-md--line-height);
+}
+
+.weightCap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xxs);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  color: var(--color-ink-2);
+}
+
+.weightCap b {
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.weightSpec {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: var(--spacing-xl);
+  align-items: start;
+  margin-top: var(--spacing-xl);
+}
+
+.mag {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  margin: 0;
+}
+
+.magStage {
+  display: grid;
+  gap: var(--spacing-lg);
+  padding: var(--spacing-xl);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-ink) 7%, transparent);
+}
+
+.magPair {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--spacing-xs) * 4);
+  color: var(--color-ink);
+}
+
+.magWord {
+  font-size: calc(var(--text-body-sm) * 4);
+  font-weight: 400;
+  line-height: 1;
+}
+
+.magSpec {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--spacing-xs) var(--spacing-lg);
+  margin: 0;
+  padding-top: var(--spacing-md);
+  border-top: 1px solid var(--color-rule);
+  font-size: var(--text-caption);
+}
+
+.magSpec dt {
+  color: var(--color-ink-2);
+}
+
+.magSpec dd {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* ---------- 7.2 Colour ---------- */
+
+.cRow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-lg);
+}
+
+.cItem,
+.cDuo {
+  display: grid;
+  place-items: center;
+}
+
+.c_ink {
+  color: var(--color-ink);
+}
+
+.c_ink2 {
+  color: var(--color-ink-2);
+}
+
+.c_accent {
+  color: var(--color-ink-2);
+}
+
+.c_accent .cItem:nth-child(2) {
+  width: calc(var(--spacing-xxl) + var(--spacing-xs));
+  height: calc(var(--spacing-xxl) + var(--spacing-xs));
+  border-radius: var(--radius-full);
+  background: var(--color-indigo);
+  color: var(--color-on-indigo);
+}
+
+.c_many .cItem:nth-child(1) {
+  color: var(--color-indigo);
+}
+
+.c_many .cItem:nth-child(2) {
+  color: var(--color-rim);
+}
+
+.c_many .cItem:nth-child(3) {
+  color: var(--color-viz-2);
+}
+
+.c_many .cItem:nth-child(4) {
+  color: var(--color-viz-4);
+}
+
+.c_marks .cItem:nth-child(1) {
+  color: var(--color-mark-lime);
+}
+
+.c_marks .cItem:nth-child(2) {
+  color: var(--color-mark-lilac);
+}
+
+.c_marks .cItem:nth-child(3) {
+  color: var(--color-band-orange);
+}
+
+.c_duo .cDuo {
+  width: calc(var(--spacing-xxl) + var(--spacing-xs));
+  height: calc(var(--spacing-xxl) + var(--spacing-xs));
+  border-radius: var(--radius-full);
+  background: var(--color-indigo-soft);
+  color: var(--color-indigo);
+}
+
+/* ---------- 7.3 Retired ---------- */
+
+.retired {
+  padding: var(--spacing-lg) var(--spacing-xl) var(--spacing-xl);
+  border-radius: var(--radius-lg);
+  background: var(--color-mist);
+}
+
+.retiredHead {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-md);
+  font-size: var(--text-caption);
+  color: var(--color-ink-2);
+}
+
+.retiredTag {
+  padding: var(--spacing-xxs) var(--spacing-sm);
+  border-radius: var(--radius-pill);
+  box-shadow: inset 0 0 0 1px var(--color-ink-2);
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.retiredGrid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  column-gap: var(--spacing-lg);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.retiredGrid li {
+  display: grid;
+  grid-template-columns: auto auto auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--spacing-xs);
+  padding-block: var(--spacing-xs);
+  border-bottom: 1px solid var(--color-rule);
+  font-size: var(--text-caption);
+}
+
+.retiredGrid code {
+  overflow: hidden;
+  font-weight: 500;
+  color: var(--color-ink-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.old,
+.to {
+  display: grid;
+  color: var(--color-ink-3);
+}
+
+.new {
+  display: grid;
+  color: var(--color-ink);
+}

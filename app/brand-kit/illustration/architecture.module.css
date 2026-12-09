@@ -1,0 +1,379 @@
+/* The architecture diagram and the diagram vocabulary. Drawing style: ink on paper. */
+
+.diagram {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  color: var(--color-ink);
+}
+
+.flow {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 26px;
+  align-items: stretch;
+}
+
+.col {
+  position: relative;
+  display: flex;
+  min-width: 0;
+}
+
+.box {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  padding: 14px 13px 16px;
+  border: 1.3px solid var(--color-ink);
+  background: var(--color-surface);
+}
+
+.box::before {
+  content: "";
+  position: absolute;
+  inset: 5px -7px -7px 5px;
+  z-index: -1;
+  border: 1px solid var(--color-ink);
+  background: var(--color-sheet-rule);
+}
+
+.tall {
+  flex: 1;
+}
+
+.boxHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.stage {
+  font-size: 12px;
+  color: var(--color-ink-2);
+}
+
+.name {
+  font-size: var(--text-label);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.note {
+  font-size: var(--text-caption);
+  line-height: 1.4;
+  color: var(--color-ink-2);
+}
+
+.verdicts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.verdicts u {
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+
+.verdicts i {
+  padding: 0 7px;
+  border-radius: var(--radius-pill);
+  box-shadow: inset 0 0 0 1px var(--color-ink);
+  font-style: normal;
+}
+
+.verdicts s {
+  text-decoration-thickness: 1.5px;
+}
+
+.pair {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 22px;
+  width: 100%;
+}
+
+.pair .box {
+  padding-bottom: 14px;
+}
+
+/* the flow arrow between columns */
+.arrow {
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 4px);
+  width: 18px;
+  height: 1px;
+  background: var(--color-ink);
+}
+
+.arrow::after,
+.arrowSolo::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: -3.5px;
+  width: 7px;
+  height: 7px;
+  border-top: 1px solid var(--color-ink);
+  border-right: 1px solid var(--color-ink);
+  transform: rotate(45deg);
+  transform-origin: 70% 30%;
+}
+
+.outputs {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 26px;
+  margin-top: 30px;
+}
+
+.output {
+  position: relative;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-ink);
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--color-ink-2);
+}
+
+.output::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -31px;
+  width: 1px;
+  height: 30px;
+  background: var(--color-ink);
+}
+
+.output::after {
+  content: "";
+  position: absolute;
+  left: calc(50% - 3px);
+  top: -4px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-ink);
+}
+
+.output span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.output b {
+  font-size: var(--text-caption);
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.loop {
+  position: relative;
+  height: 40px;
+  margin: 18px calc((100% - 156px) / 14) 0;
+  border: 1px dashed var(--color-ink-2);
+  border-top: 0;
+}
+
+.loop::before {
+  content: "";
+  position: absolute;
+  left: -4px;
+  top: -2px;
+  width: 7px;
+  height: 7px;
+  border-top: 1px solid var(--color-ink-2);
+  border-left: 1px solid var(--color-ink-2);
+  transform: rotate(45deg);
+}
+
+.loopLabel {
+  position: absolute;
+  left: 50%;
+  bottom: -10px;
+  padding: 0 14px;
+  transform: translateX(-50%);
+  background: var(--color-paper);
+  font-size: var(--text-label);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.astra {
+  margin-top: 40px;
+}
+
+.ticks {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 26px;
+}
+
+.ticks i {
+  justify-self: center;
+  width: 1px;
+  height: 18px;
+  background: var(--color-ink);
+}
+
+.astraBar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  border: 1.3px solid var(--color-ink);
+  background:
+    repeating-linear-gradient(90deg, transparent 0 23px, var(--color-sheet-rule) 23px 24px),
+    var(--color-sheet);
+  font-size: var(--text-body-sm);
+  color: var(--color-ink-2);
+}
+
+.astraBar b {
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+/* ---------- Vocabulary ---------- */
+
+.vocab {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.vocab figure {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+}
+
+.vocab figcaption {
+  font-size: var(--text-caption);
+  line-height: 1.45;
+  color: var(--color-ink-2);
+}
+
+.vocab figcaption b {
+  display: block;
+  margin-bottom: 2px;
+  font-size: var(--text-body-sm);
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.vStage {
+  position: relative;
+  z-index: 0;
+  display: grid;
+  place-items: center;
+  height: 150px;
+  padding: 20px;
+  border-radius: var(--radius-lg);
+  background: var(--color-paper);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-ink) 7%, transparent);
+}
+
+.mini {
+  width: 132px;
+}
+
+.vFlow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.vFlow i,
+.vPair i {
+  display: block;
+  width: 44px;
+  height: 34px;
+  border: 1.3px solid var(--color-ink);
+  background: var(--color-surface);
+}
+
+.arrowSolo {
+  position: relative;
+  display: block;
+  width: 40px;
+  height: 1px;
+  background: var(--color-ink);
+}
+
+.vPair {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-right: 16px;
+}
+
+.vPair::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 17px;
+  bottom: 17px;
+  width: 10px;
+  border: 1px solid var(--color-ink);
+  border-left: 0;
+}
+
+.vLoop {
+  position: relative;
+  width: 120px;
+  height: 40px;
+  border: 1px dashed var(--color-ink-2);
+  border-top: 0;
+}
+
+.vLoop::before {
+  content: "";
+  position: absolute;
+  left: -4px;
+  top: -2px;
+  width: 7px;
+  height: 7px;
+  border-top: 1px solid var(--color-ink-2);
+  border-left: 1px solid var(--color-ink-2);
+  transform: rotate(45deg);
+}
+
+.vBand {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1.3px solid var(--color-ink);
+  background:
+    repeating-linear-gradient(90deg, transparent 0 11px, var(--color-sheet-rule) 11px 12px),
+    var(--color-sheet);
+  font-size: var(--text-caption);
+  font-weight: 600;
+}
+
+/* the bracket joining a pair to the next arrow */
+.join {
+  position: absolute;
+  top: 25%;
+  bottom: 25%;
+  left: calc(100% + 1px);
+  width: 4px;
+  border: 1px solid var(--color-ink);
+  border-left: 0;
+}

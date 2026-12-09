@@ -1,0 +1,309 @@
+/* Applications page: layout beside the frames and the small pictures in the rules. Tokens only. */
+
+.below {
+  margin-top: 12px;
+}
+
+.emailSide {
+  display: grid;
+  align-content: start;
+  gap: 48px;
+}
+
+.statSide {
+  display: grid;
+  align-content: start;
+  gap: 40px;
+}
+
+.foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 64px;
+}
+
+.g_mist {
+  background: var(--color-mist);
+}
+
+.g_indigo {
+  background: var(--color-indigo);
+}
+
+.g_sheet {
+  background: var(--color-sheet);
+}
+
+.g_paper {
+  background: var(--color-paper);
+}
+
+/* Page strips */
+
+.strip {
+  display: grid;
+  width: 104px;
+  height: 150px;
+  overflow: hidden;
+  border-radius: var(--radius-xs);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-ink) 10%, transparent);
+}
+
+.stripBand {
+  min-height: 0;
+}
+
+.stripSplit {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+/* Mini card */
+
+.miniCard {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  width: 200px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  font-size: 13px;
+  text-align: left;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--color-ink) 6%, transparent),
+    0 20px 40px -24px color-mix(in srgb, var(--color-ink) 35%, transparent);
+}
+
+.miniCardTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
+.miniCard mark,
+.miniCard > span:last-child {
+  font-stretch: 112%;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.miniCard > span:last-child {
+  padding: 5px 12px 6px 9px;
+}
+
+.miniCard > span:last-child b {
+  font-size: 10px;
+}
+
+.badHype {
+  max-width: 11em;
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  background: linear-gradient(90deg, var(--color-light-rose), var(--color-light-peach));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Mini slides */
+
+.miniSlide {
+  display: grid;
+  place-items: center;
+  width: 208px;
+  height: 117px;
+  padding: 14px;
+  overflow: hidden;
+  border-radius: var(--radius-xs);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-ink) 10%, transparent);
+}
+
+.miniLine {
+  font-stretch: 125%;
+  font-size: 19px;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  text-align: left;
+  justify-self: start;
+}
+
+.miniBullets {
+  display: grid;
+  justify-self: stretch;
+  gap: 7px;
+  text-align: left;
+}
+
+.miniBullets b {
+  font-size: 12px;
+}
+
+.miniBullets i {
+  position: relative;
+  height: 5px;
+  margin-left: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--color-neutral-300);
+}
+
+.miniBullets i::before {
+  content: "";
+  position: absolute;
+  left: -10px;
+  top: 0;
+  width: 5px;
+  height: 5px;
+  border-radius: var(--radius-full);
+  background: var(--color-ink);
+}
+
+.miniBullets i:nth-child(odd) {
+  margin-right: 30px;
+}
+
+.miniPiece {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  font-stretch: 112%;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.miniPiece > span {
+  padding: 4px 10px 5px 8px;
+}
+
+.miniPiece b {
+  font-size: 9px;
+}
+
+.miniCaps {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Social */
+
+.miniNum {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  color: var(--color-indigo);
+}
+
+.miniQuote {
+  max-width: 13em;
+  font-size: var(--text-body-lg);
+  font-style: italic;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.miniSplit {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 100%;
+  height: 100%;
+  margin: -20px;
+  width: calc(100% + 40px);
+  height: calc(100% + 40px);
+}
+
+.miniLineV {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--color-line);
+  box-shadow: 0 0 12px 2px color-mix(in srgb, var(--color-line) 60%, transparent);
+}
+
+.miniCross > span:first-child {
+  padding-right: 0.22em;
+}
+
+.miniCross > span:last-child {
+  padding-left: 0.2em;
+}
+
+.miniCross {
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 28px;
+  letter-spacing: -0.045em;
+  line-height: 1;
+}
+
+.miniPaint {
+  font-stretch: 125%;
+  font-size: 30px;
+  letter-spacing: -0.04em;
+  color: var(--color-light-peach);
+}
+
+/* Build sheet */
+
+.miniBand {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  margin: -20px;
+  width: calc(100% + 40px);
+  height: calc(100% + 40px);
+  background: var(--color-band-orange);
+  color: var(--color-on-band);
+  font-stretch: 125%;
+  font-size: var(--text-display-sm);
+  letter-spacing: -0.035em;
+}
+
+.miniBandBad {
+  color: var(--color-on-indigo);
+}
+
+.miniSheet {
+  position: relative;
+  width: 170px;
+  height: 120px;
+  border: 1px solid var(--color-sheet-rule);
+  background:
+    linear-gradient(90deg, transparent 0 calc(20% + 70px), var(--color-sheet-rule) calc(20% + 70px) calc(20% + 71px), transparent 0),
+    linear-gradient(180deg, transparent 0 16px, var(--color-sheet-rule) 16px 17px, transparent 0),
+    var(--color-sheet);
+}
+
+.miniSheet i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 18px;
+  background: var(--color-band-orange);
+}
+
+.miniOrangeButton {
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 22px;
+  border-radius: var(--radius-pill);
+  background: var(--color-band-orange);
+  color: var(--color-on-band);
+  font-size: var(--text-button);
+  font-weight: 600;
+}

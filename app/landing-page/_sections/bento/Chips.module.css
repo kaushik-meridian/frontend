@@ -1,0 +1,160 @@
+/*
+ * Inline product chips. Sized in ems, so they follow the line they sit in: about the
+ * height of the capitals, sitting on the baseline like a word. Tokens only.
+ */
+
+.chip {
+  --hair: calc(var(--spacing-xxs) / 4);
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 0.8em;
+  margin: 0 0.04em;
+  /* Centred on the x-height, like a word's own middle. */
+  vertical-align: middle;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  font-stretch: 100%;
+  letter-spacing: 0;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* ---------- The prompt ---------- */
+
+.prompt {
+  width: 2.3em;
+  padding: 0 0.09em 0 0.3em;
+  justify-content: space-between;
+}
+
+.caret {
+  width: calc(var(--hair) * 2);
+  height: 0.34em;
+  border-radius: var(--radius-pill);
+  background: var(--color-indigo);
+  animation: blink calc(var(--duration-scene) * 1.6) steps(1, end) infinite;
+}
+
+.send {
+  display: grid;
+  place-items: center;
+  width: 0.62em;
+  height: 0.62em;
+  border-radius: var(--radius-full);
+  background: var(--color-indigo);
+  color: var(--color-on-indigo);
+}
+
+.send svg {
+  width: 0.3em;
+  height: 0.3em;
+}
+
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+/* ---------- A launched product: a real showcase screen ---------- */
+
+.product {
+  width: 1.5em;
+  overflow: hidden;
+  border-radius: calc(var(--radius-md) * 0.9);
+  background: var(--color-neutral-100);
+  box-shadow:
+    0 0 0 var(--hair) color-mix(in srgb, var(--color-ink) 8%, transparent),
+    0 0.3em 0.5em -0.3em color-mix(in srgb, var(--color-ink) 28%, transparent);
+}
+
+.shot {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+  opacity: 0;
+  transition: opacity var(--duration-slow) var(--ease-standard);
+}
+
+.shot[data-on] {
+  opacity: 1;
+}
+
+/* ---------- The verdicts ---------- */
+
+.verdicts {
+  padding: 0 0.14em;
+}
+
+.vMarks {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.22em;
+  font-size: max(0.28em, calc(var(--text-caption) * 0.8));
+  font-weight: 600;
+}
+
+.vBuild,
+.vDefer,
+.vKill {
+  display: inline-flex;
+  align-items: center;
+  height: 1.75em;
+  padding: 0 0.6em;
+  color: var(--color-on-mark);
+}
+
+.vBuild {
+  padding: 0 0.42em;
+  background: var(--color-mark-lime);
+}
+
+.vDefer {
+  border-radius: var(--radius-pill);
+  background: var(--color-mark-lilac);
+}
+
+.vKill {
+  border-radius: var(--radius-pill);
+  background: var(--color-ink);
+  color: var(--color-surface);
+}
+
+/* ---------- The date's weeks ---------- */
+
+.date {
+  align-items: flex-end;
+  gap: 0.045em;
+  width: 1.5em;
+  padding: 0.2em 0.24em;
+}
+
+.date i {
+  flex: 1;
+  border-radius: calc(var(--radius-xs) / 2);
+  background: color-mix(in srgb, var(--color-ink) 16%, transparent);
+}
+
+.date .weekNow {
+  background: var(--color-indigo);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .caret {
+    animation: none;
+  }
+
+  .shot {
+    transition: none;
+  }
+}

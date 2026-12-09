@@ -1,0 +1,441 @@
+/*
+ * Feedback. Tokens only. Success is lime, waiting is lilac, info is indigo
+ * soft, error is error red: the marks keep their meaning inside the app.
+ */
+
+.glyph {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-full);
+}
+
+.g_success {
+  background: var(--color-mark-lime);
+  color: var(--color-on-mark);
+}
+
+.g_waiting {
+  background: var(--color-mark-lilac);
+  color: var(--color-on-mark);
+}
+
+.g_info {
+  background: var(--color-indigo);
+  color: var(--color-on-indigo);
+}
+
+.g_error {
+  background: var(--color-error);
+  color: var(--color-on-error);
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  margin: -4px -6px -4px 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-ink-2);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+
+.close:hover {
+  background: color-mix(in srgb, var(--color-ink) 7%, transparent);
+  color: var(--color-ink);
+}
+
+.close:focus-visible {
+  outline: 2px solid var(--color-indigo);
+  outline-offset: 0;
+}
+
+/* ---------- Toast ---------- */
+
+.toast {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-sm);
+  width: 380px;
+  max-width: 100%;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--color-ink) 7%, transparent),
+    0 24px 48px -20px color-mix(in srgb, var(--color-ink) 38%, transparent);
+}
+
+.toastText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding-top: 2px;
+}
+
+.toastTitle {
+  font-size: var(--text-body-sm);
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.toastBody {
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  color: var(--color-ink-2);
+}
+
+.toastAction {
+  flex: none;
+  height: 28px;
+  margin-top: -2px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-indigo-deep);
+  font: inherit;
+  font-size: var(--text-label);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.toastAction:hover {
+  background: var(--color-indigo-50);
+}
+
+.stack {
+  position: absolute;
+  right: 24px;
+  bottom: 24px;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.stack > * {
+  pointer-events: auto;
+}
+
+.enter {
+  animation: toastIn var(--duration-slow) var(--ease-enter) both;
+}
+
+.leave {
+  animation: toastOut var(--duration-base) var(--ease-exit) both;
+}
+
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+}
+
+@keyframes toastOut {
+  to {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* ---------- Banner ---------- */
+
+.banner {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-sm);
+  padding: 16px 18px;
+  border-radius: var(--radius-md);
+  color: var(--color-ink);
+  font-size: var(--text-body-sm);
+  line-height: 1.45;
+}
+
+.b_info {
+  background: var(--color-indigo-soft);
+}
+
+.b_success {
+  background: color-mix(in srgb, var(--color-mark-lime) 38%, var(--color-surface));
+}
+
+.b_waiting {
+  background: color-mix(in srgb, var(--color-mark-lilac) 45%, var(--color-surface));
+}
+
+.b_error {
+  background: color-mix(in srgb, var(--color-error) 7%, var(--color-surface));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-error) 35%, transparent);
+}
+
+.bannerText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding-top: 1px;
+}
+
+.bannerTitle {
+  font-weight: 600;
+}
+
+.b_error .bannerTitle {
+  color: var(--color-error);
+}
+
+.bannerAction {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  align-self: center;
+}
+
+/* ---------- Tooltip ---------- */
+
+.tipWrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.tip {
+  position: absolute;
+  z-index: 10;
+  width: max-content;
+  max-width: 240px;
+  padding: 7px 11px;
+  border-radius: var(--radius-sm);
+  background: var(--color-ink);
+  color: var(--color-surface);
+  font-size: var(--text-caption);
+  font-weight: 500;
+  line-height: 1.35;
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    opacity var(--duration-fast) var(--ease-standard),
+    transform var(--duration-fast) var(--ease-standard);
+}
+
+.tip::after {
+  content: "";
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: inherit;
+  transform: rotate(45deg);
+}
+
+.tip_top {
+  bottom: calc(100% + 10px);
+  left: 50%;
+  transform: translate(-50%, 4px);
+}
+
+.tip_top::after {
+  top: 100%;
+  left: 50%;
+  margin: -4px 0 0 -4px;
+}
+
+.tip_bottom {
+  top: calc(100% + 10px);
+  left: 50%;
+  transform: translate(-50%, -4px);
+}
+
+.tip_bottom::after {
+  bottom: 100%;
+  left: 50%;
+  margin: 0 0 -4px -4px;
+}
+
+.tip_right {
+  left: calc(100% + 10px);
+  top: 50%;
+  transform: translate(-4px, -50%);
+}
+
+.tip_right::after {
+  right: 100%;
+  top: 50%;
+  margin: -4px -4px 0 0;
+}
+
+.tip_left {
+  right: calc(100% + 10px);
+  top: 50%;
+  transform: translate(4px, -50%);
+}
+
+.tip_left::after {
+  left: 100%;
+  top: 50%;
+  margin: -4px 0 0 -4px;
+}
+
+.tipWrap:hover .tip,
+.tipWrap:focus-within .tip,
+.tipOpen .tip {
+  opacity: 1;
+}
+
+.tipWrap:hover .tip_top,
+.tipWrap:focus-within .tip_top,
+.tipOpen .tip_top,
+.tipWrap:hover .tip_bottom,
+.tipWrap:focus-within .tip_bottom,
+.tipOpen .tip_bottom {
+  transform: translate(-50%, 0);
+}
+
+.tipWrap:hover .tip_left,
+.tipWrap:focus-within .tip_left,
+.tipOpen .tip_left,
+.tipWrap:hover .tip_right,
+.tipWrap:focus-within .tip_right,
+.tipOpen .tip_right {
+  transform: translate(0, -50%);
+}
+
+/* ---------- Progress ---------- */
+
+.progress {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
+.progressHead {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: var(--text-label);
+  font-weight: var(--text-label--font-weight);
+}
+
+.progressDetail {
+  font-weight: 400;
+  color: var(--color-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.track {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--color-neutral-100);
+}
+
+.fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: var(--color-indigo);
+  transition: width var(--duration-slow) var(--ease-standard);
+}
+
+.indeterminate {
+  width: 36%;
+  animation: slide 1.6s var(--ease-standard) infinite;
+}
+
+@keyframes slide {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(290%);
+  }
+}
+
+.progressOnIndigo .track {
+  background: color-mix(in srgb, var(--color-on-indigo) 24%, transparent);
+}
+
+.progressOnIndigo .fill {
+  background: var(--color-on-indigo);
+}
+
+.progressOnIndigo .progressDetail {
+  color: color-mix(in srgb, var(--color-on-indigo) 80%, transparent);
+}
+
+.segments {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 4px;
+  width: 100%;
+}
+
+.segments span {
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--color-neutral-100);
+}
+
+.segments .segDone {
+  background: var(--color-ink);
+}
+
+.segments .segNow {
+  background: var(--color-indigo);
+}
+
+/* ---------- Skeleton ---------- */
+
+.skeleton {
+  display: block;
+  flex: none;
+  border-radius: var(--radius-xs);
+  background:
+    linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--color-surface) 70%, transparent) 50%, transparent 100%) 0 0 / 200% 100% no-repeat,
+    var(--color-neutral-100);
+  animation: shimmer 1.8s linear infinite;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 150% 0, 0 0;
+  }
+  to {
+    background-position: -50% 0, 0 0;
+  }
+}
+
+.skelLines {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton,
+  .indeterminate,
+  .enter,
+  .leave {
+    animation: none;
+  }
+
+  .indeterminate {
+    width: 100%;
+    opacity: 0.45;
+  }
+}

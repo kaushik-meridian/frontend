@@ -1,0 +1,309 @@
+/*
+ * The Edit: a white product card (DESIGN.md, Product pieces) holding a sample run.
+ * Tokens only; the few local values are derived from tokens.
+ */
+
+.card {
+  --hair: calc(var(--spacing-xxs) / 4);
+  --dot: calc(var(--spacing-xs) * 0.75);
+  --strike: calc(var(--spacing-xxs) / 2);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xl);
+  width: 100%;
+  padding: calc(var(--spacing-xl) + var(--spacing-xxs) / 2) calc(var(--spacing-xl) + var(--spacing-xxs));
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-card);
+}
+
+/* ---------- Head: what this is, what Astra is doing, and the Example label ---------- */
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+}
+
+.headText {
+  display: grid;
+  gap: var(--spacing-xxs);
+}
+
+.kicker {
+  font-size: var(--text-label);
+  font-weight: var(--text-label--font-weight);
+  line-height: var(--text-label--line-height);
+  color: var(--color-ink-2);
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  color: var(--color-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.dot {
+  flex: none;
+  width: var(--dot);
+  height: var(--dot);
+  border-radius: var(--radius-full);
+  background: var(--color-mark-lime);
+  box-shadow: 0 0 0 var(--hair) color-mix(in srgb, var(--color-ink) 28%, transparent);
+}
+
+.card[data-phase="reading"] .dot {
+  background: var(--color-indigo);
+  box-shadow: none;
+  animation: breathe calc(var(--duration-scene) * 2) var(--ease-standard) infinite;
+}
+
+.card[data-phase="reading"] .done,
+.card[data-phase="done"] .reading {
+  display: none;
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* ---------- The stage: the idea as typed and what was kept, in one cell ---------- */
+
+.stage {
+  display: grid;
+  min-height: 0;
+}
+
+.typed,
+.kept {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.typed {
+  pointer-events: none;
+  font-stretch: 125%;
+  font-size: var(--text-title-lg);
+  font-weight: 400;
+  line-height: 1.36;
+  letter-spacing: var(--text-display-sm--letter-spacing);
+  text-wrap: pretty;
+}
+
+.group {
+  white-space: nowrap;
+}
+
+.token {
+  position: relative;
+  display: inline-block;
+  opacity: 0;
+}
+
+.strike {
+  position: absolute;
+  left: 0;
+  right: calc(-1 * var(--run, 0px));
+  top: 54%;
+  height: var(--strike);
+  margin-top: calc(var(--strike) / -2);
+  background: var(--color-ink);
+  transform: scaleX(1);
+  transform-origin: 0 50%;
+}
+
+/* Reduced motion: "Show the idea as typed" swaps the layers at once. */
+.stage[data-view="typed"] .token {
+  opacity: 1;
+}
+
+.stage[data-view="typed"] .token:not([data-own="0"]) {
+  color: var(--color-ink-3);
+}
+
+.stage[data-view="typed"] .kept {
+  visibility: hidden;
+}
+
+.kept {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xl);
+}
+
+.sentence {
+  font-stretch: 125%;
+  font-size: var(--text-display-sm);
+  font-weight: 400;
+  line-height: 1.18;
+  letter-spacing: var(--text-display-sm--letter-spacing);
+}
+
+.word {
+  position: relative;
+  z-index: 0;
+  display: inline-block;
+  transform-origin: 0 50%;
+}
+
+.wordText {
+  position: relative;
+}
+
+/* Build: a lime highlighter stroke behind the words that survived, square ends. */
+.mark {
+  position: absolute;
+  z-index: -1;
+  left: -0.14em;
+  right: calc(-1 * max(var(--run, 0px), 0.14em));
+  top: 0.04em;
+  bottom: -0.02em;
+  background: var(--color-mark-lime);
+  transform: scaleX(1);
+  transform-origin: 0 50%;
+}
+
+.cuts {
+  display: grid;
+  gap: var(--spacing-sm);
+}
+
+.cutsLabel {
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  color: var(--color-ink-2);
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-xs);
+}
+
+.pill {
+  display: inline-flex;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  font: inherit;
+  font-size: var(--text-body-sm);
+  font-weight: var(--text-label--font-weight);
+  line-height: 1.2;
+  color: inherit;
+  cursor: pointer;
+  transition:
+    box-shadow var(--duration-fast) var(--ease-standard),
+    transform var(--duration-instant) var(--ease-standard);
+}
+
+.pill > span {
+  transition: filter var(--duration-fast) var(--ease-standard);
+}
+
+.pill:hover > span {
+  filter: brightness(0.96);
+}
+
+.pill:active {
+  transform: scale(0.985);
+}
+
+/* The open cut: a ring outside a surface gap, never a new colour (DESIGN.md, Inputs and selection). */
+.pill[aria-pressed="true"] {
+  box-shadow:
+    0 0 0 calc(var(--hair) * 2) var(--color-surface),
+    0 0 0 calc(var(--hair) * 3.5) var(--color-ink);
+}
+
+.why {
+  min-height: calc(var(--text-body-sm) * 1.45 * 2);
+  max-width: 38em;
+  font-size: var(--text-body-sm);
+  line-height: var(--text-body-sm--line-height);
+  color: var(--color-ink-2);
+}
+
+.whyWho {
+  color: var(--color-ink);
+}
+
+/* ---------- Foot: who was asked, and the replay ---------- */
+
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+  margin-top: auto;
+  padding-top: var(--spacing-md);
+  border-top: var(--hair) solid var(--color-rule);
+}
+
+.asked {
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  color: var(--color-ink-2);
+}
+
+.replay {
+  margin-right: calc(var(--spacing-md) * -1);
+}
+
+@media (max-width: 767px) {
+  .card {
+    gap: var(--spacing-lg);
+    padding: var(--spacing-lg);
+    border-radius: var(--radius-lg);
+  }
+
+  .head {
+    flex-direction: column;
+    gap: var(--spacing-sm);
+  }
+
+  .typed {
+    font-size: var(--text-body-lg);
+  }
+
+  .sentence {
+    font-size: var(--text-title-lg);
+  }
+
+  .foot {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-xs);
+  }
+
+  .replay {
+    margin-left: calc(var(--spacing-md) * -1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card[data-phase="reading"] .dot {
+    animation: none;
+  }
+
+  .pill,
+  .pill > span {
+    transition: none;
+  }
+}

@@ -1,0 +1,131 @@
+.section {
+  /* Above the hardware sheet (z-index 1): its edge covers the sheet as it settles (transitions.md 4.8). */
+  z-index: 2;
+  background: var(--color-paper);
+}
+
+/* The covering edge stays a crisp hairline while the sheet's own bottom rule slides away under it. */
+[data-ground="sheet"] + .section {
+  box-shadow: 0 -1px 0 var(--color-sheet-rule);
+}
+
+/* Warm in (transitions.md 4.9): only when testimonials (mist) come next; their top starts in paper. */
+@media (prefers-reduced-motion: no-preference) {
+  .section:has(+ [data-ground="mist"][data-warm]) {
+    background: color-mix(in oklab, var(--color-paper), var(--color-mist) calc(var(--warm, 0) * 100%));
+  }
+}
+
+.grid {
+  display: grid;
+  gap: var(--l-gap);
+}
+
+.cell {
+  min-width: 0;
+}
+
+.card {
+  display: grid;
+  align-content: start;
+  gap: var(--spacing-md);
+  height: 100%;
+  padding: var(--spacing-xl);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  color: var(--color-ink);
+  text-decoration: none;
+  transition: transform var(--duration-fast) var(--ease-standard);
+}
+
+/* Only things that open something lift (DESIGN.md, Micro-interactions). */
+.card:hover {
+  transform: translate3d(0, calc(-1 * var(--spacing-xxs)), 0);
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  font-size: var(--text-caption);
+  color: var(--color-ink-2);
+}
+
+.icon {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+}
+
+.source {
+  font-weight: var(--text-label--font-weight);
+  color: var(--color-ink);
+}
+
+.title {
+  text-wrap: balance;
+}
+
+.text {
+  font-size: var(--text-body-sm);
+  line-height: var(--text-body-sm--line-height);
+  color: var(--color-ink-2);
+}
+
+.go {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  margin-top: auto;
+  padding-top: var(--spacing-md);
+  font-size: var(--text-label);
+  font-weight: var(--text-label--font-weight);
+}
+
+.go svg {
+  transition: transform var(--duration-fast) var(--ease-standard);
+}
+
+.card:hover .go svg {
+  transform: translate3d(var(--spacing-xxs), calc(-1 * var(--spacing-xxs)), 0);
+}
+
+.skeleton {
+  min-height: 260px;
+  border-radius: var(--radius-xl);
+  background: var(--color-mist);
+}
+
+@media (min-width: 768px) {
+  .grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  /* Unequal spans: no row of identical cards. */
+  .cell {
+    grid-column: span 6;
+  }
+}
+
+@media (min-width: 1024px) {
+  .cell:nth-child(3n + 1) {
+    grid-column: span 5;
+  }
+
+  .cell:nth-child(3n + 2) {
+    grid-column: span 4;
+  }
+
+  .cell:nth-child(3n) {
+    grid-column: span 3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .go svg {
+    transition: none;
+  }
+}

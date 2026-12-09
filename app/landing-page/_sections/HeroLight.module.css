@@ -1,0 +1,997 @@
+/*
+ * Hero H1, "Through the light": mood 3's band read through One Light (DESIGN.md).
+ *
+ * A warm Haze room with one opening: a Turrell slit standing at the centre, the meridian.
+ * Left of it (a.m., before Meridian) the room is cool lavender and every tile is an idea, a pale
+ * slab with a founder's problem in words. Right of it (p.m., after Meridian) peach light pools
+ * from the slit and the same tile is the product: a white card with the real screen.
+ *
+ * Every value is a kit token from app/design-tokens.css or derived from one. The script moves
+ * two transforms (the two tracks); everything else here is a state, an entrance or a light.
+ */
+
+.hero {
+  /* StringTune writes --progress (0 at the top, 1 once the hero has left). It does not inherit. */
+  --gone: var(--progress, 0);
+
+  /* The band: a tile is about 460 by 290 at 1440 by 900 and shrinks with the width or height. */
+  --tile-h: clamp(calc(var(--spacing-xxxl) * 2.5), min(20vw, 32svh), calc(var(--spacing-xxxl) * 5));
+  --tile-w: calc(var(--tile-h) * 1.6);
+  --tile-gap: calc(var(--tile-w) * 0.07);
+  --pitch: calc(var(--tile-w) + var(--tile-gap));
+  /* Room above and below the row for the cards' shadow. */
+  --bleed: var(--spacing-xxl);
+
+  /* The light: a crisp core with a hot hairline, and a soft bloom around it. */
+  --core: calc(var(--spacing-xxs) * 0.875);
+  --bloom: calc(var(--tile-w) * 0.62);
+
+  /* The kit's prompt bar is 66 tall; its round end is centred on the light. */
+  --prompt-h: calc(var(--spacing-xxxl) + var(--spacing-xxs) / 2);
+
+  position: relative;
+  container-type: inline-size;
+  min-height: max(100svh, calc(var(--spacing-section) * 5.4));
+  overflow: clip;
+  isolation: isolate;
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+/* ---------- The room ---------- */
+
+/* Warm Haze across the whole hero. Lavender light on the a.m. side, strongest at the far left;
+   peach light pooling from the line on the p.m. side. The halves blend; only the light is crisp. */
+.ground {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      70% 96% at -4% 40%,
+      var(--color-light-lavender) 0%,
+      color-mix(in oklab, var(--color-light-lavender) 62%, transparent) 30%,
+      color-mix(in oklab, var(--color-light-lavender) 22%, transparent) 54%,
+      transparent 74%
+    ),
+    radial-gradient(
+      46% 74% at 53% 60%,
+      var(--color-light-peach) 0%,
+      color-mix(in oklab, var(--color-light-peach) 58%, transparent) 34%,
+      color-mix(in oklab, var(--color-light-peach) 18%, transparent) 62%,
+      transparent 80%
+    ),
+    radial-gradient(
+      40% 60% at 100% 100%,
+      color-mix(in oklab, var(--color-light-peach) 55%, transparent) 0%,
+      transparent 72%
+    ),
+    var(--color-paper);
+}
+
+.ground .grain {
+  opacity: 0.1;
+}
+
+/* ---------- The stage: everything that drifts away on the first scroll ---------- */
+
+.stage {
+  /* The content edge: the page margin, or the 1312 column on wide screens (as the header). */
+  --edge: max(var(--l-margin), calc((100cqw - var(--l-max)) / 2));
+  /* The hero line: display-hero at 1440, sized so "anything." always fits its half. */
+  --head: clamp(var(--text-display-md), min(9.6cqw, 15.5svh), calc(var(--l-max) / 9.5));
+  --head-gap: calc(var(--head) * 0.15);
+
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows:
+    [top] var(--l-header)
+    minmax(var(--spacing-lg), 1fr)
+    [head] auto
+    var(--spacing-xxl)
+    [band] auto
+    var(--spacing-xxl)
+    [ask] auto
+    [more] auto
+    minmax(var(--spacing-lg), 1.15fr)
+    [foot] auto
+    var(--spacing-lg);
+  min-height: inherit;
+  /* As the page moves on, the content lags a little behind the scroll and dims, so the next
+     section slides over it. */
+  transform: translate3d(0, calc(var(--gone) * 16vh), 0);
+  opacity: calc(1 - var(--gone) * 0.7);
+}
+
+/* A hairline hours ruler along the top: six hours before the light and six after, in ten-minute
+   steps, with no numerals and no mark for noon. The light is noon. */
+.hours {
+  position: absolute;
+  z-index: 0;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: var(--spacing-sm);
+  overflow: visible;
+  pointer-events: none;
+  animation: fade var(--duration-scene) var(--ease-standard) var(--duration-slow) both;
+}
+
+.hours line {
+  stroke: color-mix(in srgb, var(--color-ink) 14%, transparent);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+  shape-rendering: crispEdges;
+}
+
+.hours .hourTick {
+  stroke: color-mix(in srgb, var(--color-ink) 26%, transparent);
+}
+
+/* ---------- The light ---------- */
+
+/* The slit: a crisp white core with Rim Light as a hairline hot edge on its right, running nearly
+   the full height and fading at both ends. It draws from the top on load. */
+.light {
+  position: relative;
+  z-index: 2;
+  grid-column: 1 / -1;
+  grid-row: head / -1;
+  justify-self: center;
+  width: var(--spacing-xxxl);
+  margin-top: calc(-1 * var(--spacing-xxl));
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(transparent, var(--color-ink) 12%, var(--color-ink) 84%, transparent);
+  mask-image: linear-gradient(transparent, var(--color-ink) 12%, var(--color-ink) 84%, transparent);
+  transform-origin: 50% 0;
+  animation: draw var(--duration-scene) var(--ease-enter) both;
+}
+
+.core {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(50% - var(--core) / 2);
+  width: var(--core);
+  background: var(--color-line);
+  box-shadow: var(--shadow-glow);
+}
+
+.core::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 100%;
+  width: 1px;
+  background: var(--color-rim);
+}
+
+/* The bloom: a soft column of white light round the slit, from the band down. It stays behind the
+   tiles and beside the words. When a tile's leading edge crosses, it widens for a moment. */
+.halo {
+  position: relative;
+  z-index: 0;
+  grid-column: 1 / -1;
+  grid-row: band / -1;
+  justify-self: center;
+  width: var(--bloom);
+  margin-top: calc(-1 * var(--bleed));
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in oklab, var(--color-light-lavender) 30%, transparent) 20%,
+    color-mix(in oklab, var(--color-light-lavender) 70%, var(--color-line)) 44%,
+    color-mix(in srgb, var(--color-line) 70%, transparent) 50%,
+    color-mix(in oklab, var(--color-light-peach) 80%, var(--color-line)) 56%,
+    color-mix(in oklab, var(--color-light-peach) 40%, transparent) 78%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(transparent, var(--color-ink) 16%, var(--color-ink) 62%, transparent);
+  mask-image: linear-gradient(transparent, var(--color-ink) 16%, var(--color-ink) 62%, transparent);
+  animation: fade var(--duration-scene) var(--ease-standard) var(--duration-base) both;
+}
+
+/* ---------- The headline ---------- */
+
+/* "Build" ends just left of the light and "anything." starts just right of it. */
+.headline {
+  position: relative;
+  z-index: 3;
+  grid-column: 1 / -1;
+  grid-row: head;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  font-stretch: 125%;
+  font-size: var(--head);
+  font-weight: var(--text-display-hero--font-weight);
+  line-height: var(--text-display-hero--line-height);
+  letter-spacing: var(--text-display-hero--letter-spacing);
+  white-space: nowrap;
+}
+
+/* Each word sits in a mask that opens at the light, so it comes out of the slit. The mask clips
+   sideways only (descenders stay whole), with a little room round the glyphs. */
+.word {
+  display: block;
+  overflow: clip visible;
+  padding-inline: 0.12em;
+}
+
+.build {
+  justify-self: end;
+  margin-right: calc(var(--head-gap) - 0.12em);
+}
+
+.anything {
+  justify-self: start;
+  margin-left: calc(var(--head-gap) - 0.12em);
+}
+
+.wordIn {
+  display: block;
+  animation: var(--duration-scene) var(--ease-enter) var(--duration-base) both;
+}
+
+.build .wordIn {
+  animation-name: fromLightLeft;
+}
+
+.anything .wordIn {
+  animation-name: fromLightRight;
+}
+
+/* ---------- The band ---------- */
+
+.band {
+  position: relative;
+  z-index: 1;
+  grid-column: 1 / -1;
+  grid-row: band;
+  height: calc(var(--tile-h) + 2 * var(--bleed));
+  margin-block: calc(-1 * var(--bleed));
+  animation: fade var(--duration-scene) var(--ease-standard) var(--duration-slow) both;
+}
+
+/* The peach pool that brightens as a tile crosses. At rest it is out. */
+.pool {
+  position: absolute;
+  z-index: 0;
+  top: 50%;
+  left: 50%;
+  width: calc(var(--tile-w) * 2.2);
+  height: calc(var(--tile-h) * 2.6);
+  translate: -50% -50%;
+  background: radial-gradient(
+    closest-side,
+    var(--color-light-peach) 0%,
+    color-mix(in oklab, var(--color-light-peach) 52%, transparent) 46%,
+    transparent 100%
+  );
+  opacity: 0;
+  pointer-events: none;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+/* Ideas show only left of the light, and fade into the haze with distance from it.
+   (The mask needs any opaque colour; it is not painted.) */
+.ideas {
+  clip-path: inset(0 50% 0 0);
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--color-ink) 18%, transparent) 7%,
+    color-mix(in srgb, var(--color-ink) 62%, transparent) 17%,
+    var(--color-ink) 27%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--color-ink) 18%, transparent) 7%,
+    color-mix(in srgb, var(--color-ink) 62%, transparent) 17%,
+    var(--color-ink) 27%
+  );
+}
+
+/* Products show only right of it. */
+.products {
+  clip-path: inset(0 0 0 50%);
+}
+
+/* One track per layer, identical, both moved by the same translateX. The tile that sits on the
+   light at rest is the track's --shift-th; before the script runs, this places it there. */
+.track {
+  position: absolute;
+  top: var(--bleed);
+  left: calc(50% - var(--tile-w) / 2);
+  display: flex;
+  gap: var(--tile-gap);
+  transform: translate3d(calc(var(--shift, 0) * var(--pitch) * -1), 0, 0);
+  will-change: transform;
+}
+
+.tile {
+  position: relative;
+  flex: none;
+  width: var(--tile-w);
+  height: var(--tile-h);
+  border-radius: var(--radius-lg);
+  container-type: size;
+  animation: fade var(--duration-slow) var(--ease-standard) both;
+}
+
+/* The idea face: a pale slab of light with the problem in words. Flat: an idea has no weight yet. */
+.idea {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: min(var(--spacing-xl), 7cqi);
+  background: color-mix(in srgb, var(--color-paper) 46%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 9%, transparent);
+}
+
+.ideaLabel {
+  font-size: min(var(--text-label), 3.05cqi);
+  font-weight: var(--text-label--font-weight);
+  line-height: var(--text-label--line-height);
+  color: var(--color-ink-2);
+}
+
+.ideaText {
+  font-stretch: 125%;
+  font-size: min(var(--text-display-sm), 6.3cqi);
+  line-height: var(--text-display-sm--line-height);
+  letter-spacing: var(--text-display-sm--letter-spacing);
+  color: var(--color-ink);
+  text-wrap: pretty;
+}
+
+/* The product face: a white card with the real screen. */
+.product {
+  display: flex;
+  flex-direction: column;
+  padding: min(var(--spacing-xs), 1.8cqi);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  cursor: pointer;
+  transition: box-shadow var(--duration-base) var(--ease-standard);
+}
+
+.product:hover {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--color-ink) 9%, transparent),
+    0 48px 80px -40px color-mix(in srgb, var(--color-ink) 38%, transparent);
+}
+
+/* The screen keeps its box whatever the picture, so nothing shifts as it loads. */
+.screen {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: calc(var(--radius-lg) - min(var(--spacing-xs), 1.8cqi));
+  background: var(--color-mist);
+}
+
+/* A hairline inside the screen, so a pale picture still has an edge and a dark one sits in a frame. */
+.screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 8%, transparent);
+  pointer-events: none;
+}
+
+.shot {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0%;
+  opacity: 0;
+  transition:
+    opacity var(--duration-slow) var(--ease-standard),
+    transform var(--duration-slow) var(--ease-enter);
+}
+
+.shot[data-loaded] {
+  opacity: 1;
+}
+
+.product:hover .shot {
+  transform: scale(1.03);
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: min(var(--spacing-sm), 2.6cqi);
+  min-height: min(calc(var(--spacing-xxl) + var(--spacing-xxs)), 11.3cqi);
+  padding-inline: min(var(--spacing-sm), 2.6cqi) min(var(--spacing-xs), 1.8cqi);
+}
+
+.name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-stretch: 112%;
+  font-size: min(var(--text-title-md), 4.35cqi);
+  font-weight: var(--text-title-md--font-weight);
+  line-height: var(--text-title-md--line-height);
+  letter-spacing: var(--text-title-md--letter-spacing);
+}
+
+.meta .status {
+  flex: none;
+  align-self: center;
+  font-size: min(var(--text-label), 3.05cqi);
+}
+
+/* The visitor's own tile after it crosses: their words, and Astra starting. */
+.yours {
+  justify-content: space-between;
+  padding: min(var(--spacing-lg), 5.2cqi);
+  cursor: default;
+}
+
+.yoursHead {
+  display: grid;
+  gap: min(var(--spacing-xs), 1.8cqi);
+}
+
+.yoursText {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  font-stretch: 112%;
+  font-size: min(var(--text-title-lg), 5.2cqi);
+  font-weight: var(--text-title-lg--font-weight);
+  line-height: var(--text-title-lg--line-height);
+  letter-spacing: var(--text-title-lg--letter-spacing);
+}
+
+/* Loading: the slabs as skeletons. Error or empty: blank slabs. Both are still. */
+.slab {
+  justify-content: flex-end;
+  gap: min(var(--spacing-sm), 2.6cqi);
+}
+
+.bar {
+  display: block;
+  height: min(var(--spacing-md), 3.5cqi);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--color-ink) 6%, transparent);
+}
+
+.bar:nth-child(1) {
+  width: 30%;
+  height: min(var(--spacing-sm), 2.6cqi);
+  margin-bottom: auto;
+}
+
+.bar:nth-child(2) {
+  width: 88%;
+}
+
+.bar:nth-child(3) {
+  width: 74%;
+}
+
+.bar:nth-child(4) {
+  width: 52%;
+}
+
+/* ---------- The list for people who cannot see the band ---------- */
+
+/* Visually hidden until a keyboard reaches one of its buttons; then it shows as a small panel over
+   the a.m. side of the band, out of the flow so nothing moves. */
+.crossings {
+  position: absolute;
+  z-index: 4;
+  top: var(--bleed);
+  left: var(--edge);
+  display: grid;
+  gap: var(--spacing-xxs);
+  max-height: var(--tile-h);
+  overflow: auto;
+  padding: var(--spacing-sm);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-lifted);
+}
+
+.crossings:not(:focus-within) {
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.open {
+  display: block;
+  width: 100%;
+  min-height: calc(var(--spacing-xl) + var(--spacing-xxs));
+  padding: 0 var(--spacing-sm);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-ink);
+  font: inherit;
+  font-size: var(--text-label);
+  font-weight: var(--text-label--font-weight);
+  text-align: left;
+  cursor: pointer;
+}
+
+.open:hover,
+.open:focus-visible {
+  background: var(--color-indigo-50);
+}
+
+/* ---------- The prompt ---------- */
+
+/* From the page margin to the light, with the send button centred on it. */
+.ask {
+  position: relative;
+  z-index: 3;
+  grid-column: 1;
+  grid-row: ask;
+  margin-left: var(--edge);
+  margin-right: calc(var(--prompt-h) / -2);
+  animation: rise var(--duration-scene) var(--ease-enter) calc(var(--duration-slow) + var(--duration-fast)) both;
+}
+
+.ask .prompt {
+  max-width: none;
+  transition: box-shadow var(--duration-fast) var(--ease-standard);
+}
+
+.ask .prompt:focus-within {
+  box-shadow:
+    0 0 0 2px var(--color-indigo),
+    0 0 0 6px color-mix(in srgb, var(--color-indigo) 12%, transparent),
+    0 24px 50px -24px color-mix(in srgb, var(--color-ink) 35%, transparent);
+}
+
+/* The send button is the light's one Rim moment: Rim Light with an ink arrow. */
+.ask .send {
+  background: var(--color-rim);
+  color: var(--color-on-rim);
+}
+
+.ask .send:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--color-rim) 88%, var(--color-ink));
+}
+
+.ask .send:active:not(:disabled) {
+  background: color-mix(in srgb, var(--color-rim) 78%, var(--color-ink));
+}
+
+.arrow {
+  transition: transform var(--duration-fast) var(--ease-standard);
+}
+
+.ask .send:hover .arrow {
+  transform: translateX(var(--spacing-xxs));
+}
+
+.more {
+  position: relative;
+  z-index: 3;
+  grid-column: 1;
+  grid-row: more;
+  margin-left: calc(var(--edge) + var(--spacing-lg));
+  margin-right: var(--spacing-xl);
+  padding-top: var(--spacing-sm);
+  animation: rise var(--duration-scene) var(--ease-enter) calc(var(--duration-scene) + var(--duration-fast)) both;
+}
+
+.note {
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  color: var(--color-ink-2);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-xs);
+  margin-top: var(--spacing-md);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: calc(var(--spacing-xl) + var(--spacing-xxs));
+  padding: 0 var(--spacing-md);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 16%, transparent);
+  color: var(--color-ink);
+  font: inherit;
+  font-size: var(--text-label);
+  font-weight: var(--text-label--font-weight);
+  line-height: var(--text-label--line-height);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard);
+}
+
+.chip:hover {
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 30%, transparent);
+}
+
+.chip:active {
+  transform: scale(0.985);
+}
+
+/* Bottom right: the promise, level with the prompt. */
+.promise {
+  position: relative;
+  z-index: 3;
+  grid-column: 2;
+  grid-row: ask;
+  align-self: center;
+  display: grid;
+  gap: var(--spacing-xxs);
+  margin-left: calc(var(--prompt-h) / 2 + var(--spacing-xl));
+  margin-right: var(--edge);
+  animation: rise var(--duration-scene) var(--ease-enter) calc(var(--duration-slow) + var(--duration-base)) both;
+}
+
+.promiseLine {
+  font-size: var(--text-body-lg);
+  line-height: var(--text-body-lg--line-height);
+  color: var(--color-ink);
+}
+
+.promiseSub {
+  font-size: var(--text-body-md);
+  line-height: var(--text-body-md--line-height);
+  color: var(--color-ink-2);
+}
+
+/* ---------- The corners ---------- */
+
+.am,
+.pm {
+  position: relative;
+  z-index: 3;
+  grid-row: foot;
+  align-self: end;
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  color: var(--color-ink-2);
+  animation: fade var(--duration-scene) var(--ease-standard) calc(var(--duration-scene) + var(--duration-base)) both;
+}
+
+.am {
+  grid-column: 1;
+  justify-self: start;
+  margin-left: var(--edge);
+}
+
+.pm {
+  grid-column: 2;
+  justify-self: end;
+  margin-right: var(--edge);
+}
+
+.hour {
+  font-stretch: 125%;
+  font-weight: var(--text-label--font-weight);
+  color: var(--color-ink);
+}
+
+/* Pause and play for the band (WCAG 2.2.2), quiet, just left of the light. */
+.pause {
+  position: relative;
+  z-index: 3;
+  grid-column: 1;
+  grid-row: foot;
+  align-self: end;
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  margin: 0 var(--spacing-lg) calc(-1 * var(--spacing-xs)) 0;
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-ink-2);
+  font: inherit;
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  cursor: pointer;
+  transition:
+    color var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard);
+  animation: fade var(--duration-scene) var(--ease-standard) calc(var(--duration-scene) + var(--duration-base)) both;
+}
+
+.pause:hover {
+  color: var(--color-ink);
+  background: color-mix(in srgb, var(--color-ink) 6%, transparent);
+}
+
+.pause svg {
+  width: var(--spacing-sm);
+  height: var(--spacing-sm);
+  fill: currentColor;
+}
+
+/* ---------- Entrance: CSS, from the first paint, never waiting on data (about 1.6s) ---------- */
+
+@keyframes draw {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, var(--motion-rise), 0);
+  }
+}
+
+@keyframes fromLightLeft {
+  from {
+    transform: translate3d(calc(100% + 0.3em), 0, 0);
+  }
+}
+
+@keyframes fromLightRight {
+  from {
+    transform: translate3d(calc(-100% - 0.3em), 0, 0);
+  }
+}
+
+@keyframes riseOut {
+  from {
+    transform: translate3d(0, 108%, 0);
+  }
+}
+
+/* ---------- Laptops: the chips stay on one line ---------- */
+
+@media (max-width: 1359px) {
+  .chip {
+    padding: 0 var(--spacing-sm);
+  }
+
+  .more {
+    margin-right: var(--spacing-md);
+  }
+}
+
+/* ---------- Short screens (a 1280 by 720 laptop): the whole hero stays in view ---------- */
+
+@media (min-width: 768px) and (max-height: 820px) {
+  .hero {
+    --tile-h: clamp(calc(var(--spacing-xxxl) * 2.5), min(20vw, 29svh), calc(var(--spacing-xxxl) * 5));
+    min-height: max(100svh, calc(var(--spacing-section) * 4.6));
+  }
+
+  .stage {
+    grid-template-rows:
+      [top] var(--l-header)
+      minmax(var(--spacing-md), 1fr)
+      [head] auto
+      var(--spacing-xl)
+      [band] auto
+      var(--spacing-xl)
+      [ask] auto
+      [more] auto
+      minmax(var(--spacing-md), 1.15fr)
+      [foot] auto
+      var(--spacing-md);
+  }
+
+  .chips {
+    margin-top: var(--spacing-sm);
+  }
+}
+
+/* ---------- Tablet: the same composition, tighter ---------- */
+
+@media (max-width: 1023px) {
+  .promiseLine {
+    font-size: var(--text-body-md);
+    line-height: var(--text-body-md--line-height);
+  }
+
+  .promiseSub {
+    font-size: var(--text-body-sm);
+  }
+}
+
+/* ---------- Phone: a stack, with the band still working ---------- */
+
+@media (max-width: 767px) {
+  .hero {
+    --tile-h: clamp(calc(var(--spacing-xxxl) * 2.5), 44vw, calc(var(--spacing-xxxl) * 3.5));
+    --bleed: var(--spacing-xl);
+    --bloom: calc(var(--tile-w) * 0.55);
+  }
+
+  .stage {
+    --head: clamp(var(--text-display-md), 15cqw, var(--text-display-lg));
+    grid-template-rows:
+      [top] var(--l-header)
+      minmax(var(--spacing-lg), 1fr)
+      [head] auto
+      var(--spacing-xl)
+      [band] auto
+      var(--spacing-xl)
+      [ask] auto
+      [more] auto
+      [promise] auto
+      minmax(var(--spacing-xl), 1fr)
+      [foot] auto
+      var(--spacing-lg);
+  }
+
+  /* The line as two lines, set left, each word rising out of its mask. */
+  .headline {
+    display: block;
+    margin-inline: var(--edge);
+    white-space: normal;
+  }
+
+  .word,
+  .build,
+  .anything {
+    display: block;
+    justify-self: start;
+    overflow: clip;
+    margin: 0 0 -0.14em;
+    padding: 0 0 0.14em;
+  }
+
+  .wordIn {
+    animation-name: riseOut;
+  }
+
+  .build .wordIn {
+    animation-name: riseOut;
+  }
+
+  .anything .wordIn {
+    animation-name: riseOut;
+    animation-delay: calc(var(--duration-base) + var(--duration-instant));
+  }
+
+  /* The light stands in the band only: the headline is set left across it. */
+  .light {
+    grid-row: band;
+    margin-block: calc(-1 * var(--bleed));
+    -webkit-mask-image: linear-gradient(transparent, var(--color-ink) 18%, var(--color-ink) 82%, transparent);
+    mask-image: linear-gradient(transparent, var(--color-ink) 18%, var(--color-ink) 82%, transparent);
+  }
+
+  .halo {
+    grid-row: band;
+    margin-block: calc(-1 * var(--bleed));
+    -webkit-mask-image: linear-gradient(transparent, var(--color-ink) 22%, var(--color-ink) 78%, transparent);
+    mask-image: linear-gradient(transparent, var(--color-ink) 22%, var(--color-ink) 78%, transparent);
+  }
+
+  .ask {
+    grid-column: 1 / -1;
+    margin-inline: var(--edge);
+  }
+
+  /* The kit's body-lg leaves the placeholder cut on a phone. */
+  .ask .prompt input {
+    font-size: var(--text-body-md);
+  }
+
+  .more {
+    grid-column: 1 / -1;
+    margin-inline: var(--edge);
+  }
+
+  .note {
+    margin-left: var(--spacing-lg);
+  }
+
+  .chip {
+    padding: 0 var(--spacing-sm);
+  }
+
+  .promise {
+    grid-column: 1 / -1;
+    grid-row: promise;
+    margin: var(--spacing-xl) var(--edge) 0;
+  }
+
+  .promiseLine {
+    font-size: var(--text-body-md);
+  }
+
+  .pause {
+    grid-column: 1 / -1;
+    justify-self: center;
+    margin: 0 0 calc(-1 * var(--spacing-xs));
+  }
+
+  .pauseLabel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .crossings {
+    right: var(--edge);
+  }
+}
+
+/* ---------- Reduced motion: the end state, at once ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .hours,
+  .light,
+  .halo,
+  .wordIn,
+  .band,
+  .tile,
+  .ask,
+  .more,
+  .promise,
+  .am,
+  .pm,
+  .pause {
+    animation: none;
+  }
+
+  .stage {
+    transform: none;
+    opacity: 1;
+  }
+
+  .product,
+  .shot,
+  .chip,
+  .pause,
+  .arrow,
+  .ask .prompt {
+    transition: none;
+  }
+
+  .product:hover .shot,
+  .ask .send:hover .arrow,
+  .chip:active {
+    transform: none;
+  }
+}

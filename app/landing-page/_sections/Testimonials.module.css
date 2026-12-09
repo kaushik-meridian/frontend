@@ -1,0 +1,250 @@
+/*
+ * Testimonials on the mist ground (DESIGN.md, Rhythm: a quieter ground). The quote is wide
+ * Archivo at display-sm; the person sits in a white card with the card shadow.
+ */
+.section {
+  z-index: 1;
+  isolation: isolate;
+  background: var(--color-mist);
+}
+
+/*
+ * The ground, a layer of its own so it can carry the second scroll value. --in is how far the top
+ * has warmed from paper to mist, --out how far the bottom has gone back to paper.
+ */
+.ground {
+  --in: 1;
+  --out: 0;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: color-mix(
+    in oklab,
+    color-mix(in oklab, var(--color-paper), var(--color-mist) calc(var(--in) * 100%)),
+    var(--color-paper) calc(var(--out) * 100%)
+  );
+}
+
+/*
+ * Each half applies only beside a neighbour that mirrors it (data-warm, on media and the closing),
+ * so a hidden media section never leaves a paper band against the hardware sheet. Reduced motion:
+ * mist throughout, hard edges.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  /* Warm in (4.9): after media's paper the top starts in paper; media warms by the same value. */
+  [data-ground="paper"][data-warm] + .section .ground {
+    --in: var(--warm, 1);
+  }
+
+  /* Warm out (4.10): before the dusk close the bottom goes back to paper; the close starts on mist. */
+  .section:has(+ [data-ground="dusk"][data-warm]) .ground {
+    --out: var(--cool, 0);
+  }
+}
+
+.inner {
+  display: grid;
+  gap: var(--spacing-xxl);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--spacing-lg);
+}
+
+.titles {
+  display: grid;
+  justify-items: start;
+  gap: var(--spacing-lg);
+}
+
+.title {
+  max-width: 12em;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.count {
+  margin-right: var(--spacing-sm);
+  font-size: var(--text-label);
+  font-weight: var(--text-label--font-weight);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink);
+  text-align: right;
+}
+
+.of {
+  color: var(--color-ink-3);
+}
+
+.btn {
+  background: var(--color-surface);
+  --b-line: color-mix(in srgb, var(--color-ink) 14%, transparent);
+  --b-hover: var(--color-surface);
+  --b-press: var(--color-neutral-100);
+}
+
+.btn:hover:not(:disabled) {
+  --b-line: var(--color-ink);
+}
+
+.btn svg {
+  transition: transform var(--duration-fast) var(--ease-standard);
+}
+
+.btn:hover svg {
+  transform: translateX(calc(var(--spacing-xxs) / 2));
+}
+
+.btn:first-of-type:hover svg {
+  transform: translateX(calc(var(--spacing-xxs) / -2));
+}
+
+/* All slides share one cell: the tallest sets the height, so changing quote moves nothing. */
+.stage {
+  display: grid;
+  touch-action: pan-y;
+}
+
+.slide {
+  grid-area: 1 / 1;
+  display: grid;
+  align-content: start;
+  gap: var(--spacing-md);
+  margin: 0;
+  visibility: hidden;
+  opacity: 0;
+}
+
+.slide[data-active="true"] {
+  visibility: visible;
+  opacity: 1;
+}
+
+.lead {
+  display: grid;
+  justify-items: start;
+  gap: var(--spacing-lg);
+}
+
+/* The opening mark, set large in indigo as the quote's one accent. */
+.mark {
+  display: block;
+  height: 0.42em;
+  margin-bottom: var(--spacing-xs);
+  font-stretch: 125%;
+  font-size: var(--l-lg);
+  line-height: 0.82;
+  color: var(--color-indigo);
+}
+
+.quote {
+  margin: 0;
+  max-width: 21em;
+  font-stretch: 125%;
+  font-size: var(--l-sm);
+  font-weight: var(--text-display-sm--font-weight);
+  line-height: calc(var(--text-display-sm--line-height) + 0.17);
+  letter-spacing: var(--text-display-sm--letter-spacing);
+  color: var(--color-ink);
+  text-wrap: pretty;
+}
+
+.who {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  min-width: 0;
+  margin-top: var(--spacing-lg);
+  padding: var(--spacing-lg);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.who[data-photo="true"] {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: var(--radius-lg);
+}
+
+.monogram {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: calc(var(--spacing-xxl) + var(--spacing-xs));
+  height: calc(var(--spacing-xxl) + var(--spacing-xs));
+  border-radius: var(--radius-full);
+  background: var(--color-indigo-soft);
+  color: var(--color-indigo-deep);
+  font-stretch: 125%;
+  font-size: var(--text-title-md);
+  font-weight: var(--text-title-md--font-weight);
+  letter-spacing: var(--text-title-md--letter-spacing);
+}
+
+.whoText {
+  display: grid;
+  gap: var(--spacing-xxs);
+  min-width: 0;
+}
+
+.name {
+  font-size: var(--text-title-md);
+  font-weight: var(--text-title-md--font-weight);
+  line-height: var(--text-title-md--line-height);
+  letter-spacing: var(--text-title-md--letter-spacing);
+}
+
+.role {
+  font-size: var(--text-body-sm);
+  line-height: var(--text-body-sm--line-height);
+  color: var(--color-ink-2);
+}
+
+@media (min-width: 1024px) {
+  .slide {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--l-gap);
+  }
+
+  .lead,
+  .quote {
+    grid-column: 1 / span 8;
+  }
+
+  /* The person sits level with the quote's first line. */
+  .who {
+    grid-column: 10 / span 3;
+    grid-row: 2;
+    align-self: start;
+    margin-top: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn svg {
+    transition: none;
+  }
+
+  .btn:hover svg,
+  .btn:first-of-type:hover svg {
+    transform: none;
+  }
+}

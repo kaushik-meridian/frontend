@@ -1,0 +1,203 @@
+/* Applications: shared artboard pieces and page layout. Tokens only. */
+
+/* ---------- Page ---------- */
+
+.fit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-content: start;
+}
+
+@media (max-width: 1439px) {
+  .fit {
+    zoom: 0.84;
+  }
+}
+
+@media (min-width: 1700px) {
+  .fit {
+    zoom: 1.25;
+  }
+}
+
+.stackFrames {
+  display: grid;
+  gap: 48px;
+}
+
+.after {
+  padding-left: 0.1em;
+  color: var(--color-on-indigo);
+  white-space: nowrap;
+}
+
+.before {
+  padding-right: 0.13em;
+  text-align: right;
+  color: var(--color-ink);
+  white-space: nowrap;
+}
+
+.crossing {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 0;
+  font-stretch: 125%;
+  font-weight: 400;
+  z-index: 2;
+}
+
+.line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 1;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--color-line);
+  box-shadow: 0 0 22px 3px color-mix(in srgb, var(--color-line) 60%, transparent);
+}
+
+.art {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  color: var(--color-ink);
+  font-size: var(--text-body-md);
+  line-height: 1.5;
+}
+
+.art > * {
+  position: absolute;
+}
+
+/* ---------- Anatomy pins and key ---------- */
+
+.pin {
+  position: absolute;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-full);
+  background: var(--color-ink);
+  color: var(--color-surface);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  transform: translate(-50%, -50%);
+  box-shadow:
+    0 0 0 4px var(--color-surface),
+    0 12px 24px -8px color-mix(in srgb, var(--color-ink) 45%, transparent);
+}
+
+.key {
+  display: grid;
+  gap: 18px 32px;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.key li {
+  display: grid;
+  grid-template-columns: 30px 1fr;
+  column-gap: 12px;
+  row-gap: 2px;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-rule);
+}
+
+.keyN {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-full);
+  background: var(--color-ink);
+  color: var(--color-surface);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.keyT {
+  font-size: var(--text-label);
+  font-weight: 600;
+}
+
+.keyD {
+  font-size: var(--text-caption);
+  line-height: 1.45;
+  color: var(--color-ink-2);
+}
+
+/* ---------- Example pill ---------- */
+
+.ex {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.42em 0.85em;
+  border-radius: var(--radius-pill);
+  box-shadow: inset 0 0 0 1px var(--color-rule-strong);
+  color: var(--color-ink-2);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.exOnIndigo {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-on-indigo) 55%, transparent);
+  color: var(--color-on-indigo);
+}
+
+/* ---------- Spec lists beside frames ---------- */
+
+.side {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 48px;
+  align-items: start;
+}
+
+.specList {
+  display: grid;
+  margin: 0;
+  border-top: 1px solid var(--color-ink);
+}
+
+.specList > div {
+  display: grid;
+  grid-template-columns: 116px 1fr;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--color-rule);
+  font-size: var(--text-body-sm);
+  line-height: 1.45;
+}
+
+.specList dt {
+  font-weight: 600;
+}
+
+.specList dd {
+  margin: 0;
+  color: var(--color-ink-2);
+}
+
+.specList code {
+  color: var(--color-ink);
+}
+
+.miniTitle {
+  margin: 0 0 14px;
+  font-stretch: 112%;
+  font-size: var(--text-title-md);
+  font-weight: var(--text-title-md--font-weight);
+  letter-spacing: var(--text-title-md--letter-spacing);
+}
+
+.gapTop {
+  margin-top: 56px;
+}

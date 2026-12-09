@@ -1,0 +1,36 @@
+@import "tailwindcss";
+@import "./design-tokens.css";
+
+@theme inline {
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+}
+
+:root {
+  /* The approved headline setting: Archivo at its widest. */
+  --display-stretch: 125%;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-stretch: 100%;
+}
+
+/*
+ * The headline voice shared by every mood: Archivo at 125% width, sentence
+ * case, tight tracking. Size, colour and weight belong to each mood.
+ * Use as a class ("display") or copy the two font lines into a CSS module.
+ */
+@utility display {
+  font-family: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  font-stretch: var(--display-stretch);
+  font-weight: 400;
+  letter-spacing: -0.04em;
+  line-height: 0.98;
+  font-kerning: normal;
+}

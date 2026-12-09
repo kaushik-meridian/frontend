@@ -1,0 +1,332 @@
+/* Hero story studies: suggestions for the client to choose from. Tokens only. */
+
+.page {
+  min-height: 100vh;
+  padding: var(--spacing-xxl) 72px var(--spacing-section);
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+.intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 64px;
+  align-items: end;
+  padding-bottom: 56px;
+  border-bottom: 1px solid var(--color-rule);
+}
+
+.back {
+  display: inline-block;
+  margin-bottom: 40px;
+  font-size: var(--text-caption);
+  color: var(--color-ink-2);
+  text-decoration: none;
+}
+
+.introLead {
+  max-width: 34em;
+  margin: 0;
+  font-size: var(--text-body-lg);
+  color: var(--color-ink-2);
+}
+
+.study {
+  padding-top: 120px;
+}
+
+.studyHead {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr) minmax(0, 1.3fr);
+  gap: 32px;
+  align-items: baseline;
+  margin-bottom: 28px;
+}
+
+.letter {
+  font-size: var(--text-label);
+  font-weight: 600;
+  color: var(--color-ink-3);
+}
+
+.notes {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 32px;
+  margin-top: 28px;
+  font-size: var(--text-body-sm);
+}
+
+.notes dt {
+  margin-bottom: 6px;
+  font-size: var(--text-caption);
+  font-weight: 600;
+  color: var(--color-ink-2);
+}
+
+.notes dd {
+  margin: 0;
+}
+
+/* ---------- The 1440 × 900 frame ---------- */
+
+.frameBox {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+}
+
+.frame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1440px;
+  height: 900px;
+  overflow: hidden;
+  transform-origin: top left;
+  color: var(--color-ink);
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+}
+
+.nav {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 32px 64px;
+  font-size: var(--text-body-sm);
+}
+
+.word {
+  font-size: var(--text-title-md);
+  font-weight: 600;
+  font-stretch: 125%;
+  letter-spacing: -0.01em;
+}
+
+.navLinks {
+  display: flex;
+  gap: 36px;
+  align-items: center;
+}
+
+.navCta {
+  padding: 11px 20px;
+  border-radius: var(--radius-pill);
+  background: var(--color-ink);
+  color: var(--color-surface);
+  font-weight: 600;
+}
+
+.onLight {
+  color: var(--color-surface);
+}
+
+.onLight .navCta {
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+
+/* Text placed in the light itself */
+.inLight {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  color: var(--color-surface);
+}
+
+.typed {
+  flex: 1;
+  font-size: var(--text-title-lg);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.1em;
+  margin-left: 3px;
+  vertical-align: -0.18em;
+  background: currentColor;
+  animation: blink 1.1s steps(1) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.sendDot {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+
+.bottomLeft {
+  position: absolute;
+  bottom: 64px;
+  left: 64px;
+  max-width: 760px;
+}
+
+.topLeft {
+  position: absolute;
+  top: 150px;
+  left: 64px;
+  max-width: 900px;
+}
+
+.sub {
+  max-width: 30em;
+  margin: 20px 0 0;
+  font-size: var(--text-body-lg);
+}
+
+.chips {
+  position: absolute;
+  right: 64px;
+  bottom: 64px;
+  display: flex;
+  gap: 10px;
+}
+
+.chip {
+  padding: 8px 14px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--color-surface) 55%, transparent);
+  font-size: var(--text-caption);
+  backdrop-filter: blur(10px);
+}
+
+/* Triptych: a day of light */
+.day {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.dayPanel {
+  position: relative;
+  overflow: hidden;
+}
+
+.dayLabel {
+  position: absolute;
+  bottom: 56px;
+  left: 40px;
+  right: 40px;
+}
+
+.dayTime {
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+  opacity: 0.8;
+}
+
+.dayWord {
+  margin-top: 4px;
+  font-size: var(--text-title-lg);
+  font-weight: 500;
+}
+
+/* Astra in the light */
+.astra {
+  position: absolute;
+  padding: 0 56px;
+  color: var(--color-ink);
+}
+
+.speaker {
+  display: block;
+  margin-bottom: 12px;
+  font-size: var(--text-label);
+  font-weight: 600;
+  color: var(--color-ink-2);
+}
+
+.said {
+  margin: 0;
+  font-size: var(--text-title-lg);
+  line-height: 1.45;
+}
+
+/* A build in the light */
+.build {
+  position: absolute;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+  padding: 0 40px;
+  color: var(--color-surface);
+}
+
+.buildStep {
+  padding-top: 12px;
+  border-top: 2px solid color-mix(in srgb, currentColor 45%, transparent);
+  font-size: var(--text-body-sm);
+}
+
+.buildDone {
+  border-top-color: currentColor;
+}
+
+.buildNow {
+  font-weight: 600;
+}
+
+/* The date */
+.dateBlock {
+  position: absolute;
+  right: 64px;
+  bottom: 56px;
+  text-align: right;
+}
+
+.bigNum {
+  font-size: calc(var(--text-numeral) * 1.8);
+  font-weight: 400;
+  font-stretch: 125%;
+  line-height: 0.82;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.bigUnit {
+  margin-top: 18px;
+  font-size: var(--text-title-lg);
+}
+
+.fill {
+  position: absolute;
+  inset: 0;
+  border-radius: 0;
+}
+
+.kept {
+  white-space: nowrap;
+  display: block;
+  width: fit-content;
+  margin-top: 8px;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--color-mark-lime);
+  color: var(--color-on-mark);
+  font-size: var(--text-caption);
+}

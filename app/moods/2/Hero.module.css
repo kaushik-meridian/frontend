@@ -1,0 +1,1423 @@
+/*
+ * Mood 2, The Date.
+ *
+ * Cool grey ground, white tiles, black type and one vermilion that appears
+ * only where time counts. Light comes from straight overhead (noon), so
+ * every raised thing has a short hard shadow directly beneath it and nothing
+ * glows. Motion is ticks; the pen loop is the only smooth stroke.
+ *
+ * Sizes: widths follow the page width, and so do the numerals, which always
+ * run the full measure. Everything else is set in --u, one design pixel of
+ * a 1440 by 900 sheet, which shrinks when the window is short so the whole
+ * first screen still fits.
+ */
+
+.hero {
+  --ground: #e4e6e9;
+  --tile: #ffffff;
+  --ink: #0b0c0e;
+  --soft: #575c64;
+  --hair: #e4e6ea;
+  --lip: #c3c7cd;
+  --cell: #dbdee3;
+  --key: #eceef1;
+  --v: #ff4a1c;
+  --v0: #fff4f0;
+  --v1: #ffe7df;
+  --v2: #ffb39c;
+
+  container-type: inline-size;
+  position: relative;
+  min-height: 100svh;
+  background: var(--ground);
+  color: var(--ink);
+  overflow-x: clip;
+}
+
+.stage {
+  /* The same side margin as the section under the first screen. */
+  --m: clamp(20px, 5cqw, 72px);
+  --cw: calc(100cqw - 2 * var(--m));
+  /* Six wheels and two dots are 4.72em wide. Set to 4.68 so that the ink
+     of the first and the last digit, not their boxes, sits on the margins. */
+  --fs: calc(var(--cw) / 4.68);
+  /* The slot the digits show through: their own height and a little air. */
+  --date-h: calc(var(--fs) * 0.795);
+  /* 696: everything on the sheet over and under the numerals, top to bottom
+     (20 40 16, then 34 149 29, the rows 124 10 124 10 100, and 40 below). */
+  --u: clamp(
+    0.66px,
+    min(calc(100cqw / 1440), calc((100svh - var(--date-h)) / 696)),
+    1.7px
+  );
+  /* Where the ink of the year begins. The right-hand column hangs from it. */
+  --axis: calc(var(--fs) * 3.334);
+  --gap: max(6px, calc(10 * var(--u)));
+  --r: calc(22 * var(--u));
+
+  box-sizing: border-box;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--m) calc(40 * var(--u));
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* A placeholder digit: the display before it is switched on. */
+.unlit {
+  opacity: 0.12;
+}
+
+/* ------------------------------------------------------------------ */
+/* Top row                                                             */
+/* ------------------------------------------------------------------ */
+
+.nav {
+  flex: none;
+  height: calc(40 * var(--u));
+  margin-top: calc(20 * var(--u));
+  display: grid;
+  /* The three columns start where the day, the month and the year start. */
+  grid-template-columns:
+    calc(var(--fs) * 1.66)
+    calc(var(--fs) * 1.674)
+    minmax(0, 1fr);
+  align-items: center;
+  font-size: max(12px, calc(13 * var(--u)));
+  line-height: 1;
+}
+
+.brand {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: calc(9 * var(--u));
+  border-radius: 4px;
+}
+
+.mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: calc(40 * var(--u));
+  height: calc(28 * var(--u));
+  margin-left: calc(-2 * var(--u));
+}
+
+.markText {
+  font-family: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  font-stretch: var(--display-stretch);
+  font-weight: 600;
+  font-size: calc(17 * var(--u));
+  letter-spacing: -0.04em;
+  line-height: 1;
+  transform: translateY(-0.06em);
+}
+
+.markLoop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.markLoop path {
+  fill: none;
+  stroke: var(--v);
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.word {
+  font-family: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  font-stretch: var(--display-stretch);
+  font-weight: 600;
+  font-size: max(15px, calc(19 * var(--u)));
+  letter-spacing: -0.035em;
+  line-height: 1;
+}
+
+.links {
+  display: flex;
+  gap: calc(26 * var(--u));
+}
+
+.link {
+  padding: 0.5em 0;
+  border-radius: 2px;
+}
+
+.link:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.32em;
+}
+
+.navRight {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-width: 0;
+}
+
+.clock {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.clockGhost {
+  visibility: hidden;
+}
+
+.start {
+  flex: none;
+  height: max(30px, calc(36 * var(--u)));
+  padding: 0 max(15px, calc(19 * var(--u)));
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  box-shadow: 0 3px 0 0 var(--lip);
+  cursor: pointer;
+  transition:
+    transform 260ms cubic-bezier(0.3, 2.4, 0.5, 1),
+    box-shadow 260ms cubic-bezier(0.3, 2.4, 0.5, 1);
+}
+
+.start:hover {
+  background: #26282d;
+}
+
+.start:active {
+  transform: translateY(3px);
+  box-shadow: 0 0 0 0 var(--lip);
+  transition-duration: 50ms;
+  transition-timing-function: linear;
+}
+
+.brand:focus-visible,
+.link:focus-visible,
+.start:focus-visible,
+.again:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* ------------------------------------------------------------------ */
+/* The date                                                            */
+/* ------------------------------------------------------------------ */
+
+.date {
+  flex: none;
+  position: relative;
+  height: var(--date-h);
+  margin-top: calc(16 * var(--u));
+  font-size: var(--fs);
+}
+
+.dateRow {
+  position: absolute;
+  top: 0;
+  left: -0.031em;
+  height: 0.795em;
+  display: flex;
+  font-family: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  font-stretch: var(--display-stretch);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 0.86em;
+  white-space: nowrap;
+  user-select: none;
+}
+
+/* One wheel of the counter, seen through a slot the height of a digit.
+   --f is how far the wheel is between two digits. */
+.wheel {
+  --f: 0;
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: 0.7em;
+  height: 100%;
+}
+
+.wheelClip {
+  --seam: max(0.5px, 0.0036em);
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  /* The hair-thin seam of a flip board, across the middle of the digit. */
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 calc(50% - var(--seam)),
+    transparent calc(50% - var(--seam)),
+    transparent calc(50% + var(--seam)),
+    #000 calc(50% + var(--seam))
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    #000 calc(50% - var(--seam)),
+    transparent calc(50% - var(--seam)),
+    transparent calc(50% + var(--seam)),
+    #000 calc(50% + var(--seam))
+  );
+}
+
+/* A digit sits 0.025em above the slot's top edge, so its ink is centred
+   in the slot with 0.042em of air above and below. */
+.glyph {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -0.025em;
+  height: 0.86em;
+  display: flex;
+  justify-content: center;
+}
+
+.glyphA {
+  transform: translate3d(0, calc(var(--f) * -0.9em), 0);
+}
+
+.glyphB {
+  transform: translate3d(0, calc((1 - var(--f)) * 0.9em), 0);
+}
+
+.dateRunning .glyph {
+  will-change: transform;
+}
+
+.dateUnlit .wheelClip,
+.dateUnlit .dot {
+  opacity: 0.1;
+}
+
+.dot {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: 0.26em;
+  height: 0.86em;
+  margin-top: -0.025em;
+  display: flex;
+  justify-content: center;
+}
+
+/* The sheet laid over the day. It runs off the left edge of the page. */
+.sheet {
+  position: absolute;
+  z-index: 0;
+  top: 0;
+  bottom: 0;
+  left: calc(0.031em - var(--m));
+  /* Ends midway between the ink of the day and the ink of the dot. */
+  width: calc(var(--m) + 1.394em);
+  background: var(--v);
+  transform: translate3d(-101%, 0, 0);
+  transition: transform 240ms cubic-bezier(0.6, 0, 0.9, 0.3);
+}
+
+.sheetOn {
+  transform: translate3d(0, 0, 0);
+  transition: transform 420ms cubic-bezier(0.2, 0.9, 0.2, 1.03);
+}
+
+/* ------------------------------------------------------------------ */
+/* Headline and the one action                                         */
+/* ------------------------------------------------------------------ */
+
+.lede {
+  flex: none;
+  margin-top: calc(34 * var(--u));
+  min-height: calc(149 * var(--u));
+  display: grid;
+  grid-template-columns: var(--axis) minmax(0, 1fr);
+  align-items: start;
+}
+
+.headline {
+  font-family: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  font-stretch: var(--display-stretch);
+  font-weight: 400;
+  font-size: calc(64 * var(--u));
+  letter-spacing: -0.04em;
+  line-height: 0.98;
+  margin: -0.05em 0 0 -0.04em;
+}
+
+.ledeSide {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.caption {
+  font-size: max(14px, calc(19 * var(--u)));
+  line-height: 1.34;
+  letter-spacing: -0.008em;
+  text-wrap: balance;
+}
+
+.example {
+  color: var(--soft);
+}
+
+.longDate {
+  margin-top: calc(8 * var(--u));
+  font-size: max(14px, calc(19 * var(--u)));
+  line-height: 1.34;
+  letter-spacing: -0.008em;
+  color: var(--soft);
+  white-space: nowrap;
+}
+
+.longDateOn {
+  font-weight: 500;
+  letter-spacing: -0.012em;
+  color: var(--ink);
+  animation: tick-in 200ms steps(3, end);
+}
+
+@keyframes tick-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.45em);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.cta {
+  margin-top: calc(16 * var(--u));
+  height: max(38px, calc(48 * var(--u)));
+  display: flex;
+  align-items: center;
+  gap: calc(16 * var(--u));
+}
+
+.pill {
+  flex: none;
+  box-sizing: border-box;
+  width: max(150px, calc(170 * var(--u)));
+  height: 100%;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  box-shadow: 0 3px 0 0 var(--lip);
+  transition:
+    width 240ms cubic-bezier(0.2, 0.9, 0.2, 1),
+    transform 260ms cubic-bezier(0.3, 2.4, 0.5, 1),
+    box-shadow 260ms cubic-bezier(0.3, 2.4, 0.5, 1);
+}
+
+.pill:has(.find:hover) {
+  background: #26282d;
+}
+
+.pill:has(.find:active) {
+  transform: translateY(3px);
+  box-shadow: 0 0 0 0 var(--lip);
+  transition-duration: 50ms;
+  transition-timing-function: linear;
+}
+
+.pill:has(:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.pillOpen {
+  width: 100%;
+  gap: calc(12 * var(--u));
+  padding: 0 max(5px, calc(6 * var(--u))) 0 calc(20 * var(--u));
+}
+
+.find {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(10 * var(--u));
+  font-size: max(14px, calc(16 * var(--u)));
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+  outline: none;
+}
+
+.square {
+  flex: none;
+  width: max(8px, calc(10 * var(--u)));
+  height: max(8px, calc(10 * var(--u)));
+  border-radius: 1.5px;
+  background: var(--v);
+}
+
+/* The square in the button turns over once, like a tile flipping. */
+.find:hover .square {
+  transform: rotate(90deg);
+  transition: transform 180ms steps(3, end);
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  background: transparent;
+  color: #fff;
+  font-size: max(14px, calc(16 * var(--u)));
+  letter-spacing: -0.01em;
+  caret-color: var(--v);
+  outline: none;
+}
+
+.input::placeholder {
+  color: #a9adb4;
+  opacity: 1;
+}
+
+.go {
+  flex: none;
+  height: calc(100% - 2 * max(5px, calc(6 * var(--u))));
+  padding: 0 calc(18 * var(--u));
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font-size: max(13px, calc(15 * var(--u)));
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.go:hover {
+  background: #e4e6e9;
+}
+
+.go:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -4px;
+}
+
+.note {
+  font-size: max(12px, calc(13 * var(--u)));
+  line-height: 1.2;
+  color: var(--soft);
+  white-space: nowrap;
+}
+
+.noteOff {
+  display: none;
+}
+
+/* Where this page hands over to the product. */
+.noteSent {
+  max-width: 11.5em;
+  color: var(--ink);
+  white-space: normal;
+  text-wrap: balance;
+}
+
+/* ------------------------------------------------------------------ */
+/* The bento                                                           */
+/* ------------------------------------------------------------------ */
+
+.bento {
+  --row-a: calc(124 * var(--u));
+  --row-b: calc(100 * var(--u));
+
+  flex: none;
+  /* Any spare height goes above the tiles. */
+  margin-top: auto;
+  padding-top: calc(29 * var(--u));
+  display: grid;
+  grid-template-columns:
+    calc(var(--axis) - var(--gap))
+    minmax(0, 1fr)
+    var(--row-b);
+  grid-template-rows: var(--row-a) var(--row-a) var(--row-b);
+  grid-template-areas:
+    "cal weekends weekends"
+    "cal tape tape"
+    "keys keys now";
+  gap: var(--gap);
+}
+
+.tile {
+  position: relative;
+  min-width: 0;
+  background: var(--tile);
+  border-radius: var(--r);
+  box-shadow: 0 3px 0 0 var(--lip);
+}
+
+/* ---- calendar ---- */
+
+.cal {
+  grid-area: cal;
+  z-index: 2;
+  padding: calc(18 * var(--u)) calc(22 * var(--u)) calc(14 * var(--u))
+    calc(18 * var(--u));
+}
+
+/* The grid runs the width of the tile: a column for each week, five thin
+   weekday rows and two tall weekend rows, and one line of words under it. */
+.calBoard {
+  --cg: max(3px, calc(4 * var(--u)));
+  --wd: calc(14 * var(--u));
+  --we: calc(42 * var(--u));
+  --cr: max(2px, calc(4 * var(--u)));
+
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: calc(14 * var(--u)) auto auto;
+  column-gap: calc(9 * var(--u));
+  row-gap: calc(6 * var(--u));
+}
+
+.calMonths {
+  grid-column: 2;
+  grid-row: 1;
+  display: grid;
+  grid-template-columns: repeat(var(--weeks), minmax(0, 1fr));
+  column-gap: var(--cg);
+  font-size: max(10.5px, calc(11.5 * var(--u)));
+  line-height: calc(14 * var(--u));
+  color: var(--soft);
+}
+
+.calMonths span {
+  grid-row: 1;
+  grid-column: var(--at);
+  white-space: nowrap;
+}
+
+.calDows {
+  grid-column: 1;
+  grid-row: 2;
+  width: 0.9em;
+  display: grid;
+  grid-template-rows: repeat(5, var(--wd)) repeat(2, var(--we));
+  row-gap: var(--cg);
+  align-items: center;
+  justify-items: center;
+  font-size: max(10.5px, calc(11.5 * var(--u)));
+  line-height: 1;
+  color: var(--soft);
+}
+
+.dowNow {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.calDays {
+  --n: -1;
+  grid-column: 2;
+  grid-row: 2;
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(5, var(--wd)) repeat(2, var(--we));
+  grid-template-columns: repeat(var(--weeks), minmax(0, 1fr));
+  gap: var(--cg);
+}
+
+/* Under the grid, starting where the grid starts. The right-hand end is
+   left clear: the pen loop comes down through it. */
+.calFoot {
+  grid-column: 2;
+  grid-row: 3;
+  min-width: 0;
+  height: calc(18 * var(--u));
+  margin-top: calc(4 * var(--u));
+  display: flex;
+  align-items: baseline;
+  gap: calc(18 * var(--u));
+}
+
+.calLine {
+  font-size: max(13px, calc(15 * var(--u)));
+  line-height: calc(18 * var(--u));
+  letter-spacing: -0.006em;
+  white-space: nowrap;
+}
+
+.onNarrow {
+  display: none;
+}
+
+.again {
+  flex: none;
+  margin: 0 -2px;
+  padding: 0 2px;
+  border-radius: 2px;
+  font-size: max(12px, calc(13 * var(--u)));
+  line-height: calc(18 * var(--u));
+  color: var(--soft);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.28em;
+  cursor: pointer;
+  visibility: hidden;
+}
+
+.againOn {
+  visibility: visible;
+}
+
+.again:hover {
+  color: var(--ink);
+}
+
+.day {
+  position: relative;
+  border-radius: var(--cr);
+  box-shadow: inset 0 0 0 1px var(--cell);
+}
+
+/* Point at a day and the line under the calendar names it. */
+.dayIn:hover {
+  outline: 1.5px solid var(--ink);
+  outline-offset: 1px;
+}
+
+/* A day inside the span: filled once the count has reached it. */
+.dayIn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--v1);
+  opacity: clamp(0, calc(var(--n) - var(--i) + 1), 1);
+}
+
+.dayWeekend.dayIn::before {
+  background: var(--v2);
+}
+
+.dayNow.dayIn::before {
+  background: var(--ink);
+}
+
+.dayHit.dayIn::before {
+  background: var(--v);
+}
+
+.dayHitOn::before {
+  animation: stamp 240ms steps(3, end);
+}
+
+@keyframes stamp {
+  from {
+    transform: scale(1.55);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+/* The one handmade thing on the page. */
+.loop {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 3;
+  /* The weight of the pen. The script reads it and shapes the ink to it:
+     heavier where the hand leans in, thin where it lifts away. */
+  stroke-width: max(2.8px, calc(3.6 * var(--u)));
+}
+
+.loopInk {
+  fill: var(--v);
+  stroke: none;
+}
+
+/* The line that uncovers the ink: one dash as long as the path, held back
+   by a little more than its own length until the loop is drawn. */
+.loopReveal {
+  fill: none;
+  stroke: #fff;
+  stroke-linecap: butt;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 3;
+  stroke-dashoffset: 1.02;
+  transition: stroke-dashoffset 200ms linear;
+}
+
+.loopOn .loopReveal {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 780ms cubic-bezier(0.6, 0.04, 0.3, 1);
+}
+
+/* ---- weekends ---- */
+
+.weekends {
+  grid-area: weekends;
+  display: flex;
+  align-items: flex-end;
+  align-items: last baseline;
+  gap: calc(14 * var(--u));
+  padding: 0 calc(20 * var(--u)) calc(21 * var(--u));
+}
+
+.weekendsNum {
+  flex: none;
+  min-width: 1.36em;
+  /* The "1" that every final count begins with has a wide side bearing. */
+  margin-left: -0.095em;
+  font-family: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  font-stretch: var(--display-stretch);
+  font-weight: 500;
+  font-size: calc(96 * var(--u));
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.045em;
+  line-height: 0.72;
+}
+
+.weekendsLabel {
+  font-size: max(12px, calc(14 * var(--u)));
+  line-height: 1.26;
+  letter-spacing: -0.005em;
+}
+
+/* ---- tape ---- */
+
+.tape {
+  --row: calc(28 * var(--u));
+
+  grid-area: tape;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: calc(15 * var(--u)) calc(20 * var(--u)) calc(12 * var(--u));
+}
+
+.tapeLabel {
+  font-size: max(12px, calc(13 * var(--u)));
+  line-height: 1.2;
+  color: var(--soft);
+}
+
+.tapeWindow {
+  height: calc(2 * var(--row));
+  overflow: hidden;
+}
+
+.tapeTrack {
+  transform: translateY(calc(var(--step) * -1 * var(--row)));
+  transition: transform 300ms steps(4, end);
+}
+
+.tapeJump {
+  transition: none;
+}
+
+.tapeRow {
+  box-sizing: border-box;
+  height: var(--row);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px solid var(--hair);
+  font-size: max(12px, calc(14 * var(--u)));
+  line-height: 1;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+}
+
+.tapeName {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tapeDate {
+  flex: none;
+  font-family: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  font-stretch: var(--display-stretch);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+
+/* ---- seven keys ---- */
+
+.keys {
+  --kw: max(72px, calc(88 * var(--u)));
+  --kh: max(50px, calc(66 * var(--u)));
+  --bed-r: calc(15 * var(--u));
+
+  grid-area: keys;
+  display: flex;
+  align-items: center;
+  gap: calc(28 * var(--u));
+  padding: 0 calc(28 * var(--u)) 0 calc(12 * var(--u));
+}
+
+/* One object: a black bed with seven caps set in it, two pixels apart. The
+   bed casts the only shadow. Each cap stands three pixels proud on its own
+   front edge, and goes down by that much when it is pressed. */
+.keyRow {
+  flex: none;
+  display: flex;
+  gap: 5px 2px;
+  padding: 2px 2px 5px;
+  /* The shadow is part of the object: centre the two together. */
+  margin-bottom: 3px;
+  border-radius: var(--bed-r);
+  background: var(--ink);
+  box-shadow: 0 3px 0 0 var(--lip);
+}
+
+/* A cap that has been reached is tinted like the days that have filled. */
+.key {
+  --cap: var(--v1);
+  --edge: var(--v2);
+
+  position: relative;
+  box-sizing: border-box;
+  width: var(--kw);
+  height: var(--kh);
+  padding: calc(9 * var(--u)) calc(8 * var(--u)) calc(8 * var(--u))
+    calc(10 * var(--u));
+  border-radius: 4px;
+  background: var(--cap);
+  box-shadow: 0 3px 0 0 var(--edge);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform 260ms cubic-bezier(0.3, 2.4, 0.5, 1),
+    box-shadow 260ms cubic-bezier(0.3, 2.4, 0.5, 1),
+    background-color 80ms linear,
+    color 80ms linear;
+}
+
+/* The end caps follow the corners of the bed. */
+.key:first-child {
+  border-top-left-radius: calc(var(--bed-r) - 2px);
+  border-bottom-left-radius: calc(var(--bed-r) - 2px);
+}
+
+.key:last-child {
+  border-top-right-radius: calc(var(--bed-r) - 2px);
+  border-bottom-right-radius: calc(var(--bed-r) - 2px);
+}
+
+.keyNum {
+  font-family: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  font-stretch: var(--display-stretch);
+  font-weight: 500;
+  font-size: calc(22 * var(--u));
+  letter-spacing: -0.04em;
+  line-height: 0.8;
+}
+
+.keyName {
+  font-size: max(11px, calc(12 * var(--u)));
+  line-height: 1;
+  letter-spacing: -0.012em;
+}
+
+.key:hover {
+  --cap: var(--v0);
+}
+
+/* Not reached yet: down in the bed, and plain. */
+.keyUnlit,
+.keyUnlit:hover {
+  --cap: var(--key);
+  color: var(--soft);
+  transform: translateY(3px);
+  box-shadow: 0 0 0 0 var(--edge);
+}
+
+.keyUnlit:hover {
+  --cap: #f6f7f9;
+}
+
+/* The stage being read: the cap goes dark, into the bed. */
+.keyOn,
+.keyOn:hover {
+  --cap: var(--ink);
+  --edge: var(--ink);
+  color: #fff;
+}
+
+.key:active,
+.keyDown {
+  transform: translateY(3px);
+  box-shadow: 0 0 0 0 var(--edge);
+  transition-duration: 50ms;
+  transition-timing-function: linear;
+}
+
+.key:focus-visible {
+  z-index: 1;
+  outline: 2px solid var(--ink);
+  outline-offset: -4px;
+}
+
+.keyOn:focus-visible {
+  outline-color: #fff;
+}
+
+.readout {
+  flex: 1;
+  min-width: 0;
+  max-width: 35em;
+  font-size: max(13px, calc(15 * var(--u)));
+  line-height: 1.36;
+  letter-spacing: -0.006em;
+  text-wrap: pretty;
+}
+
+.readTitle {
+  font-weight: 600;
+}
+
+.readHint {
+  color: var(--soft);
+  white-space: nowrap;
+}
+
+/* ---- now ---- */
+
+.now {
+  grid-area: now;
+  position: relative;
+}
+
+.nowSvg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.nowLip {
+  fill: var(--lip);
+}
+
+.nowBody {
+  fill: var(--ink);
+}
+
+.nowFace {
+  fill: var(--v);
+}
+
+.nowTicks path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.hand {
+  transform-box: view-box;
+  transform-origin: 56px 56px;
+}
+
+.handHour,
+.handMinute,
+.handSecond {
+  fill: none;
+  stroke: #fff;
+  stroke-linecap: round;
+}
+
+.handHour {
+  stroke-width: 5;
+}
+
+.handMinute {
+  stroke-width: 3.2;
+}
+
+.handSecond {
+  stroke: var(--ink);
+  stroke-width: 1.4;
+}
+
+/* The second hand steps, and lands with a small kick. */
+.handTick {
+  transition: transform 160ms cubic-bezier(0.4, 2.6, 0.6, 1);
+}
+
+.nowHub {
+  fill: #fff;
+}
+
+/* ------------------------------------------------------------------ */
+/* Phone and narrow windows: one column                                */
+/* ------------------------------------------------------------------ */
+
+@container (max-width: 979px) {
+  .stage {
+    --u: 1px;
+    --gap: 8px;
+    --r: 20px;
+    padding-bottom: 32px;
+  }
+
+  .nav {
+    height: 40px;
+    margin-top: 10px;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 12px;
+  }
+
+  .links {
+    display: none;
+  }
+
+  .navRight {
+    justify-content: flex-end;
+    gap: 14px;
+  }
+
+  .date {
+    margin-top: 14px;
+  }
+
+  .lede {
+    margin-top: 16px;
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 14px;
+  }
+
+  .headline {
+    font-size: clamp(30px, 9.2cqw, 64px);
+  }
+
+  .caption,
+  .longDate {
+    font-size: 16px;
+  }
+
+  .longDate {
+    margin-top: 4px;
+  }
+
+  .cta {
+    margin-top: 14px;
+    height: 48px;
+    gap: 14px;
+  }
+
+  .bento {
+    margin-top: 0;
+    padding-top: 16px;
+    grid-template-columns: minmax(0, 1fr) 112px;
+    grid-template-rows: auto 112px auto auto;
+    grid-template-areas:
+      "cal cal"
+      "weekends now"
+      "keys keys"
+      "tape tape";
+  }
+
+  /* The calendar turns: a week is a row, and the weekend is wide. The
+     words go above it. The grid keeps one height whether it holds fourteen
+     weeks or fifteen, so nothing below it moves when the dates arrive. */
+  /* Room under the last week for the pen loop to close inside the tile. */
+  .cal {
+    padding: 14px 14px 25px;
+  }
+
+  .calBoard {
+    --cg: 3px;
+    --rh: 14px;
+    --cr: 3px;
+    --grid-h: calc(14 * var(--rh) + 13 * var(--cg));
+
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto auto var(--grid-h);
+    column-gap: 8px;
+    row-gap: 5px;
+  }
+
+  .calFoot {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    height: auto;
+    margin: 0 0 5px;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .calLine {
+    min-height: 2.64em;
+    max-width: 14em;
+    font-size: 15px;
+    line-height: 1.32;
+    white-space: normal;
+  }
+
+  .onWide {
+    display: none;
+  }
+
+  .onNarrow {
+    display: inline;
+  }
+
+  .again {
+    margin: 0 -2px -3px;
+    padding: 3px 2px;
+    line-height: 1.2;
+  }
+
+  .calDows {
+    grid-column: 2;
+    grid-row: 2;
+    width: auto;
+    grid-template-rows: none;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) repeat(2, minmax(0, 1.8fr));
+    column-gap: var(--cg);
+    row-gap: 0;
+    font-size: 11px;
+  }
+
+  .calMonths {
+    grid-column: 1;
+    grid-row: 3;
+    grid-template-columns: none;
+    grid-template-rows: repeat(var(--weeks), minmax(0, 1fr));
+    row-gap: var(--cg);
+    column-gap: 0;
+    align-items: center;
+    min-width: 1.9em;
+    font-size: 11px;
+    line-height: 1;
+  }
+
+  .calMonths span {
+    grid-column: 1;
+    grid-row: var(--at);
+  }
+
+  .calDays {
+    grid-column: 2;
+    grid-row: 3;
+    grid-auto-flow: row;
+    grid-template-rows: repeat(var(--weeks), minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr)) repeat(2, minmax(0, 1.8fr));
+  }
+
+  .loop {
+    stroke-width: 3px;
+  }
+
+  .weekends {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 0 16px 14px;
+  }
+
+  .weekendsNum {
+    font-size: 64px;
+  }
+
+  .weekendsLabel {
+    font-size: 13px;
+  }
+
+  .tape {
+    --row: 34px;
+    gap: 10px;
+    padding: 14px 16px 8px;
+  }
+
+  .tapeRow {
+    font-size: 14px;
+  }
+
+  .keys {
+    --kh: 62px;
+    --bed-r: 15px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+    padding: 14px 14px 16px;
+  }
+
+  /* The caps share the width of the bed. */
+  .keyRow {
+    margin-bottom: 0;
+  }
+
+  .key {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    padding: 9px 8px 8px 10px;
+  }
+
+  .keyNum {
+    font-size: 22px;
+  }
+
+  .keyName {
+    font-size: 12px;
+  }
+
+  .readout {
+    font-size: 14px;
+    min-height: 4.1em;
+  }
+}
+
+/* Between a phone and a laptop: one column still, but the keys fit in a
+   single row and the weeks get taller. */
+@container (min-width: 560px) and (max-width: 979px) {
+  .stage {
+    --m: clamp(24px, 5cqw, 44px);
+  }
+
+  .calBoard {
+    --rh: 20px;
+    --cg: 4px;
+  }
+
+  .calLine {
+    font-size: 16px;
+  }
+
+  .bento {
+    grid-template-columns: minmax(0, 1fr) 128px;
+    grid-template-rows: auto 128px auto auto;
+  }
+
+  .weekends {
+    flex-direction: row;
+    align-items: flex-end;
+    align-items: last baseline;
+    justify-content: flex-start;
+    gap: 16px;
+    padding: 0 20px 22px;
+  }
+
+  .weekendsNum {
+    font-size: 84px;
+  }
+
+  .weekendsLabel {
+    font-size: 15px;
+  }
+
+  .keys {
+    --kh: 68px;
+  }
+
+  .readout {
+    font-size: 16px;
+    min-height: 2.8em;
+  }
+}
+
+/* Just past a phone: seven caps in one row are narrow, so their names are
+   set a little smaller to stay inside them. */
+@container (min-width: 560px) and (max-width: 639px) {
+  .key {
+    padding: 9px 6px 8px 8px;
+  }
+
+  .keyName {
+    font-size: 11px;
+  }
+}
+
+/* A phone: the bed holds two rows, four caps over three wider ones. */
+@container (max-width: 559px) {
+  .keyRow {
+    flex-wrap: wrap;
+  }
+
+  .key {
+    flex: 1 1 22%;
+  }
+
+  .key:first-child {
+    border-bottom-left-radius: 4px;
+  }
+
+  .key:nth-child(4) {
+    border-top-right-radius: calc(var(--bed-r) - 2px);
+  }
+
+  .key:nth-child(5) {
+    border-bottom-left-radius: calc(var(--bed-r) - 2px);
+  }
+
+  .key:last-child {
+    border-top-right-radius: 4px;
+  }
+}
+
+/* The smallest phones: the clock keeps its time and drops the date. */
+@container (max-width: 379px) {
+  .clockDate {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Still state                                                         */
+/* ------------------------------------------------------------------ */
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet,
+  .sheetOn,
+  .loopReveal,
+  .loopOn .loopReveal,
+  .pill,
+  .start,
+  .key,
+  .tapeTrack,
+  .handTick,
+  .find:hover .square {
+    transition: none;
+  }
+
+  .longDateOn,
+  .dayHitOn::before {
+    animation: none;
+  }
+
+  /* A clock with no second hand is still a clock. */
+  .handTick {
+    display: none;
+  }
+}

@@ -1,0 +1,27 @@
+.wrap {
+  position: fixed;
+  bottom: 16px;
+  left: 16px;
+  z-index: 1000;
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--color-surface) 82%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-ink) 10%, transparent), 0 10px 30px -12px color-mix(in srgb, var(--color-ink) 40%, transparent);
+  backdrop-filter: blur(12px);
+}
+
+.link {
+  padding: 7px 12px;
+  border-radius: var(--radius-pill);
+  color: var(--color-ink);
+  font-family: var(--font-brand);
+  font-size: var(--text-caption);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.link:hover {
+  background: var(--color-indigo-soft);
+}

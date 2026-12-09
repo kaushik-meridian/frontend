@@ -1,0 +1,1419 @@
+/*
+ * Mood 4, The Edit.
+ * Paper, ink and three marks. Lime sits behind what is kept, lilac means
+ * defer, black means kill. Nothing else on the page carries colour.
+ */
+
+.page {
+  /* Colours for the "where this came from" section under the first screen. */
+  --prov-bg: #f1eff9;
+  --prov-ink: #111114;
+  --prov-soft: #5b5a69;
+  --prov-rule: #d9d5ea;
+}
+
+.hero {
+  --paper: #f1eff9;
+  --ink: #111114;
+  --soft: #5b5a69;
+  --grey: #b5b6be;
+  --lime: #ddf25a;
+  /* The band is laid over the type with multiply, so it is mixed a little
+     brighter than the lime it lands on. */
+  --band: #e9ff60;
+  --lilac: #cdc5ea;
+  --white: #ffffff;
+
+  --m: clamp(20px, 4.44vw, 96px);
+  --pt: clamp(14px, 3.1svh, 32px);
+  --pb: clamp(18px, 5svh, 56px);
+  --stage-top: clamp(20px, 6.2svh, 72px);
+
+  /* The idea as a paragraph, and the sentence that survives it. */
+  --fp: min(4.34vw, 7.8svh);
+  --fh: min(11.2vw, 19.4svh);
+  --lh-p: 1.06;
+  --lh-h: 0.98;
+
+  /* The capsule a struck phrase squeezes into, in ems of the paragraph. */
+  --cap-h: 0.78em;
+  --cap-top: 0.19em;
+  --cap-bot: calc(var(--lh-p) * 1em - var(--cap-top) - var(--cap-h));
+
+  /* Pills: one type size drives every measure inside them. */
+  --pf: clamp(13px, 1vw, 16.5px);
+  --ph: 3em;
+  /* How much wider a pill gets when it opens (as much of this as the row has
+     to spare), and how far an open pill hangs below the row. */
+  --open: 15.5em;
+  --drop: 4.2em;
+  --cell: 3px;
+  --fade-cols: 32;
+
+  --e-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --e-inout: cubic-bezier(0.65, 0, 0.35, 1);
+  --e-strike: cubic-bezier(0.5, 0, 0.12, 1);
+  --e-settle: cubic-bezier(0.3, 1.32, 0.5, 1);
+  --e-squeeze: cubic-bezier(0.6, 0, 0.18, 1.07);
+
+  position: relative;
+  isolation: isolate;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--m);
+  background: var(--paper);
+  color: var(--ink);
+  overflow: clip;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Faint dot grid on the paper, fading toward the edges. */
+.grid {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(
+    circle at center,
+    rgba(17, 17, 20, 0.2) 0.9px,
+    transparent 1.5px
+  );
+  background-size: 26px 26px;
+  background-position: calc(var(--m) - 13px) 6px;
+  -webkit-mask-image: radial-gradient(
+    ellipse 62% 58% at 50% 46%,
+    #000 20%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(
+    ellipse 62% 58% at 50% 46%,
+    #000 20%,
+    transparent 100%
+  );
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- nav ---------- */
+
+.nav {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+  padding-top: var(--pt);
+  min-height: 44px;
+  box-sizing: content-box;
+}
+
+.mark {
+  position: relative;
+  justify-self: start;
+  font-stretch: var(--display-stretch);
+  font-weight: 560;
+  font-size: 21px;
+  letter-spacing: -0.035em;
+  line-height: 44px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+/* The logo idea: one strike line running in from the left edge of the page
+   and stopping at the M, the one word that was not cut. */
+.markLine {
+  position: absolute;
+  left: calc(-1 * var(--m));
+  top: 50%;
+  width: calc(var(--m) - 9px);
+  height: 2.5px;
+  margin-top: 0.5px;
+  background: var(--ink);
+  transform-origin: 0 50%;
+  animation: markIn 420ms var(--e-strike) 120ms both;
+}
+
+@keyframes markIn {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: none;
+  }
+}
+
+.mark:focus-visible,
+.link:focus-visible,
+.start:focus-visible,
+.again:focus-visible,
+.back:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+.links {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 2vw, 30px);
+  font-size: 15px;
+  line-height: 1;
+}
+
+.link {
+  color: var(--ink);
+  text-decoration: none;
+  padding: 8px 0;
+  background: linear-gradient(var(--ink), var(--ink)) 0 calc(100% - 4px) / 0
+    1.5px no-repeat;
+  transition: background-size 260ms var(--e-out);
+}
+
+.link:hover {
+  background-size: 100% 1.5px;
+}
+
+.start {
+  display: inline-flex;
+  align-items: center;
+  height: 38px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--white);
+  font-weight: 500;
+  text-decoration: none;
+  transition: transform 200ms var(--e-out);
+}
+
+.start:hover {
+  transform: translateY(-1px);
+}
+
+.start:focus-visible {
+  border-radius: 999px;
+}
+
+/* ---------- status pill ---------- */
+
+.status {
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  margin: 0;
+  padding: 0 16px 0 13px;
+  border-radius: 999px;
+  background: var(--white);
+  box-shadow: 0 0 0 1px rgba(17, 17, 20, 0.06);
+  font-size: 14px;
+  line-height: 1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.dot {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin-right: 9px;
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: 0 0 0 0 var(--ink);
+  transition:
+    background-color 300ms linear,
+    box-shadow 300ms linear;
+}
+
+.status[data-kind="reading"] .dot {
+  animation: blink 900ms steps(2, jump-none) infinite;
+}
+
+.status[data-kind="cut"] .dot {
+  background: var(--lime);
+  box-shadow: 0 0 0 1.5px var(--ink);
+}
+
+@keyframes blink {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.25;
+  }
+}
+
+/* One label at a time. Each label is a one-track grid that opens from 0fr to
+   1fr, so the pill's width glides from one text to the next. */
+.swap {
+  display: inline-grid;
+  grid-template-columns: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-columns 520ms var(--e-inout),
+    opacity 220ms linear;
+}
+
+.swap > span {
+  min-width: 0;
+  overflow: clip;
+}
+
+.swap[data-on="true"] {
+  grid-template-columns: 1fr;
+  opacity: 1;
+  transition:
+    grid-template-columns 520ms var(--e-inout),
+    opacity 300ms linear 180ms;
+}
+
+.count {
+  display: inline-block;
+  min-width: 2ch;
+  text-align: right;
+  font-weight: 600;
+}
+
+/* ---------- stage ---------- */
+
+/* One cell, as tall as the room between the nav and the foot. The idea is
+   laid out from its top; what is left of it sits in its middle. */
+.stage {
+  flex: 1 0 auto;
+  display: grid;
+  padding-top: var(--stage-top);
+}
+
+.idea,
+.final {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+/* The idea: a founder's run-on sentence in the display voice. */
+.idea {
+  align-self: start;
+  margin: 0;
+  font-stretch: var(--display-stretch);
+  font-weight: 400;
+  font-size: var(--fp);
+  line-height: var(--lh-p);
+  letter-spacing: -0.04em;
+  font-kerning: normal;
+  color: var(--ink);
+  transition: opacity 320ms linear;
+}
+
+.unit {
+  white-space: nowrap;
+}
+
+.row {
+  display: block;
+  white-space: nowrap;
+}
+
+/* A word. The short line-height makes its box the same shape in the
+   paragraph and in the kept sentence, so one can be laid over the other. */
+.pc,
+.kw {
+  display: inline-block;
+  line-height: 0.9;
+  white-space: pre;
+}
+
+.sp {
+  display: inline-block;
+  white-space: pre;
+  line-height: 0.9;
+  transition: width 460ms var(--e-squeeze);
+}
+
+/* A struck phrase, one piece per row it runs across. */
+.frag {
+  display: inline-block;
+  position: relative;
+  width: var(--w);
+  white-space: nowrap;
+  clip-path: inset(-0.3em -0.5em -0.3em -0.5em round 0em);
+  transition:
+    width 460ms var(--e-squeeze),
+    margin-left 460ms var(--e-squeeze),
+    clip-path 260ms var(--e-out);
+}
+
+.frag .pc {
+  transition: color 160ms linear calc(var(--sd) + var(--st) * 0.55);
+}
+
+.fragCap {
+  position: absolute;
+  inset: var(--cap-top) 0 var(--cap-bot) 0;
+  border-radius: 0.4em;
+  background: var(--ink);
+  opacity: 0;
+  transition: opacity 140ms linear;
+}
+
+.frag[data-v="defer"] .fragCap {
+  background: var(--lilac);
+}
+
+.fragText {
+  position: relative;
+  transition: opacity 200ms linear;
+}
+
+.strike {
+  position: absolute;
+  top: calc(var(--lh-p) * 0.5em + 0.034em);
+  height: 0.086em;
+  background: var(--ink);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform var(--st) var(--e-strike) var(--sd);
+}
+
+.frag[data-state="struck"] .pc,
+.frag[data-state="shut"] .pc {
+  color: var(--grey);
+}
+
+.frag[data-state="struck"] .strike,
+.frag[data-state="shut"] .strike {
+  transform: scaleX(1);
+}
+
+.frag[data-state="shut"] {
+  width: var(--shut);
+  margin-left: var(--gap);
+  clip-path: inset(var(--cap-top) 0 var(--cap-bot) 0 round 0.4em);
+}
+
+.frag[data-state="shut"] .fragCap {
+  opacity: 1;
+}
+
+.frag[data-state="shut"] .fragText,
+.frag[data-state="shut"] .strike {
+  opacity: 0;
+  transition: opacity 240ms linear 120ms;
+}
+
+.frag[data-v="kill"][data-state="shut"] .pc {
+  color: #8d8e99;
+}
+
+.sp[data-gone="true"] {
+  width: 0 !important;
+}
+
+/* The face a squeezed phrase shows: a square-and-dot tag and its verdict. */
+.face {
+  position: absolute;
+  left: 0;
+  top: var(--cap-top);
+  height: var(--cap-h);
+  display: flex;
+  align-items: center;
+  color: var(--white);
+  opacity: 0;
+  transition: opacity 200ms linear;
+}
+
+/* Set so that the face is the head of a pill in the row below, to scale. */
+.faceIn {
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+  padding: 0 0.95em 0 0.8em;
+  font-size: calc(var(--cap-h) / 2.9);
+  font-stretch: 100%;
+  letter-spacing: 0;
+  line-height: 1;
+}
+
+.frag[data-v="defer"] .face,
+.ruler[data-v="defer"] {
+  color: var(--ink);
+}
+
+.frag[data-state="shut"] .face {
+  opacity: 1;
+  transition: opacity 220ms linear 240ms;
+}
+
+.ruler {
+  position: absolute;
+  left: 0;
+  top: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.tag {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.24em;
+  height: 1.24em;
+  border-radius: 0.2em;
+  background: var(--white);
+}
+
+.tag::after {
+  content: "";
+  width: 0.42em;
+  height: 0.42em;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.tag[data-v="defer"] {
+  background: var(--ink);
+}
+
+.tag[data-v="defer"]::after {
+  background: var(--lilac);
+}
+
+/* ---------- what is left ---------- */
+
+.final {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  transition: opacity 240ms linear;
+}
+
+.keptBox {
+  position: relative;
+  align-self: stretch;
+}
+
+.kept {
+  margin: 0;
+  font-stretch: var(--display-stretch);
+  font-weight: 400;
+  font-size: var(--fh);
+  line-height: var(--lh-h);
+  letter-spacing: -0.04em;
+  font-kerning: normal;
+  transition: opacity 200ms linear;
+}
+
+.keptNarrow {
+  display: none;
+}
+
+.line {
+  display: block;
+  position: relative;
+  width: fit-content;
+  white-space: nowrap;
+}
+
+.kw {
+  transform-origin: 0 0;
+}
+
+/* The marker band: see-through like highlighter, landing a little dark on
+   the left and running dry in dither on the right. */
+.band {
+  position: absolute;
+  top: 0.078em;
+  bottom: 0.03em;
+  left: -0.085em;
+  right: calc(-1 * var(--band-tail));
+  --fade: calc(var(--fade-cols) * var(--cell));
+  --band-tail: calc(var(--fade) + 0.06em);
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  clip-path: polygon(0.05em 0, 100% 0, 100% 100%, 0 100%);
+}
+
+.line:nth-child(2) .band {
+  left: -0.04em;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0.045em 100%);
+  --band-tail: calc(var(--fade) + 0.3em);
+}
+
+.line:nth-child(3) .band {
+  left: -0.07em;
+  --band-tail: calc(var(--fade) + 0.16em);
+}
+
+.bandBody {
+  position: absolute;
+  inset: 0 var(--fade) 0 0;
+  background-color: var(--band);
+  background-image: var(--d-pool);
+  background-size: calc(56 * var(--cell)) calc(8 * var(--cell));
+  background-repeat: repeat-y;
+  background-position: 0 0;
+}
+
+.bandCap {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: var(--fade);
+  background-image: var(--d-fade);
+  background-size: var(--fade) calc(8 * var(--cell));
+  background-repeat: repeat-y;
+}
+
+/* ---------- the cuts ---------- */
+
+/* The row keeps one height. An open pill hangs below it, into room that is
+   kept for it, so opening one moves nothing else on the page. */
+.cuts {
+  align-self: stretch;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5em;
+  height: var(--ph);
+  margin-top: calc(var(--fh) * 0.2);
+  margin-bottom: var(--drop);
+  font-size: var(--pf);
+  line-height: 1;
+  min-width: 0;
+  transition: opacity 200ms linear;
+}
+
+.cutsLabel {
+  flex: none;
+  height: var(--ph);
+  display: flex;
+  align-items: center;
+  margin: 0 0.3em 0 0;
+  color: var(--ink);
+}
+
+.pills {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45em;
+}
+
+.slot {
+  display: contents;
+}
+
+/* A pill is a tag and a verdict, then its label; the last column is the room
+   it makes when it opens. Every pill opens by the same amount, as much of
+   --open as the row has to spare. So the row is the same length whichever
+   pill is open, and the one under the pointer never slides out from under
+   it. */
+.pill {
+  appearance: none;
+  flex: 0 1 auto;
+  display: grid;
+  grid-template-columns: auto auto minmax(0, auto);
+  grid-template-rows: var(--ph) auto;
+  margin: 0;
+  padding: 0 1em 0 0.8em;
+  border: 0;
+  border-radius: calc(var(--ph) / 2);
+  background: var(--ink);
+  color: var(--white);
+  font: inherit;
+  font-size: 1em;
+  line-height: 1;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  transform-origin: 0 0;
+  transition:
+    transform 240ms var(--e-out),
+    box-shadow 240ms var(--e-out);
+}
+
+.pill[data-v="defer"] {
+  background-color: var(--lilac);
+  background-image: var(--d-sheen);
+  background-size: 88px 16px;
+  background-repeat: repeat-y;
+  background-position: 100% 0;
+  color: var(--ink);
+}
+
+.frag[data-v="defer"] .fragCap {
+  background-image: var(--d-sheen);
+  background-size: 88px 16px;
+  background-repeat: repeat-y;
+  background-position: 100% 0;
+}
+
+.pill:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.pill[data-open="true"] {
+  transform: translateY(-1px);
+  box-shadow: 0 1px 0 rgba(17, 17, 20, 0.3);
+}
+
+.pillHead {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+  margin-right: 0.55em;
+}
+
+.verdict {
+  font-weight: 600;
+}
+
+/* Unseen: it gives the pill's middle column the width of the label. */
+.sizer {
+  grid-area: 1 / 2;
+  align-self: center;
+  visibility: hidden;
+}
+
+/* The line a pill shows. Shut, that is the label. Open, the rest of the
+   phrase unfolds on either side of it, into the room the pill has made. */
+.phrase {
+  grid-area: 1 / 2 / 2 / 4;
+  align-self: center;
+  display: flex;
+  align-items: center;
+  width: 0;
+  min-width: 100%;
+  height: 1.6em;
+  overflow: clip;
+  color: rgba(255, 255, 255, 0.74);
+  transition: color 200ms linear;
+}
+
+.room {
+  grid-area: 1 / 3;
+  width: 0;
+  transition: width 380ms var(--e-out);
+}
+
+.pill[data-open="true"] .room {
+  width: var(--open);
+}
+
+.pill[data-v="defer"] .phrase {
+  color: rgba(17, 17, 20, 0.74);
+}
+
+.pill[data-open="true"] .phrase {
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.pill[data-v="defer"][data-open="true"] .phrase {
+  color: rgba(17, 17, 20, 0.68);
+}
+
+/* A track that opens across to the width of what is inside it. */
+.colx {
+  flex: none;
+  display: inline-grid;
+  grid-template-columns: 0fr;
+  transition: grid-template-columns 380ms var(--e-out);
+}
+
+.colx > span {
+  min-width: 0;
+  overflow: clip;
+}
+
+.colx[data-on="true"] {
+  grid-template-columns: 1fr;
+}
+
+/* The words in a pill are struck through, as they were in the idea. */
+.struck {
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+/* Under the line, once the pill is open: the end of a long phrase, and the
+   reason. It takes its width from the pill and never sets it, and starts one
+   line below the phrase whatever the height of the row. */
+.detail {
+  grid-area: 2 / 2 / 3 / 4;
+  display: grid;
+  grid-template-rows: 0fr;
+  width: 0;
+  min-width: 100%;
+  margin-top: calc(0.65em - var(--ph) / 2);
+  white-space: normal;
+  transition: grid-template-rows 380ms var(--e-out);
+}
+
+.detail > span {
+  min-height: 0;
+  overflow: clip;
+}
+
+.pill[data-open="true"] .detail {
+  grid-template-rows: 1fr;
+}
+
+.more,
+.reason {
+  display: block;
+  line-height: 1.3;
+  opacity: 0;
+  transition: opacity 160ms linear;
+}
+
+.more {
+  color: rgba(255, 255, 255, 0.62);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+.pill[data-v="defer"] .more {
+  color: rgba(17, 17, 20, 0.68);
+}
+
+.reason {
+  padding: 0.2em 0 1em;
+  font-size: 0.94em;
+  text-wrap: balance;
+}
+
+.pill[data-open="true"] .more,
+.pill[data-open="true"] .reason {
+  opacity: 1;
+  transition: opacity 240ms linear 170ms;
+}
+
+/* ---------- write your own ---------- */
+
+.field {
+  position: absolute;
+  inset: 0;
+  font-stretch: var(--display-stretch);
+  font-size: var(--fh);
+  letter-spacing: -0.04em;
+}
+
+.fieldBg {
+  position: absolute;
+  top: 0.078em;
+  bottom: 0.03em;
+  left: -0.085em;
+  right: -0.2em;
+  --fade: calc(var(--fade-cols) * var(--cell));
+  pointer-events: none;
+  animation: wipe 520ms var(--e-out) both;
+}
+
+.fieldBody {
+  position: absolute;
+  inset: 0 var(--fade) 0 0;
+  background: var(--white);
+}
+
+.fieldCap {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: var(--fade);
+  background-image: var(--d-fade-white);
+  background-size: var(--fade) calc(8 * var(--cell));
+  background-repeat: repeat-y;
+}
+
+/* The words again, laid out but never shown: the field reads its height to
+   pick a size at which they fit. Set exactly as the input sets them. */
+.mirror {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: block;
+  visibility: hidden;
+  pointer-events: none;
+  font-size: calc(var(--fit, 1) * 1em);
+  font-weight: 400;
+  line-height: 0.98;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+
+.input {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  resize: none;
+  background: transparent;
+  color: var(--ink);
+  caret-color: var(--ink);
+  font: inherit;
+  font-size: calc(var(--fit, 1) * 1em);
+  font-stretch: var(--display-stretch);
+  font-weight: 400;
+  letter-spacing: -0.04em;
+  line-height: 0.98;
+  overflow: hidden;
+  animation: fade 300ms linear 120ms both;
+}
+
+.input::placeholder {
+  color: #74758a;
+  opacity: 1;
+}
+
+.field:focus-within .fieldBody {
+  box-shadow: inset 0 -3px 0 var(--ink);
+}
+
+.note {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  margin: calc(var(--fh) * 0.2) 0 0;
+  min-height: calc(var(--pf) * 2.9);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4em 1.2em;
+  font-size: clamp(15px, 1.25vw, 19px);
+  line-height: 1.3;
+  animation: fade 300ms linear 160ms both;
+}
+
+.back,
+.again {
+  appearance: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.22em;
+  cursor: pointer;
+}
+
+.back:hover,
+.again:hover {
+  text-decoration-thickness: 2.5px;
+}
+
+@keyframes wipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---------- foot ---------- */
+
+.foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+  padding: 28px 0 var(--pb);
+}
+
+.tagline {
+  margin: 0;
+  max-width: 9.4em;
+  font-stretch: var(--display-stretch);
+  font-weight: 400;
+  font-size: min(3.3vw, 5.6svh);
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+}
+
+.sample {
+  margin: 16px 0 0;
+  font-size: 15px;
+  line-height: 1.35;
+  color: var(--soft);
+}
+
+.again {
+  margin-left: 0.5em;
+  transition: opacity 300ms linear;
+}
+
+.again[data-show="false"] {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.act {
+  display: flex;
+  align-items: center;
+  gap: clamp(18px, 2vw, 30px);
+}
+
+.asked {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.askedText {
+  margin: 0;
+  max-width: 13.5em;
+  font-size: 14px;
+  line-height: 1.3;
+  color: var(--soft);
+}
+
+.discs {
+  display: flex;
+  padding-left: 6px;
+}
+
+.disc {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-left: -6px;
+  border-radius: 50%;
+  background: var(--white);
+  box-shadow: 0 0 0 2.5px var(--paper);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1;
+}
+
+.disc[data-kind="face"] {
+  background: var(--ink);
+  color: var(--white);
+}
+
+.disc svg {
+  display: block;
+  width: 21px;
+  height: 21px;
+}
+
+/* The black pill with its soft ring. */
+.cta {
+  appearance: none;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  height: 58px;
+  margin: 8px 0 8px 8px;
+  padding: 0 30px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--white);
+  font: inherit;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow:
+    0 0 0 7px rgba(17, 17, 20, 0.07),
+    0 0 0 8px rgba(17, 17, 20, 0.07);
+  transition:
+    box-shadow 280ms var(--e-out),
+    transform 200ms var(--e-out);
+}
+
+.cta:hover {
+  box-shadow:
+    0 0 0 10px rgba(17, 17, 20, 0.08),
+    0 0 0 11px rgba(17, 17, 20, 0.08);
+}
+
+.cta:active {
+  transform: scale(0.98);
+  box-shadow:
+    0 0 0 5px rgba(17, 17, 20, 0.1),
+    0 0 0 6px rgba(17, 17, 20, 0.1);
+}
+
+.cta:focus-visible {
+  outline: 2.5px solid var(--ink);
+  outline-offset: 10px;
+}
+
+/* ---------- phases ---------- */
+
+/* Before and during the edit the paragraph shows and the result waits. */
+.hero[data-phase="pre"] .final,
+.hero[data-phase="edit"] .final,
+.hero[data-phase="still"] .final {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 240ms linear,
+    visibility 0s linear 240ms;
+}
+
+.hero[data-phase="merge"] .idea,
+.hero[data-phase="done"] .idea {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.hero[data-phase="merge"] .idea,
+.hero[data-phase="merge"] .final {
+  transition: none;
+}
+
+/* On a replay the result leaves first, then the paragraph comes back. */
+.hero[data-phase="pre"] .idea {
+  transition: opacity 300ms linear 220ms;
+}
+
+.hero[data-phase="done"] .idea {
+  transition:
+    opacity 240ms linear,
+    visibility 0s linear 240ms;
+}
+
+/* While things travel, the kept words pass over the pills. */
+.hero[data-phase="merge"] .kw {
+  position: relative;
+  z-index: 2;
+}
+
+/* The band is drawn across each line once the words have landed. */
+.hero[data-phase="merge"] .band {
+  animation: wipe 440ms var(--e-strike) both;
+  animation-delay: calc(560ms + var(--i) * 130ms);
+}
+
+.hero[data-phase="merge"] .cutsLabel {
+  animation: fade 300ms linear 520ms both;
+}
+
+/* The pills travel shut. Whichever was open is shut in one step, unseen, as
+   the row appears; the one at rest opens when everything has landed. */
+.hero[data-phase="merge"] .pill,
+.hero[data-phase="merge"] .slot,
+.hero[data-phase="merge"] .room,
+.hero[data-phase="merge"] .colx,
+.hero[data-phase="merge"] .detail,
+.hero[data-phase="merge"] .more,
+.hero[data-phase="merge"] .reason {
+  transition: none;
+}
+
+/* Someone writing their own idea: the sample steps back. */
+.hero[data-mode="write"] .kept,
+.hero[data-mode="sent"] .kept,
+.hero[data-mode="write"] .cuts,
+.hero[data-mode="sent"] .cuts {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* ---------- reduced motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  /* The finished state is there from the first paint. */
+  .hero[data-phase="pre"][data-run="0"] .final {
+    opacity: 1;
+    visibility: visible;
+    transition: none;
+  }
+
+  .hero[data-phase="pre"][data-run="0"] .idea {
+    opacity: 0;
+    visibility: hidden;
+    transition: none;
+  }
+
+  .hero[data-phase="pre"][data-run="0"] .swap {
+    grid-template-columns: 0fr;
+    opacity: 0;
+  }
+
+  .hero[data-phase="pre"][data-run="0"] .swap[data-kind="cut"] {
+    grid-template-columns: 1fr;
+    opacity: 1;
+  }
+
+  .hero[data-phase="pre"][data-run="0"] .dot {
+    background: var(--lime);
+    box-shadow: 0 0 0 1.5px var(--ink);
+  }
+
+  .hero[data-phase="pre"][data-run="0"] .again {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .hero .idea,
+  .hero .final {
+    transition-duration: 420ms;
+  }
+
+  .frag,
+  .frag .pc,
+  .strike,
+  .sp,
+  .swap,
+  .swap[data-on="true"],
+  .colx,
+  .room,
+  .slot,
+  .detail,
+  .more,
+  .reason,
+  .pill[data-open="true"] .more,
+  .pill[data-open="true"] .reason,
+  .pill,
+  .cta,
+  .start,
+  .link {
+    transition-duration: 0.01ms;
+    transition-delay: 0s;
+  }
+
+  .status[data-kind="reading"] .dot,
+  .fieldBg,
+  .markLine {
+    animation: none;
+  }
+}
+
+/* ---------- a little narrower: the label goes above the row ---------- */
+
+@media (max-width: 1259px) {
+  .cuts {
+    flex-direction: column;
+    gap: 0.6em;
+    height: auto;
+  }
+
+  .cutsLabel {
+    height: auto;
+    margin: 0;
+  }
+
+  .pills {
+    align-self: stretch;
+    flex: none;
+    height: var(--ph);
+  }
+}
+
+/* ---------- narrower still: the pills stack ---------- */
+
+@media (max-width: 1159px) {
+  /* The stack grows and shrinks with the pill that is open, so what is left
+     stays at the top of its room. */
+  .final {
+    justify-content: flex-start;
+  }
+
+  .cuts {
+    gap: 0.5em;
+    margin-bottom: 0;
+  }
+
+  .cutsLabel {
+    margin: 0 0 0.1em;
+  }
+
+  .pills {
+    height: auto;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.42em;
+  }
+
+  /* A shut pill is as wide as its words; an open one runs the full width. */
+  .slot {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    transition: grid-template-columns 380ms var(--e-out);
+  }
+
+  .slot[data-open="true"] {
+    grid-template-columns: auto 0fr;
+  }
+
+  .pill {
+    grid-column: 1;
+    min-width: 0;
+    grid-template-columns: auto auto minmax(0, 1fr);
+  }
+
+  .room {
+    display: none;
+  }
+
+  .reason {
+    padding: 0.15em 0 0.95em;
+    font-size: 1em;
+  }
+}
+
+/* ---------- phone ---------- */
+
+@media (max-width: 720px) {
+  .hero {
+    --fp: min(7.6vw, 3.62svh);
+    --fh: min(13.7vw, 6.8svh);
+    --cap-h: 0.86em;
+    --cap-top: 0.15em;
+    --pf: 13.5px;
+    --ph: 2.4em;
+    --cell: 2px;
+    --fade-cols: 20;
+    --stage-top: clamp(12px, 2.2svh, 26px);
+    --pt: 12px;
+    --pb: 16px;
+  }
+
+  .nav {
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto auto;
+    row-gap: 8px;
+  }
+
+  .mark {
+    font-size: 19px;
+  }
+
+  .link {
+    display: none;
+  }
+
+  .status {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    justify-self: start;
+    height: 32px;
+    font-size: 13px;
+  }
+
+  .keptWide {
+    display: none;
+  }
+
+  .keptNarrow {
+    display: block;
+  }
+
+  .band {
+    --band-tail: calc(var(--fade) + 0.1em);
+  }
+
+  .line:nth-child(2) .band {
+    --band-tail: calc(var(--fade) + 0.34em);
+  }
+
+  .line:nth-child(3) .band {
+    --band-tail: calc(var(--fade) + 0.12em);
+  }
+
+  .bandCap {
+    background-image: var(--d-fade-short);
+  }
+
+  .fieldCap {
+    background-image: var(--d-fade-white-short);
+  }
+
+  .cuts {
+    margin-top: calc(var(--fh) * 0.26);
+    gap: 0.4em;
+  }
+
+  .pills {
+    gap: 0.36em;
+  }
+
+  .foot {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding-top: 14px;
+  }
+
+  .tagline {
+    font-size: 24px;
+    max-width: 9.6em;
+  }
+
+  .sample {
+    margin-top: 7px;
+    font-size: 13.5px;
+  }
+
+  .act {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .disc {
+    width: 30px;
+    height: 30px;
+    font-size: 10px;
+  }
+
+  .disc svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .askedText {
+    max-width: none;
+    font-size: 13px;
+  }
+
+  .cta {
+    justify-content: center;
+    height: 54px;
+    margin: 5px;
+    box-shadow:
+      0 0 0 4px rgba(17, 17, 20, 0.07),
+      0 0 0 5px rgba(17, 17, 20, 0.07);
+  }
+
+  .note {
+    font-size: 15px;
+  }
+}

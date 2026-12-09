@@ -1,0 +1,171 @@
+.wrap {
+  --bg: var(--prov-bg, #f2f3f5);
+  --ink: var(--prov-ink, #111216);
+  --soft: var(--prov-soft, color-mix(in srgb, var(--ink) 62%, var(--bg)));
+  --rule: var(--prov-rule, color-mix(in srgb, var(--ink) 16%, var(--bg)));
+
+  background: var(--bg);
+  color: var(--ink);
+  padding: clamp(56px, 8vw, 112px) clamp(20px, 5vw, 72px) clamp(40px, 5vw, 64px);
+  display: grid;
+  gap: clamp(40px, 5vw, 64px);
+}
+
+.head {
+  display: grid;
+  gap: 14px;
+  max-width: 62rem;
+}
+
+.kicker {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--soft);
+}
+
+.name {
+  margin: 0;
+  font-size: clamp(40px, 6vw, 84px);
+}
+
+.sentence {
+  margin: 6px 0 0;
+  font-size: clamp(19px, 1.9vw, 26px);
+  line-height: 1.36;
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+}
+
+.block {
+  display: grid;
+  gap: 18px;
+  border-top: 1px solid var(--rule);
+  padding-top: 20px;
+}
+
+.label {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--soft);
+}
+
+.strip {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 12px;
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+  scrollbar-color: var(--rule) transparent;
+  /* Let the row run to the edge of the page on the right. */
+  margin-right: calc(-1 * clamp(20px, 5vw, 72px));
+  padding-right: clamp(20px, 5vw, 72px);
+}
+
+.item {
+  flex: none;
+  scroll-snap-align: start;
+}
+
+.figure {
+  margin: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.image {
+  display: block;
+  height: clamp(180px, 22vw, 280px);
+  width: auto;
+  border-radius: 6px;
+  background: var(--rule);
+}
+
+.caption {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px;
+  align-items: baseline;
+  /* The caption may not be wider than its picture. */
+  width: 0;
+  min-width: 100%;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--soft);
+}
+
+.number {
+  font-size: 15px;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.component {
+  margin: 0;
+  max-width: 62rem;
+  font-size: 17px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.componentName {
+  font-weight: 600;
+  margin-right: 0.4em;
+}
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  border-top: 1px solid var(--rule);
+  padding-top: 24px;
+}
+
+.navLink {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--rule);
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.2;
+  text-decoration: none;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    border-color 160ms ease;
+}
+
+.navLink:hover {
+  border-color: var(--ink);
+}
+
+.navLink:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.navLink[aria-current="page"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+}
+
+.navNumber {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navLink {
+    transition: none;
+  }
+}

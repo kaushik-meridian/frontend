@@ -1,0 +1,386 @@
+/* Print artboards at 96 dpi. Tokens only; positions in artboard pixels. */
+
+/* ---------- Report cover (A4) ---------- */
+
+.coverTop {
+  top: 64px;
+  left: 72px;
+  right: 72px;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.docType {
+  font-size: var(--text-label);
+  font-weight: var(--text-label--font-weight);
+}
+
+.coverTitle {
+  left: 72px;
+  right: 72px;
+  bottom: 300px;
+  z-index: 2;
+  display: grid;
+  justify-items: start;
+  gap: 26px;
+}
+
+.coverLead {
+  max-width: 20em;
+  color: var(--color-ink-2);
+}
+
+.meta {
+  left: 72px;
+  right: 72px;
+  bottom: 72px;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 0;
+  border-top: 1px solid var(--color-ink);
+}
+
+.meta div {
+  display: grid;
+  gap: 4px;
+  padding: 14px 0 16px;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-ink) 18%, transparent);
+}
+
+.meta div:nth-child(odd) {
+  padding-right: 24px;
+}
+
+.meta dt {
+  font-size: var(--text-caption);
+  color: var(--color-ink-2);
+}
+
+.meta dd {
+  margin: 0;
+  font-size: var(--text-body-sm);
+  font-weight: 500;
+}
+
+/* ---------- Report inside page (A4) ---------- */
+
+.runHead {
+  top: 48px;
+  left: 72px;
+  right: 72px;
+  display: grid;
+  grid-template-columns: 176px auto 1fr;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--color-rule);
+  font-size: var(--text-caption);
+  color: var(--color-ink-2);
+}
+
+.runHead span:last-child {
+  text-align: right;
+}
+
+.margin {
+  top: 136px;
+  left: 72px;
+  width: 136px;
+  display: grid;
+  gap: 12px;
+}
+
+.secN {
+  font-stretch: 125%;
+  font-size: var(--text-display-md);
+  line-height: 1;
+  letter-spacing: var(--text-display-md--letter-spacing);
+  color: var(--color-indigo);
+}
+
+.marginNote {
+  font-size: var(--text-caption);
+  line-height: 1.45;
+  color: var(--color-ink-2);
+}
+
+.main {
+  top: 136px;
+  left: 264px;
+  right: 72px;
+  display: grid;
+  gap: 22px;
+}
+
+.text {
+  margin: 0;
+  font-size: var(--text-body-sm);
+  line-height: 1.6;
+}
+
+.pull {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 18px;
+  align-items: end;
+  padding: 22px 0;
+  border-top: 1px solid var(--color-ink);
+  border-bottom: 1px solid var(--color-rule);
+}
+
+.pullNum {
+  font-stretch: 125%;
+  font-size: var(--text-display-lg);
+  line-height: 0.82;
+  letter-spacing: var(--text-display-lg--letter-spacing);
+  color: var(--color-indigo);
+}
+
+.pullText {
+  max-width: 14em;
+  padding-bottom: 2px;
+  font-stretch: 112%;
+  font-size: var(--text-title-md);
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: var(--text-title-md--letter-spacing);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-caption);
+  line-height: 1.4;
+}
+
+.table th {
+  padding: 0 12px 8px 0;
+  border-bottom: 1px solid var(--color-ink);
+  font-weight: 600;
+  text-align: left;
+}
+
+.table td {
+  padding: 11px 12px 11px 0;
+  border-bottom: 1px solid var(--color-rule);
+  vertical-align: middle;
+}
+
+.table td:first-child {
+  width: 34%;
+  font-weight: 500;
+}
+
+.table td:last-child {
+  color: var(--color-ink-2);
+}
+
+.v {
+  display: inline-block;
+  padding: 3px 9px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.vBuild {
+  background: var(--color-mark-lime);
+  color: var(--color-on-mark);
+}
+
+.vDefer {
+  border-radius: var(--radius-pill);
+  background: var(--color-mark-lilac);
+  color: var(--color-on-mark);
+}
+
+.vKill {
+  border-radius: var(--radius-pill);
+  background: var(--color-ink);
+  color: var(--color-surface);
+}
+
+.pageFoot {
+  left: 72px;
+  right: 72px;
+  bottom: 44px;
+  display: flex;
+  justify-content: space-between;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-rule);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink-2);
+}
+
+/* ---------- Business card (85 × 55 mm) ---------- */
+
+.cardMark {
+  left: 18px;
+  bottom: 16px;
+  z-index: 2;
+}
+
+.cardBack {
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: 20px 22px 16px;
+  background: var(--color-paper);
+}
+
+.cardWho {
+  display: grid;
+  align-content: center;
+  gap: 3px;
+}
+
+.cardName {
+  font-stretch: 125%;
+  font-size: var(--text-title-md);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.cardRole {
+  font-size: var(--text-caption);
+  color: var(--color-ink-2);
+}
+
+.cardContact {
+  display: grid;
+  gap: 1px;
+  padding-top: 9px;
+  border-top: 1px solid var(--color-rule);
+  font-size: var(--text-caption);
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Letterhead (A4) ---------- */
+
+.wash {
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 300px;
+  mask-image: linear-gradient(180deg, var(--color-ink) 0%, var(--color-ink) 30%, transparent 100%);
+}
+
+.lhTop {
+  top: 64px;
+  left: 72px;
+  right: 72px;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.lhAddr {
+  font-size: var(--text-caption);
+  line-height: 1.5;
+  text-align: right;
+  color: var(--color-ink-2);
+}
+
+.letter {
+  top: 236px;
+  left: 72px;
+  width: 520px;
+  z-index: 2;
+  display: grid;
+  gap: 14px;
+}
+
+.lhMeta {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 34px;
+  font-size: var(--text-caption);
+  line-height: 1.5;
+  color: var(--color-ink-2);
+}
+
+.letterText {
+  margin: 0;
+  font-size: var(--text-body-sm);
+  line-height: 1.6;
+}
+
+.sign {
+  display: grid;
+  gap: 2px;
+  margin-top: 26px;
+  font-size: var(--text-caption);
+  color: var(--color-ink-2);
+}
+
+.signName {
+  font-stretch: 125%;
+  font-size: var(--text-title-md);
+  letter-spacing: -0.03em;
+  color: var(--color-ink);
+}
+
+.lhFoot {
+  left: 72px;
+  right: 72px;
+  bottom: 48px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-rule);
+  font-size: var(--text-caption);
+  color: var(--color-ink-2);
+}
+
+/* ---------- Email signature ---------- */
+
+.sig {
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 0 32px;
+  background: var(--color-surface);
+}
+
+.sigText {
+  display: grid;
+  gap: 2px;
+  padding-left: 20px;
+  border-left: 1px solid var(--color-rule);
+}
+
+.sigName {
+  font-stretch: 125%;
+  font-size: var(--text-title-md);
+  letter-spacing: -0.03em;
+}
+
+.sigRole {
+  font-size: var(--text-caption);
+  color: var(--color-ink-2);
+}
+
+.sigLinks {
+  display: flex;
+  gap: 14px;
+  margin-top: 6px;
+  font-size: var(--text-caption);
+}
+
+.sigLinks u {
+  color: var(--color-indigo-deep);
+  text-underline-offset: 2px;
+}
+
+.sigLinks span {
+  color: var(--color-ink-2);
+}

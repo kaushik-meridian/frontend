@@ -1,0 +1,262 @@
+/* Colour v3 pieces. Tokens only; the direction swatches carry research hexes inline. */
+
+.findings {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 32px;
+}
+
+.finding {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 22px 0 32px;
+  border-top: 1px solid var(--color-rule);
+}
+
+.findingNum {
+  font-size: var(--text-caption);
+  font-weight: 600;
+  color: var(--color-rim-deep);
+  font-variant-numeric: tabular-nums;
+}
+
+.findingTitle {
+  margin: 0;
+  font-size: var(--text-title-md);
+  font-weight: 500;
+}
+
+.findingBody,
+.findingUse,
+.findingSource {
+  margin: 0;
+  font-size: var(--text-body-sm);
+}
+
+.findingBody {
+  color: var(--color-ink-2);
+}
+
+.findingSource {
+  font-size: var(--text-caption);
+  color: var(--color-ink-3);
+}
+
+.dirs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.dir {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+}
+
+.dirStage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  aspect-ratio: 5 / 4;
+  padding: 22px 24px 24px;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-ink) 6%, transparent);
+}
+
+.dirTag {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--text-caption);
+  font-weight: 600;
+}
+
+.applied {
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.dirHead {
+  font-size: var(--text-display-sm);
+  font-stretch: 125%;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+}
+
+.dirActions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dirBtn,
+.dirGlow {
+  padding: 9px 16px;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-caption);
+  font-weight: 600;
+}
+
+.dirGlow {
+  border-radius: var(--radius-xs);
+}
+
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 8%, transparent);
+}
+
+.swatch {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  height: 64px;
+  padding: 10px 12px;
+  font-size: var(--text-caption);
+  line-height: 1.25;
+}
+
+.swatch:first-child {
+  grid-column: 1 / -1;
+  height: 84px;
+}
+
+.swatch b {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.swatch span {
+  opacity: 0.75;
+  font-variant-numeric: tabular-nums;
+}
+
+.lightRow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 12px;
+}
+
+.lightChip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--text-caption);
+  color: var(--color-ink-2);
+}
+
+.lightChip i {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-full);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 10%, transparent);
+}
+
+.dirIdea {
+  font-size: var(--text-body-md);
+  font-weight: 500;
+}
+
+.dirCap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: var(--text-body-sm);
+}
+
+.dirMeta {
+  font-size: var(--text-caption);
+  color: var(--color-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.lights {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.light {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+}
+
+.lightStage {
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+}
+
+.lightCap {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: var(--text-caption);
+  color: var(--color-ink-2);
+}
+
+.lightCap b {
+  font-size: var(--text-body-sm);
+  color: var(--color-ink);
+}
+
+.propBar {
+  display: flex;
+  height: 120px;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 8%, transparent);
+}
+
+.propBar i {
+  display: block;
+}
+
+.propKey {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 28px;
+  margin-top: 14px;
+  font-size: var(--text-body-sm);
+}
+
+.propKey span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.propKey i {
+  width: 12px;
+  height: 12px;
+  border-radius: var(--radius-xs);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 15%, transparent);
+}
+
+.moments {
+  display: grid;
+  gap: 40px;
+}
+
+.moment {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+}

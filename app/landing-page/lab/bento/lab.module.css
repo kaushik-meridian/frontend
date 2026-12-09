@@ -1,0 +1,22 @@
+/*
+ * Stand-ins for the neighbouring sections, so the bento and "What we do" can be judged
+ * against the grounds they will sit between on the page (DESIGN.md, Rhythm). Lab only.
+ */
+
+.neighbour {
+  display: grid;
+  place-items: center;
+  min-height: calc(var(--spacing-section) * 3);
+  font-size: var(--text-label);
+  font-weight: var(--text-label--font-weight);
+}
+
+.indigo {
+  background: var(--color-indigo);
+  color: color-mix(in srgb, var(--color-on-indigo) 70%, transparent);
+}
+
+.mist {
+  background: var(--color-mist);
+  color: var(--color-ink-2);
+}

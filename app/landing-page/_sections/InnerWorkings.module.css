@@ -1,0 +1,713 @@
+/*
+ * Inner workings: a theatre on the indigo field. Every value is a brand-kit token or is
+ * derived from one (DESIGN.md). The local variables below:
+ *   --on, --on-2, --on-3  text on the ground at three strengths
+ *   --screen              the screen's ground: deep indigo, close enough to the clips' own navy that their feathered edges melt into it
+ *   --hair, --stroke      1px and 2px, from the 4px base unit
+ *   --btn, --btn-lg       the website's 48 and 56 button heights
+ *   --p                   the playing clip's progress, written by script each frame
+ */
+
+.section {
+  --on: var(--color-on-indigo);
+  --on-2: color-mix(in srgb, var(--color-on-indigo) 74%, transparent);
+  --on-3: color-mix(in srgb, var(--color-on-indigo) 24%, transparent);
+  --screen: var(--color-indigo-900);
+  --hair: calc(var(--spacing-xxs) / 4);
+  --stroke: calc(var(--spacing-xxs) / 2);
+  --btn: var(--spacing-xxl);
+  --btn-lg: var(--spacing-gutter);
+  --p: 0;
+  /* StringTune's variable does not inherit, so it is passed on to the children from here. */
+  --field: var(--enter, 1);
+  color: var(--on);
+  isolation: isolate;
+}
+
+/* The light variant, for a page whose hero already uses the one indigo field. */
+.section[data-ground="haze"] {
+  --on: var(--color-ink);
+  --on-2: var(--color-ink-2);
+  --on-3: var(--color-rule-strong);
+}
+
+/*
+ * The entrance: the field arrives as an opening in the paper and widens to the full screen
+ * as the section reaches the top. --enter is written by StringTune (string="progress"):
+ * 0 when the section's top meets the bottom of the screen, 1 at the top.
+ */
+.field {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  clip-path: inset(
+    calc((1 - var(--field)) * var(--spacing-xxxl)) calc((1 - var(--field)) * var(--l-margin)) 0
+      round calc((1 - var(--field)) * var(--radius-xl) * 2)
+  );
+  will-change: clip-path;
+}
+
+/* ---------- The theatre: the headline, then the screen ---------- */
+
+.theatre {
+  position: relative;
+  display: grid;
+  gap: var(--spacing-xxl);
+}
+
+.head {
+  display: grid;
+  gap: var(--spacing-lg);
+}
+
+.kicker {
+  color: var(--on-2);
+}
+
+.title {
+  color: var(--on);
+}
+
+/* SplitText's masks clip at the line box; give descenders room. */
+.title :global(.iw-line-mask),
+.cardTitle :global(.iw-word-mask) {
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+
+/* Where the card sits before it grows. It only exists while the theatre is pinned. */
+.slotWrap {
+  display: none;
+}
+
+.screen {
+  position: relative;
+}
+
+.media {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--screen);
+}
+
+/*
+ * Two layers during a change: the old clip underneath, the new one fading in over it. The
+ * new one holds at nothing until its first frame is there (data-ready), then fades.
+ */
+.layer {
+  position: absolute;
+  inset: 0;
+}
+
+.layer[data-current="true"] {
+  z-index: 1;
+}
+
+.layer[data-current="true"][data-fresh="true"] {
+  animation: layer-in var(--duration-scene) var(--ease-standard) both;
+  animation-play-state: paused;
+}
+
+.layer[data-current="true"][data-fresh="true"][data-ready="true"] {
+  animation-play-state: running;
+}
+
+@keyframes layer-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The poster's play button: under reduced motion, or after the visitor paused. */
+.bigPlay {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--spacing-xs) + var(--spacing-xxs) / 2);
+  height: var(--btn-lg);
+  padding-inline: var(--spacing-xl);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-lifted);
+  font: inherit;
+  font-size: var(--text-body-md);
+  font-weight: var(--text-button--font-weight);
+  line-height: 1;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+
+.bigPlay:hover {
+  background: var(--color-indigo-50);
+}
+
+.bigPlay:active {
+  transform: translate(-50%, -50%) scale(0.985);
+}
+
+/* ---------- The designed slate for a clip that is not there yet ---------- */
+
+.slate {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+/* The poster, when there is one, as a quiet indigo duotone under the numeral. */
+.slateImg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.2;
+  mix-blend-mode: luminosity;
+}
+
+.slateCard {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: var(--spacing-md);
+  padding: var(--spacing-xl);
+  text-align: center;
+}
+
+.slateNum {
+  font-size: clamp(var(--text-display-md), 12vw, var(--text-numeral));
+  color: color-mix(in srgb, var(--color-on-indigo) 34%, transparent);
+}
+
+.slateNote {
+  font-size: var(--text-body-md);
+  line-height: var(--text-body-md--line-height);
+  color: color-mix(in srgb, var(--color-on-indigo) 82%, transparent);
+}
+
+/* ---------- Chrome: the chapter card, the controls, the line ---------- */
+
+.chrome {
+  position: relative;
+  z-index: 3;
+  padding-top: var(--spacing-xl);
+  transition: opacity var(--duration-scene) var(--ease-standard);
+}
+
+.chromeIn {
+  display: grid;
+  gap: var(--spacing-lg) var(--l-gap);
+}
+
+.cards {
+  display: grid;
+}
+
+/* The chapter leaving and the chapter arriving share one cell. */
+.card {
+  grid-area: 1 / 1;
+  display: grid;
+  align-content: end;
+  gap: var(--spacing-sm);
+}
+
+.card[data-card="was"] {
+  pointer-events: none;
+  animation: card-out var(--duration-base) var(--ease-exit) both;
+}
+
+@keyframes card-out {
+  to {
+    opacity: 0;
+    transform: translate3d(0, calc(-1 * var(--spacing-xs)), 0);
+  }
+}
+
+.stage {
+  font-size: var(--text-label);
+  font-weight: var(--text-label--font-weight);
+  line-height: var(--text-label--line-height);
+  color: var(--on-2);
+}
+
+.cardTitle {
+  color: var(--on);
+}
+
+.cardCaption {
+  max-width: 34em;
+  font-size: var(--text-body-lg);
+  line-height: var(--text-body-lg--line-height);
+  color: var(--on-2);
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+/* "Next: <stage>", the kit's secondary button on indigo: a white outline, white words. */
+.next {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  height: var(--btn);
+  padding-inline: var(--spacing-lg);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  box-shadow: inset 0 0 0 calc(var(--stroke) * 0.75) currentColor;
+  color: var(--on);
+  font: inherit;
+  font-size: var(--text-button);
+  font-weight: var(--text-button--font-weight);
+  line-height: var(--text-button--line-height);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    transform var(--duration-instant) var(--ease-standard);
+}
+
+.next:hover {
+  background: color-mix(in srgb, var(--on) 10%, transparent);
+}
+
+.next:active {
+  transform: scale(0.985);
+}
+
+.next svg {
+  flex: none;
+  transition: transform var(--duration-fast) var(--ease-standard);
+}
+
+.next:hover svg {
+  transform: translate3d(var(--spacing-xxs), 0, 0);
+}
+
+.nextWord {
+  color: var(--on-2);
+}
+
+/* Play and pause: the kit's on-indigo icon button, a white circle with an ink icon. */
+.toggle {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--btn);
+  height: var(--btn);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    transform var(--duration-instant) var(--ease-standard);
+}
+
+.toggle:hover {
+  background: var(--color-indigo-50);
+}
+
+.toggle:active {
+  transform: scale(0.985);
+}
+
+/* The playing clip's progress. */
+.line {
+  position: relative;
+  height: var(--stroke);
+  overflow: hidden;
+  background: var(--on-3);
+}
+
+.lineFill {
+  position: absolute;
+  inset: 0;
+  background: var(--on);
+  transform: scaleX(var(--p));
+  transform-origin: left;
+}
+
+/* ---------- The episode rail ---------- */
+
+.railWrap {
+  display: grid;
+  gap: var(--spacing-lg);
+  margin-top: var(--spacing-xxxl);
+}
+
+.lead {
+  color: var(--on-2);
+}
+
+.groups {
+  display: none;
+}
+
+.rail {
+  display: flex;
+  gap: var(--spacing-md);
+  margin-inline: calc(-1 * var(--l-margin));
+  padding-inline: var(--l-margin);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--l-margin);
+  scrollbar-width: none;
+}
+
+.rail::-webkit-scrollbar {
+  display: none;
+}
+
+.item {
+  display: grid;
+  flex: none;
+  align-content: start;
+  gap: var(--spacing-sm);
+  width: min(62vw, calc(var(--spacing-section) * 2));
+  scroll-snap-align: start;
+}
+
+.groupInline {
+  min-height: calc(var(--text-label) * var(--text-label--line-height));
+  font-size: var(--text-label);
+  font-weight: var(--text-label--font-weight);
+  line-height: var(--text-label--line-height);
+  color: var(--on-2);
+}
+
+.chapter {
+  display: grid;
+  gap: var(--spacing-sm);
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--on-2);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.thumb {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--screen);
+}
+
+/* Chapters not playing sit behind a veil of the screen's own deep indigo. */
+.thumb::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--screen);
+  opacity: 0.46;
+  transition: opacity var(--duration-fast) var(--ease-standard);
+}
+
+.chapter:hover .thumb::after {
+  opacity: 0.16;
+}
+
+.chapter[data-state="now"] .thumb::after {
+  opacity: 0;
+}
+
+.thumbImg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.thumbSlate {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-stretch: 125%;
+  font-size: var(--text-display-sm);
+  letter-spacing: var(--text-display-sm--letter-spacing);
+  color: color-mix(in srgb, var(--color-on-indigo) 60%, transparent);
+}
+
+.track {
+  position: relative;
+  display: block;
+  height: var(--stroke);
+  overflow: hidden;
+  background: var(--on-3);
+}
+
+.trackFill {
+  position: absolute;
+  inset: 0;
+  background: var(--on);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.chapter[data-state="done"] .trackFill {
+  transform: scaleX(1);
+  opacity: 0.5;
+}
+
+.chapter[data-state="now"] .trackFill {
+  transform: scaleX(var(--p));
+}
+
+.meta {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--spacing-xs);
+  font-stretch: 85%;
+  font-size: var(--text-spec);
+  font-weight: var(--text-spec--font-weight);
+  line-height: var(--text-spec--line-height);
+  letter-spacing: var(--text-spec--letter-spacing);
+  font-variant-numeric: tabular-nums;
+}
+
+.name {
+  font-stretch: 112%;
+  font-size: var(--text-body-md);
+  font-weight: var(--text-title-md--font-weight);
+  line-height: var(--text-title-md--line-height);
+  letter-spacing: var(--text-title-md--letter-spacing);
+  transition: color var(--duration-fast) var(--ease-standard);
+}
+
+.chapter:hover .name,
+.chapter[data-state="now"] .name {
+  color: var(--on);
+}
+
+.chapter:focus-visible {
+  outline-offset: var(--spacing-xs);
+  border-radius: var(--radius-md);
+}
+
+/* On indigo the focus ring is white (DESIGN.md, State). */
+.section[data-ground="indigo"] :focus-visible {
+  outline-color: var(--color-on-indigo);
+}
+
+/* ---------- Below 1024px: no pin; the screen grows from an inset card to the edges ---------- */
+
+@media (min-width: 640px) {
+  .media {
+    aspect-ratio: 16 / 10;
+  }
+}
+
+@media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
+  /* --grow is written by StringTune on this element: 0 as it enters, 1 once it is all in view. */
+  .media {
+    clip-path: inset(
+      0 calc((1 - var(--grow, 1)) * var(--l-margin)) round calc((1 - var(--grow, 1)) * var(--radius-lg))
+    );
+  }
+}
+
+/* ---------- From 1024px: a full-bleed screen, the chrome on the picture ---------- */
+
+@media (min-width: 1024px) {
+  .screen {
+    /* Air over the picture, below the header; room under it for the chapter card, which overlaps only its faded edge. */
+    --top: calc(var(--l-header) + var(--spacing-lg));
+    --reserve: calc(var(--spacing-xxxl) * 2.5);
+    height: min(100svh, 62.5vw);
+  }
+
+  .media {
+    position: absolute;
+    inset: 0;
+    aspect-ratio: auto;
+  }
+
+  /*
+   * Each clip at its own shape, between the header and the chapter card, never wider than
+   * the screen, its edges feathered into the deep indigo. While the screen is a card (pinned,
+   * --open below 1) the picture fills the card's height (--k, measured by script) and is
+   * centred in it; as the screen opens the room appears around it.
+   */
+  .layer {
+    inset: auto;
+    top: var(--top);
+    left: 50%;
+    height: calc(100% - var(--top) - var(--reserve));
+    max-width: 100%;
+    aspect-ratio: var(--aspect);
+    transform: translate3d(-50%, calc((1 - var(--open, 1)) * (var(--reserve) - var(--top)) / 2), 0)
+      scale(calc(1 + (1 - var(--open, 1)) * (var(--k, 1) - 1)));
+    mask-image:
+      linear-gradient(to right, transparent, var(--color-ink) 4%, var(--color-ink) 96%, transparent),
+      linear-gradient(to top, transparent, var(--color-ink) 16%);
+    mask-composite: intersect;
+  }
+
+  .chrome {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding-top: 0;
+    padding-bottom: var(--spacing-xxl);
+    /* The chrome sits on the deep indigo screen whatever the ground. */
+    --on: var(--color-on-indigo);
+    --on-2: color-mix(in srgb, var(--color-on-indigo) 74%, transparent);
+    --on-3: color-mix(in srgb, var(--color-on-indigo) 24%, transparent);
+  }
+
+  .chrome :focus-visible {
+    outline-color: var(--color-on-indigo);
+  }
+
+  .chromeIn {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: end;
+    row-gap: var(--spacing-xl);
+  }
+
+  .cards {
+    grid-column: 1 / span 8;
+  }
+
+  .controls {
+    grid-column: 9 / span 4;
+    justify-self: end;
+    flex-wrap: nowrap;
+  }
+
+  .line {
+    grid-column: 1 / -1;
+  }
+
+  .groups {
+    display: grid;
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    column-gap: var(--l-gap);
+    margin-top: var(--spacing-md);
+  }
+
+  .group {
+    padding-top: var(--spacing-sm);
+    border-top: var(--hair) solid var(--on-3);
+    font-size: var(--text-label);
+    font-weight: var(--text-label--font-weight);
+    line-height: var(--text-label--line-height);
+    color: var(--on-2);
+  }
+
+  .rail {
+    display: grid;
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    gap: var(--l-gap);
+    margin-inline: 0;
+    padding-inline: 0;
+    overflow: visible;
+  }
+
+  .item {
+    width: auto;
+  }
+
+  .groupInline {
+    display: none;
+  }
+}
+
+/*
+ * Pinned (desktop, motion allowed; set by script): the theatre is one screen tall with the
+ * headline at the top. The screen covers it all, scaled by GSAP into the slot as a card with
+ * the kit's card corner (--r, kept at radius-xl on screen whatever the scale; a border radius,
+ * not a clip, so the shadow shows), and grows to the edges as the visitor scrolls. --open
+ * runs 0 to 1 with it.
+ */
+.section[data-mode="pin"] {
+  padding-top: 0;
+}
+
+.section[data-mode="pin"] .theatre {
+  --open: 0;
+  height: 100svh;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--spacing-xxl);
+  padding-top: calc(var(--l-header) + var(--spacing-xxl));
+  padding-bottom: var(--spacing-xxl);
+}
+
+.section[data-mode="pin"] .slotWrap {
+  display: block;
+  min-height: 0;
+}
+
+.section[data-mode="pin"] .slot {
+  height: 100%;
+}
+
+.section[data-mode="pin"] .screen {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  height: auto;
+  overflow: hidden;
+  border-radius: var(--r, 0);
+  /* The kit's shadow for a piece on indigo: the card floats until it fills the frame. */
+  box-shadow: var(--shadow-lifted);
+  will-change: transform;
+}
+
+.section[data-mode="pin"][data-chrome="off"] .chrome:not(:focus-within) {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---------- Reduced motion: end states, shown at once ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .field {
+    clip-path: none;
+  }
+
+  .layer[data-current="true"][data-fresh="true"] {
+    animation: none;
+  }
+
+  .card[data-card="was"] {
+    display: none;
+  }
+
+  .chrome,
+  .thumb::after,
+  .name,
+  .next,
+  .next svg,
+  .toggle,
+  .bigPlay {
+    transition: none;
+  }
+}

@@ -1,0 +1,43 @@
+/* The lab's lead-in and tail: plain grounds either side of the sheet, as on the page (mist above, paper below). */
+
+.lead {
+  display: grid;
+  align-content: end;
+  min-height: 100svh;
+  padding-block: var(--l-section);
+  background: var(--color-mist);
+}
+
+.lead h1 {
+  margin-block: var(--spacing-md);
+}
+
+.tail {
+  min-height: 80svh;
+  padding-block: var(--l-section);
+  background: var(--color-paper);
+}
+
+.probe {
+  display: grid;
+  gap: var(--spacing-lg);
+  padding: var(--l-section) var(--l-margin);
+  background: var(--color-mist);
+}
+
+.probeGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--l-gap);
+}
+
+.probeTile {
+  display: grid;
+  place-items: center;
+  min-height: calc(var(--spacing-section) * 2);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  font-size: var(--text-display-sm);
+  font-stretch: 125%;
+}

@@ -1,0 +1,598 @@
+/*
+ * DiagramV3: a build-sheet drawing on the kit's drafting ground. Ink lines only inside
+ * the drawing (DESIGN.md, Illustration > Line drawings): 1.3 outlines, 1.1 details, a 1px
+ * dashed ink-2 axis, 1px leaders ending in a 3.5 dot, white faces and sheet-rule edges.
+ * Every value is a token or derived from one.
+ */
+
+.root {
+  /* The band round the drawing that holds the zone marks and registration marks. */
+  --v3-pad: var(--spacing-xl);
+  /* The drawing at 1:1: 736 user units, the width it has at 1440. */
+  --v3-max: calc(var(--spacing-xxxl) * 11.5);
+  /* A tick or a cross arm. */
+  --v3-tick: var(--spacing-xs);
+
+  display: grid;
+  align-content: start;
+  min-width: 0;
+  color: var(--color-ink);
+  container: v3 / inline-size;
+}
+
+/* ---------- Head: the drawing's title, its note and the view ---------- */
+
+/* Title over its note on the left; the view and the way to the showcase on the right. */
+.head {
+  display: grid;
+  grid-template-areas:
+    "title meta"
+    "note meta";
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--spacing-xs) var(--spacing-xl);
+  padding: var(--spacing-lg) var(--v3-pad) var(--spacing-xs);
+}
+
+.title {
+  grid-area: title;
+  color: var(--color-ink);
+}
+
+.note {
+  grid-area: note;
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  color: var(--color-ink-2);
+}
+
+.meta {
+  display: grid;
+  grid-area: meta;
+  justify-items: end;
+  gap: var(--spacing-xs);
+  padding-top: var(--spacing-xs);
+  text-align: right;
+}
+
+.view {
+  color: var(--color-ink-2);
+}
+
+/* ---------- The field and its frame ---------- */
+
+.field {
+  position: relative;
+  padding: var(--v3-pad);
+}
+
+.frame {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.reg {
+  position: absolute;
+  width: var(--spacing-lg);
+  height: var(--spacing-lg);
+  overflow: visible;
+}
+
+.reg circle,
+.reg path {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 1;
+}
+
+.tl {
+  top: var(--spacing-xxs);
+  left: var(--spacing-xxs);
+}
+
+.tr {
+  top: var(--spacing-xxs);
+  right: var(--spacing-xxs);
+}
+
+.bl {
+  bottom: var(--spacing-xxs);
+  left: var(--spacing-xxs);
+}
+
+.br {
+  right: var(--spacing-xxs);
+  bottom: var(--spacing-xxs);
+}
+
+/* The zones divide the area inside the band. */
+.zones {
+  position: absolute;
+  inset: var(--v3-pad);
+}
+
+.zonesX,
+.zonesY {
+  position: absolute;
+  display: flex;
+  color: var(--color-ink-2);
+}
+
+.zonesX {
+  right: 0;
+  bottom: 100%;
+  left: 0;
+  height: var(--v3-pad);
+}
+
+.zonesY {
+  top: 0;
+  right: 100%;
+  bottom: 0;
+  flex-direction: column;
+  width: var(--v3-pad);
+}
+
+.zonesX li,
+.zonesY li {
+  display: grid;
+  flex: 1;
+  place-items: center;
+}
+
+/* Ticks hang in from the outer edge, where the drawing meets the sheet's ruled cells. */
+.tickX,
+.tickY {
+  position: absolute;
+}
+
+.tickX {
+  top: calc(-1 * var(--v3-pad));
+  bottom: calc(-1 * var(--v3-pad));
+}
+
+.tickY {
+  right: calc(-1 * var(--v3-pad));
+  left: calc(-1 * var(--v3-pad));
+}
+
+.tickX::before,
+.tickX::after,
+.tickY::before,
+.tickY::after {
+  content: "";
+  position: absolute;
+  background: var(--color-sheet-rule);
+}
+
+.tickX::before,
+.tickX::after {
+  left: 0;
+  width: 1px;
+  height: var(--v3-tick);
+}
+
+.tickX::before {
+  top: 0;
+}
+
+.tickX::after {
+  bottom: 0;
+}
+
+.tickY::before,
+.tickY::after {
+  top: 0;
+  width: var(--v3-tick);
+  height: 1px;
+}
+
+.tickY::before {
+  left: 0;
+}
+
+.tickY::after {
+  right: 0;
+}
+
+.cross {
+  position: absolute;
+  width: var(--v3-tick);
+  height: var(--v3-tick);
+  translate: -50% -50%;
+  background:
+    linear-gradient(var(--color-sheet-rule), var(--color-sheet-rule)) center / 1px 100% no-repeat,
+    linear-gradient(var(--color-sheet-rule), var(--color-sheet-rule)) center / 100% 1px no-repeat;
+}
+
+/* ---------- The drawing ---------- */
+
+.canvas {
+  position: relative;
+  width: 100%;
+  max-width: var(--v3-max);
+  margin-inline: auto;
+}
+
+.svg {
+  /* The line colour; parts that are not in focus take the quiet one. */
+  --line: var(--color-ink);
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  font-family: var(--font-brand);
+}
+
+.svg :global(*) {
+  vector-effect: non-scaling-stroke;
+}
+
+.svg[data-focus] .part:not([data-active="true"]),
+.svg[data-focus] .callout:not([data-active="true"]) {
+  --line: var(--color-ink-3);
+}
+
+.part {
+  cursor: default;
+}
+
+.face,
+.solid :global(*) {
+  fill: var(--color-surface);
+  stroke: var(--line);
+  stroke-width: 1.3;
+}
+
+.edge {
+  fill: var(--color-sheet-rule);
+  stroke: var(--line);
+  stroke-width: 1.3;
+}
+
+.band {
+  fill: var(--color-sheet-rule);
+  stroke: none;
+}
+
+.silhouette {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1.3;
+}
+
+.detail,
+.detail :global(*) {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1.1;
+}
+
+.behind :global(rect) {
+  fill: var(--color-surface);
+  stroke: var(--line);
+  stroke-width: 1.1;
+}
+
+.behind :global(path) {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1.1;
+}
+
+.face,
+.edge,
+.silhouette,
+.solid :global(*),
+.detail,
+.detail :global(*),
+.behind :global(*),
+.leader,
+.dot,
+.phoneNum {
+  transition:
+    stroke var(--duration-fast) var(--ease-standard),
+    fill var(--duration-fast) var(--ease-standard);
+}
+
+.axis {
+  fill: none;
+  stroke: var(--color-ink-2);
+  stroke-width: 1;
+  stroke-dasharray: 3 6;
+}
+
+.leader {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.callout[data-active="true"] .leader {
+  stroke-width: 1.6;
+}
+
+.dot {
+  fill: var(--line);
+}
+
+.phoneNum {
+  display: none;
+  fill: var(--line);
+  font-size: calc(var(--text-title-md) * 1.4);
+  font-stretch: 125%;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--text-title-md--letter-spacing);
+}
+
+/* The small views and their lettered dimensions: secondary, so the dimensions are ink 2. */
+.viewFace {
+  fill: var(--color-surface);
+  stroke: var(--color-ink);
+  stroke-width: 1.1;
+}
+
+.viewLine {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 1;
+}
+
+.centre {
+  fill: none;
+  stroke: var(--color-ink-2);
+  stroke-width: 1;
+  stroke-dasharray: 7 2 1 2;
+}
+
+.dim path {
+  fill: none;
+  stroke: var(--color-ink-2);
+  stroke-width: 1;
+}
+
+.dimText,
+.viewName {
+  fill: var(--color-ink-2);
+  font-size: var(--text-spec);
+  font-weight: var(--text-spec--font-weight);
+  font-stretch: 85%;
+}
+
+/* ---------- The parts table, set as the callout column ---------- */
+
+/* Placed over the drawing: its rows share the pitch of the leaders (see DiagramV3.tsx). */
+.list {
+  position: absolute;
+  top: var(--v3-top);
+  right: 0;
+  left: var(--v3-left);
+  display: flex;
+  flex-direction: column;
+  height: var(--v3-height);
+  /* The table is a solid piece of the sheet: the grid crosses stop at it. */
+  background: var(--color-sheet);
+}
+
+.listHead {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  left: 0;
+  display: grid;
+  grid-template-columns: var(--spacing-xxl) minmax(0, 1fr);
+  padding: var(--spacing-xs) var(--spacing-sm);
+  background: var(--color-ink);
+  color: var(--color-sheet);
+}
+
+.rows {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.row {
+  display: grid;
+  flex: 1;
+  grid-template-columns: var(--spacing-xxl) minmax(0, 1fr);
+  align-items: center;
+  padding-inline: var(--spacing-sm);
+  border-bottom: 1px solid var(--color-sheet-rule);
+  cursor: default;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+
+.rowN {
+  justify-self: start;
+  padding: var(--spacing-xxs) var(--spacing-xs);
+  margin-left: calc(-1 * var(--spacing-xs));
+  border-radius: var(--radius-xs);
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+
+.rowText {
+  display: grid;
+  gap: var(--spacing-xxs);
+}
+
+.rowName {
+  font-size: var(--text-label);
+  font-weight: var(--text-label--font-weight);
+  line-height: var(--text-label--line-height);
+}
+
+.rowNote {
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  color: var(--color-ink-2);
+}
+
+.row[data-active="true"] {
+  background: color-mix(in srgb, var(--color-ink) 5%, transparent);
+}
+
+.row[data-active="true"] .rowN {
+  background: var(--color-ink);
+  color: var(--color-sheet);
+}
+
+.row:focus-visible {
+  outline: 2px solid var(--color-indigo);
+  outline-offset: -2px;
+  border-radius: 0;
+}
+
+.listNote {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-xxs) var(--spacing-sm);
+  padding: var(--spacing-sm) var(--spacing-sm) 0;
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  color: var(--color-ink-2);
+}
+
+.listNote b {
+  font-weight: var(--text-label--font-weight);
+  color: var(--color-ink);
+}
+
+.listNoteRest {
+  flex-basis: 100%;
+}
+
+/* ---------- Title block (when the drawing stands on its own) ---------- */
+
+.block {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  border-top: 1px solid var(--color-sheet-rule);
+}
+
+.blockCell {
+  display: grid;
+  align-content: center;
+  gap: var(--spacing-xxs);
+  min-height: var(--spacing-gutter);
+  padding: var(--spacing-xs) var(--spacing-md);
+  border-right: 1px solid var(--color-sheet-rule);
+  border-bottom: 1px solid var(--color-sheet-rule);
+}
+
+.blockCell dt {
+  font-weight: var(--text-caption--font-weight);
+  color: var(--color-ink-2);
+}
+
+.blockCell dd {
+  margin: 0;
+}
+
+@media (min-width: 768px) {
+  .block {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .blockCell {
+    border-bottom: 0;
+  }
+
+  .blockCell:last-child {
+    border-right: 0;
+  }
+}
+
+/* ---------- Narrow (a phone, or a narrow cell): the table leaves the drawing and follows it ---------- */
+
+/* Measured on the drawing itself, so it holds wherever it is placed: below 700 the column is too tight. */
+@container v3 (max-width: 699px) {
+  .field {
+    --v3-pad: var(--spacing-lg);
+  }
+
+  .head {
+    grid-template-areas:
+      "title"
+      "note"
+      "meta";
+    grid-template-columns: minmax(0, 1fr);
+    padding-inline: var(--spacing-lg);
+  }
+
+  .meta {
+    justify-items: start;
+    padding-top: var(--spacing-xxs);
+    text-align: left;
+  }
+
+  .zonesX,
+  .zonesY {
+    visibility: hidden;
+  }
+
+  .views {
+    display: none;
+  }
+
+  /*
+   * Without the small views the drawing only needs x 112 to 608 of its 736: show that window,
+   * so the parts are half as large again on a phone.
+   */
+  .canvas {
+    overflow: clip;
+  }
+
+  .svg {
+    width: calc(100% * 736 / 496);
+    max-width: none;
+    margin-left: calc(-100% * 112 / 496);
+  }
+
+  .phoneNum {
+    display: inline;
+  }
+
+  .list {
+    position: static;
+    height: auto;
+    margin-top: var(--spacing-xxl);
+  }
+
+  .listHead {
+    position: static;
+  }
+
+  .row {
+    padding-block: var(--spacing-sm);
+  }
+
+  .listNote {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .face,
+  .edge,
+  .silhouette,
+  .solid :global(*),
+  .detail,
+  .detail :global(*),
+  .behind :global(*),
+  .leader,
+  .dot,
+  .phoneNum,
+  .row,
+  .rowN {
+    transition: none;
+  }
+}

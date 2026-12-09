@@ -1,0 +1,92 @@
+/*
+ * What we do: one statement, set large (pin 24), then the three pillars.
+ * Tokens only; the statement's size is built from the display tokens.
+ */
+
+.section {
+  --hair: calc(var(--spacing-xxs) / 4);
+
+  z-index: 1;
+  background: var(--color-paper);
+}
+
+.inner {
+  display: grid;
+  gap: var(--spacing-xl);
+}
+
+.statement {
+  max-width: calc(var(--l-max) * 10 / 12);
+  font-stretch: 125%;
+  font-weight: 400;
+  font-size: clamp(calc(var(--text-title-lg) * 1.17), 3.9vw, calc(var(--text-display-md) * 1.17));
+  line-height: 1.16;
+  letter-spacing: var(--text-display-md--letter-spacing);
+  text-wrap: pretty;
+}
+
+.first {
+  display: inline;
+  font: inherit;
+  letter-spacing: inherit;
+  color: var(--color-ink);
+}
+
+.keep {
+  white-space: nowrap;
+}
+
+/* The rest of the statement reads one step quieter, as in pin 24. */
+.rest {
+  display: inline;
+  color: var(--color-ink-2);
+}
+
+.pillars {
+  display: grid;
+  gap: var(--spacing-xl) var(--l-gap);
+  margin-top: var(--spacing-xxxl);
+}
+
+.pillar {
+  display: grid;
+  align-content: start;
+  gap: var(--spacing-sm);
+  padding-top: var(--spacing-lg);
+  border-top: var(--hair) solid var(--color-ink);
+}
+
+.pillarStages {
+  font-size: var(--text-label);
+  font-weight: var(--text-label--font-weight);
+  line-height: var(--text-label--line-height);
+  color: var(--color-ink-2);
+}
+
+.pillarTitle {
+  color: var(--color-ink);
+}
+
+.pillarText {
+  max-width: 30em;
+  color: var(--color-ink-2);
+}
+
+@media (min-width: 768px) {
+  .pillars {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  /* Unequal spans, so the three do not read as a row of identical cards. */
+  .pillar:nth-child(1) {
+    grid-column: span 5;
+  }
+
+  .pillar:nth-child(2) {
+    grid-column: span 4;
+  }
+
+  .pillar:nth-child(3) {
+    grid-column: span 3;
+  }
+}

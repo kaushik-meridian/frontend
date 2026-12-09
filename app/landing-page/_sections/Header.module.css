@@ -1,0 +1,436 @@
+/*
+ * The kit's top-nav: 92px at the top of the page (DESIGN.md, Navigation), condensed to 64px on a
+ * plate once the page moves. The header box keeps its 92px and overlays the page, so the hero
+ * sits under it; only the bar's position, the plate and the hairline change, by transform,
+ * opacity and colour. The box lets clicks through; only its links and buttons take them.
+ */
+.header {
+  --h-top: calc(var(--spacing-xxxl) + var(--spacing-lg) + var(--spacing-xxs));
+  --h-condensed: var(--spacing-xxxl);
+  --h-fg: var(--color-ink);
+  --h-fg-right: var(--color-ink);
+  /*
+   * The plate takes the ground under the bar (Follow, data-under). It is drawn in two halves that
+   * meet at --h-split, so over H2's hero it splits at the hero's line (Header.tsx keeps --h-split
+   * in step with the hero's --x); everywhere else both halves are the same.
+   */
+  --h-split: 50%;
+  --h-plate: var(--color-paper);
+  --h-plate-right: var(--h-plate);
+  --h-rule: var(--color-rule);
+  --h-rule-right: var(--h-rule);
+  --h-on-indigo-rule: color-mix(in srgb, var(--color-on-indigo) 16%, transparent);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  height: var(--h-top);
+  margin-bottom: calc(-1 * var(--h-top));
+  color: var(--h-fg);
+  pointer-events: none;
+}
+
+/* The plate and its hairline, drawn only once the header condenses. */
+.plate {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--h-condensed);
+  opacity: 0;
+  transition: opacity var(--duration-base) var(--ease-standard);
+}
+
+.plate::before,
+.plate::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  transition:
+    background-color var(--duration-base) var(--ease-standard),
+    box-shadow var(--duration-base) var(--ease-standard);
+}
+
+.plate::before {
+  left: 0;
+  width: var(--h-split);
+  background-color: var(--h-plate);
+  box-shadow: 0 1px 0 var(--h-rule);
+}
+
+.plate::after {
+  left: var(--h-split);
+  right: 0;
+  background-color: var(--h-plate-right);
+  box-shadow: 0 1px 0 var(--h-rule-right);
+}
+
+.header[data-condensed="true"] .plate {
+  opacity: 1;
+}
+
+/* ---------- Follow: the plate takes the ground under the bar ---------- */
+
+.header[data-under="mist"] {
+  --h-plate: var(--color-mist);
+}
+
+/* The bento on its way to mist: the same mix as its own ground (Bento.module.css), at its --warm. */
+.header[data-under="warm"] {
+  --h-plate: color-mix(in oklab, var(--color-paper), var(--color-mist) calc(var(--h-warm, 0) * 100%));
+}
+
+/* The build sheet's cool drafting grey and its own rule. */
+.header[data-under="sheet"] {
+  --h-plate: var(--color-sheet);
+  --h-rule: var(--color-sheet-rule);
+}
+
+/* H2's hero: dawn and paper before the line, indigo after it. */
+.header[data-under="split"] {
+  --h-plate-right: var(--color-indigo);
+  --h-rule-right: var(--h-on-indigo-rule);
+}
+
+.header[data-under="dark"] {
+  --h-plate: var(--color-indigo);
+  --h-rule: var(--h-on-indigo-rule);
+}
+
+/* Over a full indigo field the plate steps back: white type on the field itself. */
+.header[data-under="indigo"] .plate {
+  opacity: 0;
+}
+
+.bar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xl);
+  height: var(--h-top);
+  max-width: calc(var(--l-max) + 2 * var(--l-margin));
+  margin-inline: auto;
+  padding-inline: var(--l-margin);
+  transition: transform var(--duration-slow) var(--ease-enter);
+}
+
+/* Centred in the 64px plate: up by half the difference. */
+.header[data-condensed="true"] .bar {
+  transform: translateY(calc((var(--h-condensed) - var(--h-top)) / 2));
+}
+
+.bar a,
+.bar button {
+  pointer-events: auto;
+}
+
+.brand {
+  flex: none;
+  color: var(--h-fg);
+  transition: color var(--duration-fast) var(--ease-standard);
+}
+
+.nav {
+  display: none;
+  align-items: center;
+  gap: var(--spacing-xl);
+  margin-left: var(--spacing-xl);
+}
+
+.link {
+  position: relative;
+  padding-block: var(--spacing-xs);
+  font-size: var(--text-label);
+  font-weight: var(--text-label--font-weight);
+  line-height: var(--text-label--line-height);
+  color: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color var(--duration-fast) var(--ease-standard);
+}
+
+/* A hairline that draws in from the left on hover and focus. */
+.link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: var(--spacing-xxs);
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform var(--duration-base) var(--ease-standard);
+}
+
+.link:hover::after,
+.link:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-lg);
+  margin-left: auto;
+  color: var(--h-fg-right);
+}
+
+.signin {
+  display: none;
+}
+
+.cta {
+  flex: none;
+}
+
+.toggle {
+  display: grid;
+  place-items: center;
+  /* A 44px target, the minimum for touch. */
+  width: calc(var(--spacing-xxl) - var(--spacing-xxs));
+  height: calc(var(--spacing-xxl) - var(--spacing-xxs));
+  margin-right: calc(-1 * var(--spacing-sm));
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+
+.toggle:hover {
+  background: color-mix(in srgb, currentColor 6%, transparent);
+}
+
+.bars {
+  /* Two 1.5px strokes (the kit's outline weight), 20 by 10, crossing into an x. */
+  --bar: 1.5px;
+  --bars-h: calc(var(--spacing-xs) + var(--spacing-xxs) / 2);
+  position: relative;
+  display: block;
+  width: calc(var(--spacing-lg) - var(--spacing-xxs));
+  height: var(--bars-h);
+}
+
+.bars span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: var(--bar);
+  border-radius: var(--radius-full);
+  background: currentColor;
+  transition: transform var(--duration-base) var(--ease-standard);
+}
+
+.bars span:first-child {
+  top: 0;
+}
+
+.bars span:last-child {
+  bottom: 0;
+}
+
+.header[data-open="true"] .bars span:first-child {
+  transform: translateY(calc((var(--bars-h) - var(--bar)) / 2)) rotate(45deg);
+}
+
+.header[data-open="true"] .bars span:last-child {
+  transform: translateY(calc((var(--bar) - var(--bars-h)) / 2)) rotate(-45deg);
+}
+
+/* ---------- Tones: the type's colours over indigo (data-tone) ---------- */
+
+.header[data-tone="split"] {
+  --h-fg-right: var(--color-on-indigo);
+}
+
+.header:is([data-tone="dark"], [data-tone="indigo"]) {
+  --h-fg: var(--color-on-indigo);
+  --h-fg-right: var(--color-on-indigo);
+}
+
+.mark,
+.mark::after {
+  transition:
+    background-color var(--duration-base) var(--ease-standard),
+    box-shadow var(--duration-base) var(--ease-standard);
+}
+
+.header:is([data-tone="dark"], [data-tone="indigo"]) .mark {
+  background: var(--color-surface);
+}
+
+.header:is([data-tone="dark"], [data-tone="indigo"]) .mark::after {
+  background: var(--color-indigo);
+  box-shadow: 0 0 0 max(1px, 0.0475em) var(--color-surface);
+}
+
+/* On indigo the action is the white pill with indigo text (button-on-indigo). */
+.header:is([data-tone="split"], [data-tone="dark"], [data-tone="indigo"]) .cta {
+  --b-bg: var(--color-surface);
+  --b-fg: var(--color-indigo);
+  --b-hover: var(--color-indigo-50);
+  --b-press: var(--color-indigo-100);
+  --b-gap: var(--color-indigo);
+  --b-ring: var(--color-surface);
+}
+
+/* The focus ring on indigo is white outside an indigo gap (DESIGN.md, State). */
+.header[data-tone="split"] .actions :focus-visible,
+.header:is([data-tone="dark"], [data-tone="indigo"]) :focus-visible {
+  outline-color: var(--color-on-indigo);
+}
+
+/* ---------- The small-screen menu ---------- */
+
+.sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xl);
+  padding: calc(var(--h-condensed) + var(--spacing-xl)) var(--l-margin) var(--spacing-xl);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  overflow-y: auto;
+  pointer-events: auto;
+  clip-path: inset(0 0 100% 0);
+  visibility: hidden;
+  transition:
+    clip-path var(--duration-slow) var(--ease-exit),
+    visibility 0s var(--duration-slow);
+}
+
+.header[data-open="true"] .sheet {
+  clip-path: inset(0);
+  visibility: visible;
+  transition:
+    clip-path var(--duration-scene) var(--ease-enter),
+    visibility 0s;
+}
+
+.sheetNav {
+  display: grid;
+}
+
+.sheetLink {
+  display: block;
+  padding-block: var(--spacing-md);
+  border-bottom: 1px solid var(--color-rule);
+  font-stretch: 125%;
+  font-size: var(--text-display-sm);
+  line-height: var(--text-display-sm--line-height);
+  letter-spacing: var(--text-display-sm--letter-spacing);
+  text-decoration: none;
+}
+
+.sheetPages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-xs) var(--spacing-lg);
+}
+
+.sheetPage {
+  padding-block: var(--spacing-xs);
+  font-size: var(--text-body-lg);
+  line-height: var(--text-body-lg--line-height);
+  color: var(--color-ink-2);
+  text-decoration: none;
+}
+
+.sheetPage[aria-current="page"] {
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+  text-decoration-thickness: 1px;
+}
+
+.sheetFoot {
+  display: grid;
+  gap: var(--spacing-sm);
+  margin-top: auto;
+}
+
+/* Everything in the sheet rises in turn as it opens, and leaves together, a little faster. */
+.sheetLink,
+.sheetPages,
+.sheetFoot {
+  opacity: 0;
+  transform: translateY(var(--motion-rise));
+  transition:
+    opacity var(--duration-fast) var(--ease-exit),
+    transform var(--duration-fast) var(--ease-exit);
+}
+
+.header[data-open="true"] :is(.sheetLink, .sheetPages, .sheetFoot) {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity var(--duration-slow) var(--ease-enter) calc(var(--duration-fast) + var(--i) * var(--motion-stagger)),
+    transform var(--duration-slow) var(--ease-enter) calc(var(--duration-fast) + var(--i) * var(--motion-stagger));
+}
+
+/* Phones are not drawn in the kit yet: a shorter bar there, so the page starts sooner. */
+@media (max-width: 767px) {
+  .header {
+    --h-top: calc(var(--spacing-xxxl) + var(--spacing-xs));
+    --h-condensed: calc(var(--spacing-xxl) + var(--spacing-sm));
+  }
+}
+
+@media (min-width: 640px) {
+  .signin {
+    display: inline-block;
+  }
+}
+
+@media (min-width: 1024px) {
+  .nav {
+    display: flex;
+  }
+
+  .toggle,
+  .sheet {
+    display: none;
+  }
+}
+
+/*
+ * 1024 to 1199px over a split hero: the inline sections would run past the line, so "Media" and
+ * part of "Hardware" would sit in ink on indigo. Over that hero the sections move into the menu, as
+ * on a tablet; they come back inline as soon as the bar is over a whole ground.
+ */
+@media (min-width: 1024px) and (max-width: 1199.98px) {
+  .header[data-under="split"] .nav {
+    display: none;
+  }
+
+  .header[data-under="split"] .toggle {
+    display: grid;
+  }
+
+  .header[data-under="split"] .sheet {
+    display: flex;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar,
+  .plate,
+  .plate::before,
+  .plate::after,
+  .mark,
+  .mark::after,
+  .sheet,
+  .header[data-open="true"] .sheet,
+  .sheetLink,
+  .sheetPages,
+  .sheetFoot,
+  .header[data-open="true"] :is(.sheetLink, .sheetPages, .sheetFoot),
+  .bars span,
+  .link::after {
+    transition: none;
+  }
+}

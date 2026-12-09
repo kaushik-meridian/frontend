@@ -1,0 +1,73 @@
+.page {
+  min-height: 100vh;
+  padding-block: var(--spacing-xxxl) var(--spacing-section);
+}
+
+.page h1 {
+  margin-block: var(--spacing-lg) var(--spacing-md);
+}
+
+.back {
+  font-size: var(--text-label);
+  font-weight: var(--text-label--font-weight);
+  text-underline-offset: 0.25em;
+}
+
+.pair {
+  display: grid;
+  gap: var(--l-gap);
+  align-items: start;
+  margin-block: var(--spacing-xxl) var(--spacing-xxxl);
+}
+
+/* Each drawing on its own piece of the kit's drafting ground. */
+.cell {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+  background: var(--color-sheet);
+  border: 1px solid var(--color-sheet-rule);
+}
+
+.label {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+  padding: var(--spacing-sm) var(--spacing-lg);
+  border-bottom: 1px solid var(--color-sheet-rule);
+}
+
+.label span:last-child {
+  color: var(--color-ink-2);
+}
+
+.v2 {
+  padding: var(--spacing-xl) var(--spacing-lg) 0;
+}
+
+.parts {
+  display: grid;
+  gap: var(--spacing-xs);
+  padding: var(--spacing-lg);
+  border-top: 1px solid var(--color-sheet-rule);
+}
+
+.h2 {
+  margin-bottom: var(--spacing-lg);
+}
+
+.notes {
+  display: grid;
+  gap: var(--spacing-xs);
+  max-width: 44em;
+  padding-left: var(--spacing-lg);
+  color: var(--color-ink-2);
+  list-style: disc;
+}
+
+/* Side by side: version 3 keeps the width it has on the sheet (800, so its table can stand beside it). */
+@media (min-width: 1280px) {
+  .pair {
+    grid-template-columns: minmax(0, 1fr) minmax(0, calc(var(--spacing-xxxl) * 12.5));
+  }
+}

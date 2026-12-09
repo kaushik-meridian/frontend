@@ -1,0 +1,238 @@
+/* Website artboards (1440 wide). Tokens only; positions in artboard pixels. */
+
+.ticks {
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  height: 10px;
+  background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--color-ink) 22%, transparent) 0 1px, transparent 1px 24px);
+}
+
+.nav {
+  top: 28px;
+  left: var(--spacing-gutter);
+  right: var(--spacing-gutter);
+  z-index: 3;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 48px;
+}
+
+.navSide {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+}
+
+.navAfter {
+  gap: 32px;
+  color: var(--color-on-indigo);
+}
+
+.navLink {
+  font-size: var(--text-label);
+  font-weight: var(--text-label--font-weight);
+}
+
+.hero {
+  top: 214px;
+}
+
+.am {
+  left: var(--spacing-gutter);
+  bottom: 112px;
+  z-index: 2;
+  width: 560px;
+}
+
+.amLine {
+  max-width: 12em;
+  margin-bottom: var(--spacing-lg);
+}
+
+.pm {
+  left: calc(50% + var(--spacing-gutter));
+  right: var(--spacing-gutter);
+  bottom: 112px;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  gap: 40px;
+}
+
+.pmLine {
+  max-width: 11em;
+  color: var(--color-on-indigo);
+}
+
+.classes {
+  flex: none;
+  width: 360px;
+  padding: 20px 24px 10px;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: 0 30px 60px -20px color-mix(in srgb, var(--color-ink) 45%, transparent);
+  transform: rotate(-2deg);
+}
+
+.classesHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: var(--spacing-sm);
+  font-stretch: 112%;
+  font-size: var(--text-title-md);
+  font-weight: var(--text-title-md--font-weight);
+  letter-spacing: var(--text-title-md--letter-spacing);
+}
+
+.classRow {
+  display: grid;
+  grid-template-columns: 64px 1fr auto;
+  align-items: center;
+  padding: 12px 0;
+  border-top: 1px solid var(--color-rule);
+  font-size: var(--text-body-sm);
+}
+
+.time {
+  font-stretch: 85%;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink-2);
+}
+
+.book,
+.booked {
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-caption);
+  font-weight: 600;
+  line-height: 1;
+}
+
+.book {
+  background: var(--color-mark-lime);
+  color: var(--color-on-mark);
+}
+
+.booked {
+  background: var(--color-ink);
+  color: var(--color-surface);
+}
+
+.clock {
+  left: var(--spacing-gutter);
+  right: var(--spacing-gutter);
+  bottom: 32px;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--text-label);
+}
+
+.clock span:first-child {
+  color: var(--color-ink-2);
+}
+
+.clock span:last-child {
+  color: var(--color-on-indigo);
+}
+
+.clock b {
+  margin-right: 8px;
+  font-stretch: 125%;
+  font-size: var(--text-title-lg);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+}
+
+.clock span:first-child b {
+  color: var(--color-ink);
+}
+
+/* ---------- Section ---------- */
+
+.secHead {
+  top: 132px;
+  left: var(--spacing-gutter);
+  right: var(--spacing-gutter);
+  display: grid;
+  grid-template-columns: 7fr 5fr;
+  gap: 20px;
+  align-items: end;
+}
+
+.secHead h3 {
+  max-width: 9em;
+}
+
+.secLead {
+  max-width: 24em;
+  padding-bottom: 6px;
+  color: var(--color-ink-2);
+}
+
+.bento {
+  top: 392px;
+  left: var(--spacing-gutter);
+  right: var(--spacing-gutter);
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.run {
+  grid-column: span 7;
+  grid-row: span 2;
+}
+
+.date,
+.steps {
+  grid-column: span 5;
+}
+
+.cardTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.idea {
+  margin: 14px 0 22px;
+}
+
+.people {
+  display: grid;
+  gap: var(--spacing-sm);
+  margin-top: auto;
+  padding-top: var(--spacing-lg);
+}
+
+.dots {
+  display: grid;
+  grid-template-columns: repeat(20, 16px);
+  gap: 8px;
+}
+
+.dots i {
+  width: 16px;
+  height: 16px;
+  border-radius: var(--radius-full);
+  box-shadow: inset 0 0 0 1.5px var(--color-rule-strong);
+}
+
+.dots .dotOn {
+  background: var(--color-ink);
+  box-shadow: none;
+}
+
+.dateBody {
+  margin-top: var(--spacing-md);
+}
+
+.stepsBody {
+  margin-top: var(--spacing-sm);
+}

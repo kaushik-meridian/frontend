@@ -1,0 +1,177 @@
+.footer {
+  position: relative;
+  /* Under the closing (z-index 1), which lifts off it (transitions.md 4.12). */
+  z-index: 0;
+  padding-block: calc(var(--spacing-xxxl) + var(--spacing-lg)) var(--spacing-xl);
+  background: var(--color-paper);
+  box-shadow: inset 0 1px 0 var(--color-rule);
+  color: var(--color-ink);
+}
+
+/*
+ * After the dusk close (the landing page and its labs): the close's own edge is the divider, so the
+ * rule goes, and the dusk sheet lifts off plain paper.
+ */
+main:has(> [data-ground="dusk"]:last-child) + .footer {
+  box-shadow: none;
+}
+
+/*
+ * Lift, the footer's side: its content settles down into place from just under the close and
+ * comes up from 60% opacity as the page ends. Without script --reveal falls back to 1: at rest.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  main:has(> [data-ground="dusk"]:last-child) + .footer .inner {
+    transform: translate3d(0, calc((1 - var(--reveal, 1)) * var(--motion-rise) * -2), 0);
+    opacity: calc(0.6 + var(--reveal, 1) * 0.4);
+  }
+}
+
+.inner {
+  display: grid;
+  gap: var(--spacing-xxl);
+}
+
+.brand {
+  display: grid;
+  gap: var(--spacing-md);
+  justify-items: start;
+  align-content: start;
+}
+
+.line {
+  max-width: 20em;
+  font-size: var(--text-body-sm);
+  line-height: var(--text-body-sm--line-height);
+  color: var(--color-ink-2);
+  text-wrap: balance;
+}
+
+.groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-xl) var(--l-gap);
+}
+
+.group {
+  display: grid;
+  align-content: start;
+  gap: var(--spacing-md);
+}
+
+.groupTitle {
+  font-size: var(--text-label);
+  font-weight: var(--text-label--font-weight);
+  line-height: var(--text-label--line-height);
+  color: var(--color-ink);
+}
+
+.links {
+  display: grid;
+  gap: var(--spacing-xs);
+}
+
+.link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xxs);
+  padding-block: var(--spacing-xxs);
+  font-size: var(--text-body-sm);
+  line-height: var(--text-body-sm--line-height);
+  color: var(--color-ink-2);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  transition: color var(--duration-fast) var(--ease-standard);
+}
+
+.link:hover,
+.link[aria-current="page"] {
+  color: var(--color-ink);
+}
+
+.link[aria-current="page"] {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+}
+
+/* "Cookie settings" is a button that reads as one of the links. */
+.button {
+  border: 0;
+  background: none;
+  padding-inline: 0;
+  font: inherit;
+  font-size: var(--text-body-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+/* A 16px arrow (DESIGN.md, Iconography: 16 at caption size, 1px stroke family). */
+.arrow {
+  flex: none;
+  width: var(--spacing-md);
+  height: var(--spacing-md);
+  transition: transform var(--duration-fast) var(--ease-standard);
+}
+
+.link:hover .arrow {
+  transform: translate(calc(var(--spacing-xxs) / 2), calc(var(--spacing-xxs) / -2));
+}
+
+.toTop:hover .arrow {
+  transform: translateY(calc(var(--spacing-xxs) / -1));
+}
+
+.base {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-xs) var(--spacing-xl);
+  padding-top: var(--spacing-lg);
+  box-shadow: inset 0 1px 0 var(--color-rule);
+}
+
+.copy {
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  color: var(--color-ink-2);
+}
+
+.toTop {
+  margin-left: auto;
+  font-size: var(--text-caption);
+}
+
+@media (min-width: 768px) {
+  .groups {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .inner {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--l-gap);
+    row-gap: calc(var(--spacing-xxxl) + var(--spacing-lg));
+  }
+
+  .brand {
+    grid-column: 1 / span 4;
+  }
+
+  .groups {
+    grid-column: 6 / span 7;
+  }
+
+  .base {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .link,
+  .arrow {
+    transition: none;
+  }
+}

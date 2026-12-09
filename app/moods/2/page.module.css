@@ -1,0 +1,11 @@
+.page {
+  /* The ground of the first screen. Cool, never warm. */
+  background: #e4e6e9;
+
+  /* Colours for the "where this came from" section under the first screen:
+     the same paper as the tiles, one step off the ground. */
+  --prov-bg: #f4f5f7;
+  --prov-ink: #0b0c0e;
+  --prov-soft: #575c64;
+  --prov-rule: #d5d8dd;
+}

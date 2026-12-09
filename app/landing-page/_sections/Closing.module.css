@@ -1,0 +1,241 @@
+/*
+ * The close. Above the footer (z-index 1 over its 0), which it lifts off at the end of the page.
+ * The dusk ground is a layer of its own (.ground), so its light can rise and its corners round
+ * while the section and its content stay put. Recipes: transitions.md 4.11 and 4.12.
+ */
+.section {
+  /* StringTune's --dusk (0 to 1 as the section arrives); without script the close is at rest. */
+  --d: var(--dusk, 1);
+  z-index: 1;
+  overflow: clip;
+  isolation: isolate;
+  padding-block: calc(var(--l-section) + var(--spacing-xl)) calc(var(--l-section) + var(--spacing-xxl));
+}
+
+/* The ground: paper, the side lights, the rim light and grain, in the kit's order (ds.dusk). */
+.ground {
+  /* GSAP's --lift: 0 until the section's bottom meets the bottom of the screen, 1 at the end of the page. */
+  --l: var(--lift, 0);
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: clip;
+  background: var(--color-paper);
+  /* Lift: the bottom corners round to radius-xl and the sides draw in by half the page margin. */
+  clip-path: inset(
+    0 calc(var(--l) * var(--l-margin) / 2) 0
+      round 0 0 calc(var(--l) * var(--radius-xl)) calc(var(--l) * var(--radius-xl))
+  );
+}
+
+/*
+ * The lights keep the section's own box, so at rest they paint exactly the kit's dusk. They only
+ * ever move down from rest, where their top edge is clear of any light, so no edge can show.
+ * Travel is in viewport units: it must not grow with the section's height.
+ */
+.light {
+  position: absolute;
+  inset: 0;
+}
+
+/* Dusk rises: the nearest light moves most and brightens; the side lights rise less. */
+.rim {
+  transform: translate3d(0, calc((1 - var(--d)) * 16svh), 0);
+  opacity: calc(0.35 + var(--d) * 0.65);
+}
+
+.sides {
+  transform: translate3d(0, calc((1 - var(--d)) * 6svh), 0);
+}
+
+/* The grain fades in from the top, so the band meets the section above without a grey seam. */
+.grain {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, var(--color-ink) 40%);
+  mask-image: linear-gradient(to bottom, transparent, var(--color-ink) 40%);
+}
+
+/*
+ * Warm out (transitions.md 4.10). After the testimonials' mist, the close starts on mist and is on
+ * its own paper once its top is mid-screen: min(1, 2 × --dusk) is the same value as the
+ * testimonials' --cool at their shared edge, so the colour either side of it always matches.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  [data-ground="mist"][data-warm] + .section .ground {
+    background: color-mix(in oklab, var(--color-mist), var(--color-paper) calc(min(1, var(--d) * 2) * 100%));
+  }
+}
+
+.inner {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: var(--spacing-lg);
+  text-align: center;
+}
+
+.title {
+  max-width: 12em;
+  text-wrap: balance;
+}
+
+.br {
+  display: none;
+}
+
+.lead {
+  max-width: 30em;
+  color: var(--color-ink);
+  text-wrap: balance;
+}
+
+.ask {
+  display: grid;
+  justify-items: center;
+  gap: var(--spacing-md);
+  width: 100%;
+  max-width: calc(var(--spacing-xxxl) * 9 - var(--spacing-xxs) * 4);
+  margin-top: var(--spacing-xl);
+}
+
+/* The kit's prompt bar, carrying the email. */
+.form {
+  width: 100%;
+  max-width: none;
+  text-align: left;
+}
+
+/* The prompt's focus (DESIGN.md, Prompt bar): a 2px indigo ring with a soft indigo halo. */
+.form:focus-within {
+  box-shadow:
+    var(--shadow-prompt),
+    0 0 0 2px var(--color-indigo),
+    0 0 0 6px color-mix(in srgb, var(--color-indigo) 14%, transparent);
+}
+
+.form input:focus-visible {
+  outline: none;
+}
+
+.submit {
+  flex: none;
+  height: calc(var(--spacing-xxl) + var(--spacing-xxs));
+}
+
+.direct {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xxs);
+  font-size: var(--text-body-sm);
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+  text-decoration-color: color-mix(in srgb, var(--color-ink) 35%, transparent);
+  transition: text-decoration-color var(--duration-fast) var(--ease-standard);
+}
+
+.direct:hover {
+  text-decoration-color: currentColor;
+}
+
+.direct svg {
+  width: var(--spacing-md);
+  height: var(--spacing-md);
+}
+
+.booking {
+  display: grid;
+  justify-items: center;
+  gap: var(--spacing-lg);
+  width: 100%;
+  max-width: calc(var(--l-max) * 9 / 12);
+  margin-top: var(--spacing-xl);
+  animation: bookingIn var(--duration-slow) var(--ease-enter) both;
+}
+
+@keyframes bookingIn {
+  from {
+    opacity: 0;
+    transform: translateY(var(--motion-rise));
+  }
+}
+
+.ok {
+  font-size: var(--text-body-lg);
+  line-height: var(--text-body-lg--line-height);
+}
+
+/* A white card holds the booking page. */
+.frame {
+  width: 100%;
+  padding: var(--spacing-xs);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.calendly {
+  display: block;
+  width: 100%;
+  height: min(calc(var(--spacing-xxxl) * 12 - var(--spacing-xs)), 86vh);
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+@media (min-width: 768px) {
+  .br {
+    display: inline;
+  }
+}
+
+/* Phones and tablets: shorter travel (transitions.md 4.11). */
+@media (max-width: 1023.98px) {
+  .rim {
+    transform: translate3d(0, calc((1 - var(--d)) * 10svh), 0);
+  }
+
+  .sides {
+    transform: translate3d(0, calc((1 - var(--d)) * 4svh), 0);
+  }
+}
+
+@media (max-width: 479px) {
+  .form {
+    height: auto;
+    flex-wrap: wrap;
+    padding: var(--spacing-xs);
+    border-radius: var(--radius-lg);
+  }
+
+  .form input {
+    flex-basis: 100%;
+    height: calc(var(--spacing-xxl) + var(--spacing-xxs));
+    padding-inline: var(--spacing-md);
+  }
+
+  .submit {
+    flex: 1;
+  }
+}
+
+/* Reduced motion: the lights at rest, square corners. */
+@media (prefers-reduced-motion: reduce) {
+  .rim,
+  .sides {
+    transform: none;
+    opacity: 1;
+  }
+
+  .ground {
+    clip-path: none;
+  }
+
+  .booking {
+    animation: none;
+  }
+
+  .direct {
+    transition: none;
+  }
+}

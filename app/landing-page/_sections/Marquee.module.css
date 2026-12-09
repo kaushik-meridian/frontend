@@ -1,0 +1,138 @@
+/*
+ * Backers and partners: one quiet row of marks in one kit colour. The marks sit in ink 2 so the
+ * row supports the page instead of competing with it; the one under the pointer turns ink.
+ *
+ * Settle (design/landing/reanimate/transitions.md 4.2): this row is the front edge of the paper
+ * sheet that slides over the lagging hero, so it sits above it (z-index), is opaque, and carries
+ * a hairline on its top edge as well as the rule under it.
+ */
+.section {
+  position: relative;
+  z-index: 1;
+  padding-block: calc(var(--spacing-xxl) + var(--spacing-xs));
+  background: var(--color-paper);
+  box-shadow:
+    0 -1px 0 var(--color-rule),
+    inset 0 -1px 0 var(--color-rule);
+}
+
+.inner {
+  display: grid;
+  gap: var(--spacing-lg);
+  align-items: center;
+}
+
+.label {
+  font-size: var(--text-label);
+  font-weight: var(--text-label--font-weight);
+  line-height: var(--text-label--line-height);
+  color: var(--color-ink-2);
+  white-space: nowrap;
+}
+
+.viewport {
+  /* 28px marks, 80px apart, fading out over 96px at each edge. */
+  --row: calc(var(--spacing-lg) + var(--spacing-xxs));
+  --gap: calc(var(--spacing-xxxl) + var(--spacing-md));
+  --fade: calc(var(--spacing-xxxl) + var(--spacing-xl));
+  display: flex;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-ink-2);
+  /* A mask paints nothing; any opaque colour works. */
+  -webkit-mask-image: linear-gradient(to right, transparent 0, var(--color-ink) var(--fade), var(--color-ink) calc(100% - var(--fade)), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, var(--color-ink) var(--fade), var(--color-ink) calc(100% - var(--fade)), transparent 100%);
+}
+
+.track {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--gap);
+  padding-right: var(--gap);
+  animation: drift var(--duration-drift) linear infinite;
+  will-change: transform;
+}
+
+/* Hover or keyboard focus holds the row still. */
+.viewport:hover .track,
+.viewport:focus-within .track {
+  animation-play-state: paused;
+}
+
+@keyframes drift {
+  to {
+    transform: translate3d(-100%, 0, 0);
+  }
+}
+
+.item {
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: var(--row);
+  transition: color var(--duration-fast) var(--ease-standard);
+}
+
+.item:hover {
+  color: var(--color-ink);
+}
+
+/* A logo is painted through a mask, so any official SVG takes the one row colour. */
+.logo {
+  display: block;
+  height: calc(var(--row) * var(--scale));
+  aspect-ratio: var(--aspect);
+  background: currentColor;
+  -webkit-mask: var(--src) center / contain no-repeat;
+  mask: var(--src) center / contain no-repeat;
+}
+
+/* A name set in type stands in until its logo file is added. */
+.name {
+  font-stretch: 125%;
+  font-size: var(--text-title-lg);
+  font-weight: var(--text-title-lg--font-weight);
+  letter-spacing: var(--text-title-lg--letter-spacing);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+  .viewport {
+    --fade: var(--spacing-xxl);
+    --gap: var(--spacing-xxxl);
+  }
+}
+
+@media (min-width: 1024px) {
+  .inner {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--spacing-xxl);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .viewport {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .track {
+    flex: 1;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    row-gap: var(--spacing-lg);
+    padding-right: 0;
+    animation: none;
+  }
+
+  .track + .track,
+  .repeat {
+    display: none;
+  }
+
+  .item {
+    transition: none;
+  }
+}

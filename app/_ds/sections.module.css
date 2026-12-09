@@ -1,0 +1,120 @@
+/* Landing-page sections drawn in One Light. Tokens only; sizes follow the section (container units). */
+
+.scene {
+  position: relative;
+  container-type: size;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  color: var(--color-ink);
+}
+
+.field {
+  position: absolute;
+  inset: 0;
+}
+
+.opening {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 4cqw;
+}
+
+.speaker {
+  display: block;
+  margin-bottom: 1.2cqh;
+  font-size: clamp(var(--text-caption), 1cqw, var(--text-label));
+  font-weight: 600;
+  color: var(--color-ink-2);
+}
+
+.said {
+  margin: 0;
+  font-size: clamp(var(--text-body-md), 1.75cqw, var(--text-title-lg));
+  line-height: 1.45;
+}
+
+.headline {
+  position: absolute;
+  left: 4.4cqw;
+  margin: 0;
+  font-weight: 400;
+  font-stretch: 125%;
+  line-height: 1;
+  letter-spacing: -0.025em;
+}
+
+.headlineMd {
+  bottom: 4.4cqw;
+  font-size: clamp(var(--text-display-sm), 3.4cqw, var(--text-display-md));
+}
+
+.headlineLg {
+  top: 6cqw;
+  font-size: clamp(var(--text-display-sm), 5.3cqw, var(--text-display-lg));
+}
+
+.date {
+  position: absolute;
+  right: 4.4cqw;
+  bottom: 4cqw;
+  text-align: right;
+}
+
+.num {
+  font-size: clamp(var(--text-numeral), 20.8cqw, calc(var(--text-numeral) * 2));
+  font-weight: 400;
+  font-stretch: 125%;
+  line-height: 0.82;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.unit {
+  margin-top: 1.6cqw;
+  font-size: clamp(var(--text-body-md), 1.7cqw, var(--text-title-lg));
+}
+
+.note {
+  margin-top: 0.6cqw;
+  font-size: clamp(var(--text-caption), 1cqw, var(--text-body-sm));
+  color: var(--color-ink-2);
+}
+
+/* LightBox: the text sits on the cuboid's front face, centred. */
+.boxFace {
+  align-items: center;
+  text-align: center;
+  padding: 0 3cqw;
+}
+
+.statValue {
+  font-size: clamp(var(--text-display-md), 9cqw, var(--text-numeral));
+  font-weight: 400;
+  font-stretch: 125%;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.statLabel {
+  margin-top: 1.4cqw;
+  font-size: clamp(var(--text-body-md), 1.6cqw, var(--text-title-lg));
+}
+
+.statNote {
+  margin-top: 0.6cqw;
+  font-size: clamp(var(--text-caption), 1cqw, var(--text-body-sm));
+  color: var(--color-ink-2);
+}
+
+/* A dark room: words outside the light are white; words in the light stay ink. */
+.dark .headline {
+  color: var(--color-on-indigo);
+}
+
+.dark .boxFace {
+  color: var(--color-ink);
+}

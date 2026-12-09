@@ -1,0 +1,430 @@
+/*
+ * The one orange section: the kit's build sheet, full bleed (DESIGN.md, Layout > Grid >
+ * Build sheets; Surfaces > build-sheet). The cool drafting ground is plain sheet: a
+ * different world from warm Haze. Orange is only the band, with ink on it, never white.
+ * Square corners everywhere: this is the physical world (DESIGN.md, Shapes).
+ *
+ * Cell edges line up across rows: the first header cell and the first title-block cell
+ * are as wide as the text column, and every cell's words start where the column's words
+ * start (48 in the text column, 32 in the drawing).
+ */
+.section {
+  /* The kit's sheet measures, built from tokens: 120 band, 520 text column, 56 rows. */
+  --band-w: calc(var(--spacing-gutter) + var(--spacing-xxxl));
+  --band-h: calc(var(--spacing-xxxl) + var(--spacing-xs));
+  --text-w: calc(var(--spacing-xxxl) * 8 + var(--spacing-xs));
+  --row: var(--spacing-gutter);
+  --pad-text: var(--l-margin);
+  --pad-draw: var(--l-margin);
+  /* StringTune's variable does not inherit, so it is passed on to the children from here. */
+  --open: var(--enter, 1);
+
+  position: relative;
+  z-index: 1;
+  overflow: clip;
+  background: var(--color-sheet);
+  color: var(--color-ink);
+  scroll-margin-top: var(--l-header);
+}
+
+/*
+ * Flood (transitions.md 4.7): the orange arrives as a whole field, holds for a beat, then pulls
+ * back, slow, fast, slow, onto the band and becomes it. It is done well before the text column
+ * is in reading position: the field holds until the sheet is a tenth of the way up the screen,
+ * lands on the band when the sheet's top is just above mid-screen (the headline is clear of it
+ * when its first line is two thirds down the screen), stays solid until it is there, then goes,
+ * orange on orange, to show the band's word. Finishing at 67% of the entrance also means a
+ * progress value that stops short of 1 can never leave orange behind.
+ */
+.flood {
+  --hold: 0.1;
+  --land: 0.55;
+  --t: clamp(0, (var(--open) - var(--hold)) / (var(--land) - var(--hold)), 1);
+  --pull: calc(var(--t) * var(--t) * (3 - 2 * var(--t)));
+
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: var(--color-band-orange);
+  /*
+   * Small screens: the band is a strip along the top and the sheet is several screens tall, so
+   * the field is one screen tall under the band and pulls up into the strip.
+   */
+  clip-path: inset(0 0 max(0px, calc(100% - var(--band-h) - (1 - var(--pull)) * 100svh)) 0);
+  opacity: clamp(0, (var(--land) + 0.12 - var(--open)) * 10, 1);
+  pointer-events: none;
+  will-change: clip-path;
+}
+
+.sheet {
+  position: relative;
+  display: grid;
+  grid-template-areas:
+    "band"
+    "top"
+    "text"
+    "drawing"
+    "block";
+  grid-template-columns: minmax(0, 1fr);
+  border-block: 1px solid var(--color-sheet-rule);
+}
+
+/*
+ * Small Settle (transitions.md 4.8), desktop only: as the section leaves, the sheet falls up to
+ * 12svh behind the page and the media section's straight edge covers it; the section's clip cuts
+ * it exactly there. --settle is StringTune's, on the sheet itself (it measures layout, not
+ * transforms): 0 when the sheet's bottom meets the bottom of the screen, 1 when it leaves the top.
+ * The sheet fills the section (no padding), so its range is the section's.
+ */
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .sheet {
+    transform: translate3d(0, calc(var(--settle, 0) * 12svh), 0);
+  }
+}
+
+/* ---------- The band ---------- */
+
+.band {
+  display: flex;
+  grid-area: band;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+  min-height: var(--band-h);
+  padding: var(--spacing-md) var(--l-margin);
+  background: var(--color-band-orange);
+  color: var(--color-on-band);
+}
+
+.bandWord {
+  font-stretch: 125%;
+  font-size: var(--l-md);
+  line-height: 1;
+  letter-spacing: var(--text-display-md--letter-spacing);
+  white-space: nowrap;
+}
+
+.bandArrow {
+  flex: none;
+  width: var(--spacing-xl);
+  height: var(--spacing-xl);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 5;
+  stroke-linecap: square;
+}
+
+/* ---------- Header row: lockup, subject, sheet, example ---------- */
+
+.top {
+  display: grid;
+  grid-area: top;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-bottom: 1px solid var(--color-sheet-rule);
+}
+
+.top span {
+  display: flex;
+  align-items: center;
+  min-height: var(--row);
+  padding: var(--spacing-xs) var(--pad-draw);
+  border-right: 1px solid var(--color-sheet-rule);
+  border-bottom: 1px solid var(--color-sheet-rule);
+}
+
+.top span:nth-child(2n) {
+  border-right: 0;
+}
+
+.top span:nth-last-child(-n + 2) {
+  border-bottom: 0;
+}
+
+/* ---------- Text column ---------- */
+
+.text {
+  display: flex;
+  grid-area: text;
+  flex-direction: column;
+  gap: var(--spacing-xxl);
+  padding: var(--spacing-xxl) var(--pad-text);
+  border-bottom: 1px solid var(--color-sheet-rule);
+}
+
+.intro {
+  display: grid;
+  justify-items: start;
+  gap: var(--spacing-lg);
+}
+
+.tag {
+  color: var(--color-ink-2);
+}
+
+.title {
+  max-width: 8em;
+  color: var(--color-ink);
+}
+
+.para {
+  max-width: 24em;
+  font-size: var(--text-body-md);
+  line-height: var(--text-body-md--line-height);
+  color: var(--color-ink-2);
+}
+
+.table {
+  margin-top: auto;
+}
+
+/* ---------- Drawing ---------- */
+
+.drawing {
+  grid-area: drawing;
+  min-width: 0;
+  border-bottom: 1px solid var(--color-sheet-rule);
+}
+
+/* The way into the real showcase, beside the drawing's note. */
+.open {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xxs);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-ink);
+  font: inherit;
+  font-size: var(--text-label);
+  font-weight: var(--text-label--font-weight);
+  line-height: var(--text-label--line-height);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+}
+
+.open svg {
+  width: var(--spacing-md);
+  height: var(--spacing-md);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  transition: translate var(--duration-fast) var(--ease-standard);
+}
+
+.open:hover svg {
+  translate: calc(var(--spacing-xxs) / 2) calc(var(--spacing-xxs) / -2);
+}
+
+/* ---------- Title block ---------- */
+
+.block {
+  display: grid;
+  grid-area: block;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+}
+
+.blockCell {
+  display: grid;
+  align-content: center;
+  gap: var(--spacing-xxs);
+  min-height: var(--row);
+  padding: var(--spacing-xs) var(--pad-draw);
+  border-right: 1px solid var(--color-sheet-rule);
+  border-bottom: 1px solid var(--color-sheet-rule);
+}
+
+.blockCell:nth-child(2n) {
+  border-right: 0;
+}
+
+.blockCell:last-child {
+  border-bottom: 0;
+}
+
+/* Five cells in two columns: the last one takes the whole row rather than leave an empty cell. */
+.blockCell:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.blockCell dt {
+  font-weight: var(--text-caption--font-weight);
+  color: var(--color-ink-2);
+}
+
+.blockCell dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-xs);
+  margin: 0;
+}
+
+/* The partner's name in plain Archivo, in a dashed box, until the logo is agreed. */
+.logo {
+  padding: 0 var(--spacing-xs);
+  border: 1px dashed var(--color-ink-2);
+  font-stretch: 100%;
+  font-style: normal;
+  font-weight: var(--text-label--font-weight);
+}
+
+.logoNote {
+  color: var(--color-ink-2);
+}
+
+/* ---------- Tablet and up: one row of header cells, one row of title cells ---------- */
+
+@media (min-width: 768px) {
+  .top {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 0.8fr);
+  }
+
+  .top span,
+  .top span:nth-child(2n) {
+    border-right: 1px solid var(--color-sheet-rule);
+    border-bottom: 0;
+  }
+
+  .top span:last-child {
+    justify-content: flex-end;
+    border-right: 0;
+  }
+
+  .block {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .blockCell,
+  .blockCell:nth-child(2n) {
+    border-right: 1px solid var(--color-sheet-rule);
+    border-bottom: 0;
+  }
+
+  .blockCell:last-child:nth-child(odd) {
+    grid-column: auto;
+  }
+
+  .blockCell:last-child {
+    border-right: 0;
+  }
+}
+
+/* ---------- Laptop: the band stands at the left edge, as on the kit's sheet ---------- */
+
+@media (min-width: 1024px) {
+  .section {
+    --pad-text: var(--spacing-xxl);
+    --pad-draw: var(--spacing-xl);
+  }
+
+  /* The band is the left column, full height: the field pulls back from the right onto it. */
+  .flood {
+    clip-path: inset(0 calc(var(--pull) * (100% - var(--band-w))) 0 0);
+  }
+
+  .sheet {
+    grid-template-areas:
+      "band top"
+      "band text"
+      "band drawing"
+      "band block";
+    grid-template-columns: var(--band-w) minmax(0, 1fr);
+  }
+
+  .band {
+    flex-direction: column;
+    min-height: 0;
+    padding: var(--spacing-xl) 0 var(--spacing-lg);
+  }
+
+  .bandWord {
+    font-size: var(--text-display-md);
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+  }
+
+  .bandArrow {
+    width: calc(var(--spacing-xl) + var(--spacing-xs));
+    height: calc(var(--spacing-xl) + var(--spacing-xs));
+  }
+
+  .text {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: end;
+  }
+
+  .table {
+    margin-top: 0;
+  }
+}
+
+/* ---------- Desktop: text column and drawing side by side, cells aligned to them ---------- */
+
+/*
+ * The text column is the kit's 520 at 1440 and narrows to 440 at 1280, so the drawing keeps
+ * at least 720 and its parts table can stand beside it.
+ */
+@media (min-width: 1280px) {
+  .section {
+    --text-w: clamp(
+      calc(var(--spacing-xxxl) * 7 - var(--spacing-xs)),
+      calc(100vw - var(--band-w) - var(--spacing-xxxl) * 12.5),
+      calc(var(--spacing-xxxl) * 8 + var(--spacing-xs))
+    );
+  }
+
+  .sheet {
+    grid-template-areas:
+      "band top top"
+      "band text drawing"
+      "band block block";
+    grid-template-columns: var(--band-w) var(--text-w) minmax(0, 1fr);
+  }
+
+  /* Same rules as the title block below: 1.5 = scale + revision, 1.7 = partner, 0.8 = sheet. */
+  .top {
+    grid-template-columns: var(--text-w) minmax(0, 1.5fr) minmax(0, 1.7fr) minmax(0, 0.8fr);
+  }
+
+  .top span:first-child,
+  .blockCell:first-child {
+    padding-inline: var(--pad-text);
+  }
+
+  .text {
+    display: flex;
+    /* Undo the laptop rule's end alignment: the intro keeps the column's left edge. */
+    align-items: stretch;
+    padding: var(--spacing-xxl) var(--pad-text) var(--spacing-xl);
+    border-right: 1px solid var(--color-sheet-rule);
+    border-bottom: 0;
+  }
+
+  .table {
+    margin-top: auto;
+  }
+
+  .drawing {
+    border-bottom: 0;
+  }
+
+  /* The partner cell is wider: the name in its dashed box and "Partner's logo here" sit on one line. */
+  .block {
+    grid-template-columns: var(--text-w) minmax(0, 0.8fr) minmax(0, 0.7fr) minmax(0, 1.7fr) minmax(0, 0.8fr);
+    border-top: 1px solid var(--color-sheet-rule);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flood {
+    display: none;
+  }
+
+  .open svg {
+    transition: none;
+  }
+}

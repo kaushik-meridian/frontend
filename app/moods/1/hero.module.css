@@ -1,0 +1,2201 @@
+/*
+ * Mood 1, One Light. A room of even coloured light with one lit opening on the
+ * far wall. Everything in the room is drawn in "room units": 1440 by 900 on a
+ * desktop, 390 by 760 on a phone, scaled as one picture to fit the screen and
+ * hung from the middle of the seam between wall and floor.
+ */
+
+/* Every colour of a room is kept as three plain numbers (lightness, chroma,
+   hue) and registered, so a change of room runs through every gradient. The
+   hues all lie on one arc, cyan to lavender to rose to pink to peach, with
+   peach written past 360, so the room travels round through pinks and violets
+   and never through grey. */
+@property --m1-wd-l {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0.787;
+}
+@property --m1-wd-c {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0.109;
+}
+@property --m1-wd-h {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 407;
+}
+@property --m1-w-l {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0.826;
+}
+@property --m1-w-c {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0.087;
+}
+@property --m1-w-h {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 406.5;
+}
+@property --m1-wn-l {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0.8941;
+}
+@property --m1-wn-c {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0.0538;
+}
+@property --m1-wn-h {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 412.3;
+}
+@property --m1-f-l {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0.9181;
+}
+@property --m1-f-c {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0.0397;
+}
+@property --m1-f-h {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 409.9;
+}
+@property --m1-fd-l {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0.8639;
+}
+@property --m1-fd-c {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0.0679;
+}
+@property --m1-fd-h {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 409.8;
+}
+@property --m1-rim-l {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0.6877;
+}
+@property --m1-rim-c {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0.2152;
+}
+@property --m1-rim-h {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 364.1;
+}
+@property --m1-core-l {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0.94;
+}
+@property --m1-core-c {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0.033;
+}
+@property --m1-core-h {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 356.8;
+}
+@property --m1-halo-l {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0.6877;
+}
+@property --m1-halo-c {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0.2152;
+}
+@property --m1-halo-h {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 364.1;
+}
+@property --m1-lit {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+@property --m1-lit-next {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+@property --m1-b1 {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 6px;
+}
+@property --m1-b2 {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 22px;
+}
+@property --m1-b3 {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 46px;
+}
+
+.hero {
+  --ink: #2a1ca3;
+  --paper: #fff1f5;
+
+  /* One room unit as a length, and the same thing as a plain number. */
+  --u: min(100cqw / 1440, 100cqh / 900);
+  --un: tan(atan2(var(--u), 1px));
+  /* Where wall meets floor. */
+  --seam: 67cqh;
+
+  /* The open light, in room units. The take-over starts from this box. */
+  --open-w: 720;
+  --open-h: 216;
+  --open-lift: 60;
+  --open-r: 58;
+  --band-y: 168px;
+  --gap: 28px;
+
+  --move: 950ms;
+  --ease: cubic-bezier(0.65, 0, 0.3, 1);
+
+  /* The come-on: the room waits a beat with the light low, then the light
+     comes up over a second and everything it lights grows with it. */
+  --on-wait: 400ms;
+  --on: 1000ms;
+  --on-ease: cubic-bezier(0.5, 0, 0.2, 1);
+  /* Then the figures answer, one after another. */
+  --answer-wait: 1050ms;
+  --answer-gap: 120ms;
+
+  position: relative;
+  container-type: size;
+  height: max(100svh, 580px);
+  min-height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+  color: var(--ink);
+  background: var(--m1-wall);
+  transition:
+    --m1-wd-l var(--move) var(--ease),
+    --m1-wd-c var(--move) var(--ease),
+    --m1-wd-h var(--move) var(--ease),
+    --m1-w-l var(--move) var(--ease),
+    --m1-w-c var(--move) var(--ease),
+    --m1-w-h var(--move) var(--ease),
+    --m1-wn-l var(--move) var(--ease),
+    --m1-wn-c var(--move) var(--ease),
+    --m1-wn-h var(--move) var(--ease),
+    --m1-f-l var(--move) var(--ease),
+    --m1-f-c var(--move) var(--ease),
+    --m1-f-h var(--move) var(--ease),
+    --m1-fd-l var(--move) var(--ease),
+    --m1-fd-c var(--move) var(--ease),
+    --m1-fd-h var(--move) var(--ease),
+    --m1-rim-l var(--move) var(--ease),
+    --m1-rim-c var(--move) var(--ease),
+    --m1-rim-h var(--move) var(--ease),
+    --m1-core-l var(--move) var(--ease),
+    --m1-core-c var(--move) var(--ease),
+    --m1-core-h var(--move) var(--ease),
+    --m1-halo-l var(--move) var(--ease),
+    --m1-halo-c var(--move) var(--ease),
+    --m1-halo-h var(--move) var(--ease);
+
+  --m1-wall-deep: oklch(var(--m1-wd-l) var(--m1-wd-c) var(--m1-wd-h));
+  --m1-wall: oklch(var(--m1-w-l) var(--m1-w-c) var(--m1-w-h));
+  --m1-wall-near: oklch(var(--m1-wn-l) var(--m1-wn-c) var(--m1-wn-h));
+  --m1-floor: oklch(var(--m1-f-l) var(--m1-f-c) var(--m1-f-h));
+  --m1-floor-deep: oklch(var(--m1-fd-l) var(--m1-fd-c) var(--m1-fd-h));
+  --m1-rim: oklch(var(--m1-rim-l) var(--m1-rim-c) var(--m1-rim-h));
+  --m1-core: oklch(var(--m1-core-l) var(--m1-core-c) var(--m1-core-h));
+  --m1-halo: oklch(var(--m1-halo-l) var(--m1-halo-c) var(--m1-halo-h));
+  /* The wall where the light falls on it: paler, and turned to the light's
+     own colour. */
+  --m1-wall-lit: color-mix(in oklab, var(--m1-wall-near) 46%, var(--m1-core));
+  /* The air between the viewer and the far wall. */
+  --m1-air: color-mix(in oklab, var(--m1-wall-near) 68%, var(--m1-rim));
+  /* The light where it catches the edge of a figure. */
+  --m1-catch: color-mix(in oklab, var(--m1-rim) 78%, var(--m1-core));
+}
+
+/* The four pairs: one field colour and one light each. */
+.hero[data-room="idea"] {
+  --m1-wd-l: 0.787;
+  --m1-wd-c: 0.109;
+  --m1-wd-h: 407;
+  --m1-w-l: 0.826;
+  --m1-w-c: 0.087;
+  --m1-w-h: 406.5;
+  --m1-wn-l: 0.8941;
+  --m1-wn-c: 0.0538;
+  --m1-wn-h: 412.3;
+  --m1-f-l: 0.9181;
+  --m1-f-c: 0.0397;
+  --m1-f-h: 409.9;
+  --m1-fd-l: 0.8639;
+  --m1-fd-c: 0.0679;
+  --m1-fd-h: 409.8;
+  --m1-rim-l: 0.6877;
+  --m1-rim-c: 0.2152;
+  --m1-rim-h: 364.1;
+  --m1-core-l: 0.94;
+  --m1-core-c: 0.033;
+  --m1-core-h: 356.8;
+  --m1-halo-l: 0.6877;
+  --m1-halo-c: 0.2152;
+  --m1-halo-h: 364.1;
+}
+.hero[data-room="safeguard"] {
+  --m1-wd-l: 0.8051;
+  --m1-wd-c: 0.1089;
+  --m1-wd-h: 228.6;
+  --m1-w-l: 0.8368;
+  --m1-w-c: 0.0917;
+  --m1-w-h: 227;
+  --m1-wn-l: 0.9177;
+  --m1-wn-c: 0.0467;
+  --m1-wn-h: 226.1;
+  --m1-f-l: 0.9401;
+  --m1-f-c: 0.0353;
+  --m1-f-h: 223.9;
+  --m1-fd-l: 0.8715;
+  --m1-fd-c: 0.0722;
+  --m1-fd-h: 227.2;
+  --m1-rim-l: 0.6877;
+  --m1-rim-c: 0.2152;
+  --m1-rim-h: 364.1;
+  --m1-core-l: 0.94;
+  --m1-core-c: 0.033;
+  --m1-core-h: 356.8;
+  --m1-halo-l: 0.7019;
+  --m1-halo-c: 0.2053;
+  --m1-halo-h: 361.6;
+}
+.hero[data-room="insightlink"] {
+  --m1-wd-l: 0.8317;
+  --m1-wd-c: 0.0891;
+  --m1-wd-h: 288.6;
+  --m1-w-l: 0.8815;
+  --m1-w-c: 0.0617;
+  --m1-w-h: 289.1;
+  --m1-wn-l: 0.9475;
+  --m1-wn-c: 0.0268;
+  --m1-wn-h: 290.5;
+  --m1-f-l: 0.9583;
+  --m1-f-c: 0.0214;
+  --m1-f-h: 291.7;
+  --m1-fd-l: 0.8977;
+  --m1-fd-c: 0.0532;
+  --m1-fd-h: 290;
+  --m1-rim-l: 0.7162;
+  --m1-rim-c: 0.1597;
+  --m1-rim-h: 290.4;
+  --m1-core-l: 1;
+  --m1-core-c: 0;
+  --m1-core-h: 330;
+  --m1-halo-l: 1;
+  --m1-halo-c: 0;
+  --m1-halo-h: 330;
+}
+.hero[data-room="pledgeconnect"] {
+  --m1-wd-l: 0.7784;
+  --m1-wd-c: 0.1291;
+  --m1-wd-h: 340.5;
+  --m1-w-l: 0.8202;
+  --m1-w-c: 0.1065;
+  --m1-w-h: 339.9;
+  --m1-wn-l: 0.9052;
+  --m1-wn-c: 0.0559;
+  --m1-wn-h: 339.2;
+  --m1-f-l: 0.9258;
+  --m1-f-c: 0.0429;
+  --m1-f-h: 339.1;
+  --m1-fd-l: 0.8534;
+  --m1-fd-c: 0.0876;
+  --m1-fd-h: 339;
+  --m1-rim-l: 0.8296;
+  --m1-rim-c: 0.1045;
+  --m1-rim-h: 409.2;
+  --m1-core-l: 0.9799;
+  --m1-core-c: 0.0147;
+  --m1-core-h: 430.9;
+  --m1-halo-l: 0.9467;
+  --m1-halo-c: 0.0349;
+  --m1-halo-h: 423.2;
+}
+
+.defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.room {
+  position: absolute;
+  inset: 0;
+}
+
+/* ---------- Wall ---------- */
+
+.wall {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--seam);
+  overflow: hidden;
+  /* The far corners are the least lit: the colour deepens into them. */
+  background:
+    radial-gradient(
+      ellipse 58% 104% at 0% 0%,
+      var(--m1-wall-deep) 0%,
+      color-mix(in srgb, var(--m1-wall-deep) 66%, transparent) 36%,
+      color-mix(in srgb, var(--m1-wall-deep) 22%, transparent) 62%,
+      color-mix(in srgb, var(--m1-wall-deep) 0%, transparent) 84%
+    ),
+    radial-gradient(
+      ellipse 58% 104% at 100% 0%,
+      var(--m1-wall-deep) 0%,
+      color-mix(in srgb, var(--m1-wall-deep) 66%, transparent) 36%,
+      color-mix(in srgb, var(--m1-wall-deep) 22%, transparent) 62%,
+      color-mix(in srgb, var(--m1-wall-deep) 0%, transparent) 84%
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in oklab, var(--m1-wall) 64%, var(--m1-wall-deep)) 0%,
+      var(--m1-wall) 52%,
+      color-mix(in oklab, var(--m1-wall) 74%, var(--m1-wall-near)) 100%
+    );
+}
+
+/* Slow air: two very large, very faint patches that drift. */
+.haze {
+  position: absolute;
+  inset: -8% -8% -4%;
+  background:
+    radial-gradient(
+      ellipse 38% 46% at 24% 38%,
+      color-mix(in srgb, var(--m1-wall-near) 34%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 34% 50% at 82% 30%,
+      color-mix(in srgb, var(--m1-wall-deep) 30%, transparent),
+      transparent 70%
+    );
+  animation: m1Drift 30s ease-in-out infinite alternate;
+}
+
+/* The wall is lit by the light: brightest against it, in its colour, and
+   falling away evenly in every direction. */
+.wash {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse calc(960 * var(--u)) calc(500 * var(--u)) at 50%
+      calc(100% - var(--band-y) * var(--un)),
+    var(--m1-wall-lit) 0%,
+    color-mix(in srgb, var(--m1-wall-lit) 92%, transparent) 20%,
+    color-mix(in srgb, var(--m1-wall-lit) 66%, transparent) 40%,
+    color-mix(in srgb, var(--m1-wall-near) 38%, transparent) 60%,
+    color-mix(in srgb, var(--m1-wall-near) 14%, transparent) 80%,
+    color-mix(in srgb, var(--m1-wall-near) 0%, transparent) 100%
+  );
+  transform-origin: 50% calc(100% - var(--band-y) * var(--un));
+  animation: m1Spread var(--on) var(--on-ease) var(--on-wait) backwards;
+}
+
+/* ---------- Floor ---------- */
+
+.floor {
+  position: absolute;
+  inset: var(--seam) 0 0;
+  overflow: hidden;
+  /* Palest where it meets the wall, deeper towards the viewer and deepest in
+     the near corners, which the light reaches last. */
+  background:
+    radial-gradient(
+      ellipse 54% 130% at 0% 100%,
+      color-mix(in srgb, var(--m1-floor-deep) 90%, transparent) 0%,
+      color-mix(in srgb, var(--m1-floor-deep) 40%, transparent) 46%,
+      color-mix(in srgb, var(--m1-floor-deep) 0%, transparent) 86%
+    ),
+    radial-gradient(
+      ellipse 54% 130% at 100% 100%,
+      color-mix(in srgb, var(--m1-floor-deep) 90%, transparent) 0%,
+      color-mix(in srgb, var(--m1-floor-deep) 40%, transparent) 46%,
+      color-mix(in srgb, var(--m1-floor-deep) 0%, transparent) 86%
+    ),
+    linear-gradient(
+      to bottom,
+      var(--m1-floor) 0%,
+      color-mix(in oklab, var(--m1-floor) 62%, var(--m1-floor-deep)) 52%,
+      color-mix(in oklab, var(--m1-floor) 22%, var(--m1-floor-deep)) 100%
+    );
+}
+
+/* Light lying on the floor in front of the wall: wide and faint, under the
+   sharper reflections of the lights themselves. */
+.floorWash {
+  --lying: color-mix(in oklab, var(--m1-core) 72%, var(--m1-floor));
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse calc(860 * var(--u)) calc(270 * var(--u)) at 50% 0%,
+    var(--lying) 0%,
+    color-mix(in srgb, var(--lying) 70%, transparent) 30%,
+    color-mix(in srgb, var(--lying) 30%, transparent) 62%,
+    color-mix(in srgb, var(--lying) 0%, transparent) 100%
+  );
+  transform-origin: 50% 0;
+  animation: m1Spread var(--on) var(--on-ease) var(--on-wait) backwards;
+}
+
+/* The seam is a soft turn, not a ruled line. */
+.seam {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--seam) - 5 * var(--u));
+  height: calc(10 * var(--u));
+  backdrop-filter: blur(calc(2.4 * var(--u)));
+  -webkit-backdrop-filter: blur(calc(2.4 * var(--u)));
+  mask-image: linear-gradient(to bottom, transparent, #000 34%, #000 66%, transparent);
+  pointer-events: none;
+}
+
+/* ---------- The stage: one picture in room units ---------- */
+
+.stage {
+  position: absolute;
+  left: 50%;
+  top: var(--seam);
+  width: 0;
+  height: 0;
+  scale: var(--un);
+  transform-origin: 0 0;
+}
+
+.wall .stage {
+  top: 100%;
+}
+
+.ruler {
+  position: absolute;
+  width: 100px;
+  height: 0;
+  visibility: hidden;
+}
+
+.band {
+  position: absolute;
+  left: 0;
+  top: calc(-1 * var(--band-y));
+  width: 0;
+  height: 0;
+}
+
+/* A place in the row. Lights and their halo twins share these boxes. */
+.cell {
+  --dur: var(--move);
+  position: absolute;
+  left: var(--x);
+  top: var(--dy, 0px);
+  width: var(--w);
+  height: var(--h);
+  translate: -50% -50%;
+  border-radius: var(--r);
+  transition:
+    left var(--dur) var(--ease),
+    top var(--dur) var(--ease),
+    width var(--dur) var(--ease),
+    height var(--dur) var(--ease),
+    border-radius var(--dur) var(--ease),
+    opacity 300ms linear,
+    --m1-lit var(--dur) var(--ease),
+    --m1-lit-next var(--dur) var(--ease),
+    --m1-b1 var(--dur) var(--ease),
+    --m1-b2 var(--dur) var(--ease),
+    --m1-b3 var(--dur) var(--ease);
+  animation: m1Rise var(--on) var(--on-ease)
+    calc(var(--on-wait) + var(--rise, 0) * 110ms) backwards;
+}
+
+/* A ghost is only ever seen going off at the end of the row. */
+.cell[data-ghost="true"] {
+  animation: none;
+  pointer-events: none;
+}
+
+/* The light that is not on yet does not come on with the others. */
+.cell[data-kind="next"] {
+  animation: none;
+}
+
+.cell[data-slot="9"] {
+  display: none;
+}
+
+.cell[data-jump="true"],
+.cell[data-jump="true"] * {
+  transition: none !important;
+}
+
+/* --m1-b1 to --m1-b3 are how deep into a light its colour reaches: the hot
+   rim, the body of the colour, and the last of it, about a third of the way
+   across the narrow side. Past that the light is its pale core. */
+.cell[data-slot="0"] {
+  --x: 0px;
+  --w: 720px;
+  --h: 216px;
+  --r: 58px;
+  --m1-b1: 4px;
+  --m1-b2: 18px;
+  --m1-b3: 46px;
+  --neck: 70px;
+  z-index: 1;
+}
+.cell[data-slot="-1"],
+.cell[data-slot="1"] {
+  --w: 96px;
+  --h: 176px;
+  --r: 48px;
+  --m1-b1: 3px;
+  --m1-b2: 9px;
+  --m1-b3: 21px;
+}
+.cell[data-slot="-1"] {
+  --x: -436px;
+  --neck: 70px;
+}
+.cell[data-slot="1"] {
+  --x: 436px;
+  --neck: 56px;
+}
+.cell[data-slot="-2"],
+.cell[data-slot="2"] {
+  --w: 64px;
+  --h: 136px;
+  --r: 32px;
+  --m1-b1: 2.5px;
+  --m1-b2: 6.5px;
+  --m1-b3: 14px;
+}
+.cell[data-slot="-2"] {
+  --x: -544px;
+  --neck: 56px;
+}
+.cell[data-slot="2"] {
+  --x: 544px;
+  --neck: 44px;
+}
+.cell[data-slot="-3"],
+.cell[data-slot="3"] {
+  --w: 40px;
+  --h: 92px;
+  --r: 20px;
+  --m1-b1: 2px;
+  --m1-b2: 4.5px;
+  --m1-b3: 9px;
+  --neck: 44px;
+  opacity: 0;
+}
+.cell[data-slot="-3"] {
+  --x: -624px;
+}
+.cell[data-slot="3"] {
+  --x: 624px;
+}
+.cell[data-slot="-4"],
+.cell[data-slot="4"] {
+  --w: 26px;
+  --h: 60px;
+  --r: 13px;
+  --m1-b1: 1px;
+  --m1-b2: 3px;
+  --m1-b3: 6px;
+  --neck: 44px;
+  opacity: 0;
+}
+.cell[data-slot="-4"] {
+  --x: -685px;
+}
+.cell[data-slot="4"] {
+  --x: 685px;
+}
+
+/* ---------- Halo: the glow on the wall, strongest against the light ------ */
+
+.haloBreath {
+  position: absolute;
+  left: 0;
+  top: calc(-1 * var(--band-y));
+  width: 0;
+  height: 0;
+  opacity: 0.92;
+  animation:
+    m1HaloUp var(--on) var(--on-ease) var(--on-wait) backwards,
+    m1Breath 6s ease-in-out 2600ms infinite;
+}
+
+.halo {
+  position: absolute;
+  left: -790px;
+  top: calc(var(--band-y) - 520px);
+  width: 1580px;
+  height: 540px;
+  filter: url(#m1-halo);
+}
+
+.halo .band {
+  left: 790px;
+  top: calc(520px - var(--band-y));
+}
+
+.twin {
+  background: var(--m1-halo);
+  opacity: var(--m1-lit);
+}
+
+.twin[data-kind="next"] {
+  opacity: 0;
+}
+
+.twin[data-slot="-3"],
+.twin[data-slot="3"],
+.twin[data-slot="-4"],
+.twin[data-slot="4"] {
+  opacity: 0;
+}
+
+.twinNeck {
+  position: absolute;
+  left: calc(100% - 1px);
+  top: 50%;
+  width: calc(var(--gap) + 2px);
+  height: calc(var(--neck) - var(--gap));
+  translate: 0 -50%;
+  background: inherit;
+  transition: opacity 300ms linear;
+}
+
+.twin[data-neck="false"] .twinNeck {
+  opacity: 0;
+}
+
+/* A plain glow that comes up when the prompt has focus or a key is struck. */
+.glow,
+.flareGlow {
+  position: absolute;
+  left: 0;
+  top: calc(-1 * var(--band-y));
+  width: calc(var(--open-w) * 1px);
+  height: calc(var(--open-h) * 1px);
+  translate: -50% -50%;
+  border-radius: calc(var(--open-r) * 1px);
+  box-shadow:
+    0 0 30px 6px color-mix(in srgb, var(--m1-rim) 56%, transparent),
+    0 0 110px 32px color-mix(in srgb, var(--m1-rim) 30%, transparent);
+  opacity: 0;
+  transition: opacity 420ms ease;
+}
+
+/* As the light comes on it overshoots a little, then settles. */
+.glow {
+  opacity: 0.26;
+  animation: m1Swell 1500ms cubic-bezier(0.4, 0, 0.3, 1) var(--on-wait) backwards;
+}
+
+.hero[data-focus="true"] .glow {
+  opacity: 1;
+}
+
+.hero:not([data-room="idea"]) .glow {
+  opacity: 0.26;
+}
+
+/* ---------- The lights ---------- */
+
+.light,
+.pool {
+  --c-rim: color-mix(
+    in oklab,
+    var(--m1-rim) calc(var(--m1-lit) * 100%),
+    var(--m1-wall-near)
+  );
+  --c-core: color-mix(
+    in oklab,
+    var(--m1-core) calc(var(--m1-lit) * 100%),
+    var(--m1-wall-near)
+  );
+  --c-next: color-mix(
+    in oklab,
+    var(--m1-rim) calc(var(--m1-lit-next) * 100%),
+    var(--m1-wall-near)
+  );
+}
+
+/* A few pixels of bloom outside the edge, in the light's own colour and as
+   strong as the light is: the edge glows, it is not drawn. */
+.light {
+  box-shadow:
+    0 0 calc(var(--m1-b1) * 2.6) 0
+      color-mix(in srgb, var(--m1-rim) calc(var(--m1-lit) * 88%), transparent),
+    0 0 calc(var(--m1-b1) * 7) calc(var(--m1-b1) * 0.6)
+      color-mix(in srgb, var(--m1-rim) calc(var(--m1-lit) * 44%), transparent);
+}
+
+.clip {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+}
+
+/* The light itself: its colour at the rim, falling to a pale core. */
+.body {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--c-core);
+  box-shadow:
+    inset 0 0 calc(var(--m1-b1) * 2.4) var(--m1-b1) var(--c-rim),
+    inset 0 0 calc(var(--m1-b2) * 2.1) var(--m1-b2)
+      color-mix(in oklab, var(--c-rim) 70%, var(--c-core)),
+    inset 0 0 calc(var(--m1-b3) * 1.7) var(--m1-b3)
+      color-mix(in oklab, var(--c-rim) 42%, var(--c-core));
+}
+
+/* Not on yet: the same lamp with nothing coming off it. */
+.light[data-kind="next"] {
+  box-shadow: none;
+}
+
+.bloom,
+.flare {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.bloom {
+  background: radial-gradient(
+    ellipse 62% 78% at 50% 50%,
+    #fff 0%,
+    color-mix(in srgb, #fff 0%, transparent) 72%
+  );
+  animation:
+    m1Kindle 1500ms cubic-bezier(0.4, 0, 0.3, 1) var(--on-wait) backwards,
+    m1Bloom 6s ease-in-out 2600ms infinite;
+}
+
+.light[data-kind="next"] .bloom {
+  animation: none;
+}
+
+.flare {
+  background: radial-gradient(
+    ellipse 78% 96% at 50% 50%,
+    #fff 30%,
+    color-mix(in srgb, #fff 0%, transparent) 100%
+  );
+}
+
+/* The neck of glow that joins a light to the one on its right. */
+.neck {
+  position: absolute;
+  left: calc(100% - 1px);
+  top: 50%;
+  width: calc(var(--gap) + 2px);
+  height: var(--neck);
+  translate: 0 -50%;
+  background:
+    linear-gradient(
+      to bottom,
+      transparent 14%,
+      color-mix(in srgb, var(--m1-core) 46%, transparent) 50%,
+      transparent 86%
+    ),
+    linear-gradient(90deg, var(--c-rim), var(--c-next));
+  mask-image:
+    radial-gradient(
+      circle at 50% 0,
+      transparent calc(var(--gap) / 2 - 0.45px),
+      #000 calc(var(--gap) / 2 + 0.45px)
+    ),
+    radial-gradient(
+      circle at 50% 100%,
+      transparent calc(var(--gap) / 2 - 0.45px),
+      #000 calc(var(--gap) / 2 + 0.45px)
+    );
+  mask-composite: intersect;
+  -webkit-mask-composite: source-in;
+  pointer-events: none;
+  transition:
+    opacity 300ms linear,
+    height var(--dur) var(--ease);
+}
+
+.light[data-neck="false"] .neck {
+  opacity: 0;
+}
+
+/* The focus ring of a light: the one hard line the room allows itself. */
+.ring {
+  position: absolute;
+  inset: -8px;
+  border: 2px solid var(--ink);
+  border-radius: calc(var(--r) + 8px);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 140ms linear,
+    border-radius var(--dur) var(--ease);
+}
+
+.hero[data-kb="true"] .light:has(.input:focus-visible) .ring,
+.light:has(.open:focus-visible) .ring,
+.light:has(.hit:focus-visible) .ring {
+  opacity: 1;
+}
+
+/* A sliver is a button for the whole of its light. */
+.hit {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.light[data-slot="0"] .hit {
+  visibility: hidden;
+}
+
+.vname {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: max(14.5px, 11.5px / var(--un));
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.004em;
+  white-space: nowrap;
+  opacity: 1;
+  transition: opacity 280ms linear 560ms;
+}
+
+/* Read from the foot of the light upwards, both lines starting level. */
+.vlines {
+  display: block;
+  writing-mode: vertical-rl;
+  rotate: 180deg;
+}
+
+.vlines span {
+  display: block;
+}
+
+.light[data-slot="0"] .vname {
+  opacity: 0;
+  transition: opacity 120ms linear;
+}
+
+.light[data-slot="-2"] .vname,
+.light[data-slot="2"] .vname {
+  font-size: max(14px, 11.5px / var(--un));
+  line-height: 1.14;
+}
+
+/* What an open light holds. It keeps its full size and the light opens on to
+   it, so nothing inside reflows while the opening moves. */
+.content {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--open-w) * 1px);
+  height: calc(var(--open-h) * 1px);
+  translate: -50% -50%;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 160ms linear,
+    visibility 0s linear 160ms;
+}
+
+.light[data-slot="0"] .content {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 300ms linear 620ms,
+    visibility 0s linear;
+}
+
+/* ----- The prompt ----- */
+
+.prompt {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 0 38px 0 54px;
+  cursor: text;
+}
+
+.field {
+  --line: 1.14em;
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  font-family: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  font-stretch: var(--display-stretch);
+  font-size: max(34px, 21px / var(--un));
+  letter-spacing: -0.03em;
+  line-height: 1.14;
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  max-height: calc(var(--line) * 3);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  resize: none;
+  overflow: hidden;
+  background: transparent;
+  color: var(--ink);
+  caret-color: var(--ink);
+  font: inherit;
+  font-stretch: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+  scrollbar-width: none;
+}
+
+.input::placeholder {
+  color: color-mix(in srgb, var(--ink) 74%, transparent);
+  opacity: 1;
+}
+
+/* The caret that blinks before anyone has clicked: the light is waiting. */
+.caret {
+  position: absolute;
+  left: -7px;
+  top: calc(var(--line) / 2);
+  width: 3px;
+  height: 1.02em;
+  translate: 0 -50%;
+  border-radius: 2px;
+  background: var(--ink);
+  pointer-events: none;
+  animation:
+    m1Hold 1ms linear 1900ms backwards,
+    m1Blink 1080ms step-end 1900ms infinite;
+}
+
+.field[data-empty="false"] .caret,
+.field:focus-within .caret {
+  display: none;
+}
+
+.send {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--paper);
+  cursor: pointer;
+  transition:
+    scale 220ms cubic-bezier(0.3, 0.7, 0.2, 1),
+    background-color 200ms linear;
+}
+
+.send svg {
+  width: 26px;
+  height: 26px;
+  transition: translate 220ms cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+.send:hover {
+  scale: 1.06;
+}
+
+.send:hover svg {
+  translate: 3px 0;
+}
+
+.send:active {
+  scale: 0.97;
+}
+
+.send:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+}
+
+/* ----- An open showcase ----- */
+
+.open {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 9px;
+  padding: 0 56px 2px;
+  outline: none;
+}
+
+.oname {
+  margin: 0;
+  font-size: max(38px, 22px / var(--un));
+  font-weight: 400;
+}
+
+.odesc {
+  margin: 0;
+  max-width: 600px;
+  font-size: max(16.5px, 13px / var(--un));
+  line-height: 1.38;
+  text-wrap: pretty;
+}
+
+.ometa {
+  margin: 5px 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  font-size: max(15px, 13px / var(--un));
+  line-height: 1.3;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 500;
+}
+
+.dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.status[data-live="true"] .dot {
+  animation: m1Pulse 2400ms ease-in-out infinite;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 6px 2px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+  text-decoration-color: color-mix(in srgb, var(--ink) 38%, transparent);
+  transition: text-decoration-color 180ms linear;
+}
+
+.back:hover {
+  text-decoration-color: var(--ink);
+}
+
+.back:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.back svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* ---------- Pools: each light lies on the floor as a pool, its own
+   reflection, and each pool is a way to that light ---------- */
+
+.pools {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  /* Nothing on the floor shows above the seam. */
+  clip-path: inset(0 -3000px -3000px -3000px);
+}
+
+/* The floor mirrors the wall and the eye looks along it, so a pool is its
+   light upside down at about half the height: as wide as the light, as far
+   below the seam as half the light's distance above it. */
+.pool {
+  top: var(--py);
+  width: var(--pw);
+  height: var(--ph);
+  translate: -50% 0;
+  border-radius: var(--pr);
+}
+
+.pool[data-slot="0"] {
+  --pw: 720px;
+  --ph: 120px;
+  --py: 28px;
+  --pr: 58px / 34px;
+}
+.pool[data-slot="-1"],
+.pool[data-slot="1"] {
+  --pw: 96px;
+  --ph: 96px;
+  --py: 40px;
+  --pr: 48px / 28px;
+}
+.pool[data-slot="-2"],
+.pool[data-slot="2"] {
+  --pw: 64px;
+  --ph: 74px;
+  --py: 50px;
+  --pr: 32px / 20px;
+}
+.pool[data-slot="-3"],
+.pool[data-slot="3"] {
+  --pw: 40px;
+  --ph: 50px;
+  --py: 60px;
+  --pr: 20px / 12px;
+}
+.pool[data-slot="-4"],
+.pool[data-slot="4"] {
+  --pw: 26px;
+  --ph: 32px;
+  --py: 68px;
+  --pr: 13px / 8px;
+}
+
+/* The same light as on the wall, out of focus, and fading as the floor comes
+   towards the viewer. */
+.poolGlow {
+  /* Room above and below for the blur; the pool itself is the middle 5/11. */
+  position: absolute;
+  inset: -60% -28px;
+  mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 31%,
+    rgb(0 0 0 / 0.8) 43%,
+    rgb(0 0 0 / 0.36) 59%,
+    transparent 77%
+  );
+  opacity: calc(0.3 + var(--m1-lit) * 0.7);
+  transform-origin: 50% 27.2727%;
+  animation: m1PoolUp var(--on) var(--on-ease) var(--on-wait) backwards;
+}
+
+.poolGlow::before {
+  content: "";
+  position: absolute;
+  inset: 27.2727% 28px;
+  border-radius: var(--pr);
+  background: var(--c-core);
+  box-shadow:
+    inset 0 0 calc(var(--m1-b1) * 2.4) calc(var(--m1-b1) * 1.4) var(--c-rim),
+    inset 0 0 calc(var(--m1-b2) * 1.6) calc(var(--m1-b2) * 0.8)
+      color-mix(in oklab, var(--c-rim) 74%, var(--c-core)),
+    inset 0 0 calc(var(--m1-b3) * 1.2) calc(var(--m1-b3) * 0.62)
+      color-mix(in oklab, var(--c-rim) 46%, var(--c-core));
+  /* A floor smears what it mirrors towards the viewer: blurred a little
+     across and a lot along. */
+  filter: url(#m1-pool);
+}
+
+.pool[data-kind="next"] .poolGlow {
+  opacity: 0.3;
+  animation: none;
+}
+
+.poolHit {
+  position: absolute;
+  inset: -8px -6px -4px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.poolHit:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.poolText {
+  position: absolute;
+  left: 0;
+  top: 86px;
+  z-index: 2;
+  margin: 0;
+  translate: -50% -50%;
+  white-space: nowrap;
+  font-size: max(16px, 13.5px / var(--un));
+  line-height: 1.2;
+  letter-spacing: 0.002em;
+}
+
+/* ---------- Figures: each one a letter i ---------- */
+
+.figures {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.fig {
+  position: absolute;
+  left: var(--fx);
+  top: var(--fy);
+  width: 0;
+  height: 0;
+  --h: var(--fh);
+  /* The far ones are taken by the air of the room, which has the light's
+     colour in it: they pale towards violet, never towards grey. */
+  color: color-mix(in oklab, var(--ink), var(--m1-air) calc(var(--haze) * 100%));
+}
+
+/* A figure stands. It leans a little towards the light (--l, three degrees
+   at most), it took one step to get here (--s), and the light catches the
+   side of it that faces the light (--rd, -1 for all on the left to 1). */
+.figBody,
+.figRefl {
+  --l: var(--lean);
+  --s: var(--step);
+  --rd: var(--rimd);
+  --answer: calc(var(--answer-wait) + var(--turn) * var(--answer-gap));
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: calc(var(--h) * 0.32);
+  height: var(--h);
+  translate: -50% 0;
+  transform-origin: 50% 100%;
+}
+
+.figBody {
+  rotate: var(--l);
+  transition: rotate 900ms cubic-bezier(0.3, 0.6, 0.2, 1);
+  animation: m1Answer 760ms cubic-bezier(0.3, 0.7, 0.2, 1) var(--answer) backwards;
+}
+
+/* The rim: pink on the top of each figure and down the side that faces the
+   light. */
+.figBody .figDot,
+.figBody .figStem {
+  box-shadow: inset calc(var(--rd) * var(--h) * -0.046) calc(var(--h) * 0.03)
+    calc(var(--h) * 0.03) 0 var(--m1-catch);
+  transition: box-shadow 900ms cubic-bezier(0.3, 0.6, 0.2, 1);
+  animation: m1Rim 620ms cubic-bezier(0.3, 0.7, 0.2, 1) calc(var(--answer) + 180ms) backwards;
+}
+
+/* A long soft reflection on the floor, fainter for the far ones. */
+.figRefl {
+  transform: scaleY(-1.9) rotate(var(--l));
+  opacity: calc(0.36 - var(--haze) * 0.3);
+  filter: blur(calc(var(--h) * 0.022));
+  mask-image: linear-gradient(to top, #000 0%, rgb(0 0 0 / 0.5) 36%, transparent 90%);
+  transition: transform 900ms cubic-bezier(0.3, 0.6, 0.2, 1);
+  animation: m1AnswerRefl 760ms cubic-bezier(0.3, 0.7, 0.2, 1) var(--answer) backwards;
+}
+
+.figDot,
+.figStem {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  background: currentColor;
+}
+
+.figDot {
+  top: 0;
+  width: calc(var(--h) * 0.3);
+  height: calc(var(--h) * 0.3);
+  border-radius: 50%;
+}
+
+.figStem {
+  bottom: 0;
+  width: calc(var(--h) * 0.27);
+  height: calc(var(--h) * 0.61);
+  border-radius: 999px;
+}
+
+.youTag {
+  position: absolute;
+  left: calc(var(--h) * 0.3 + 3px);
+  bottom: calc(var(--h) * 0.26);
+  font-size: max(14.5px, 12px / var(--un));
+  line-height: 1;
+  font-weight: 500;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+/* ---------- Words on the wall ---------- */
+
+.nav {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(30 * var(--u)) calc(64 * var(--u)) 0;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: max(9px, calc(12 * var(--u)));
+  color: var(--ink);
+  text-decoration: none;
+  font-family: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  font-stretch: var(--display-stretch);
+  font-size: max(17px, calc(20 * var(--u)));
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  border-radius: 6px;
+}
+
+/* The logo idea: the light itself is the mark. */
+.mark {
+  display: block;
+  width: max(29px, calc(34 * var(--u)));
+  height: max(19px, calc(22 * var(--u)));
+  border-radius: max(6px, calc(7 * var(--u)));
+  background: var(--m1-core);
+  box-shadow:
+    inset 0 0 2.5px 1px var(--m1-rim),
+    inset 0 0 6px 3px color-mix(in oklab, var(--m1-rim) 66%, var(--m1-core)),
+    inset 0 0 9px 6px color-mix(in oklab, var(--m1-rim) 34%, var(--m1-core)),
+    0 0 5px 0 color-mix(in srgb, var(--m1-rim) 80%, transparent),
+    0 0 14px 2px color-mix(in srgb, var(--m1-rim) 40%, transparent);
+}
+
+.links {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: max(296px, calc(322 * var(--u)));
+  font-size: max(14.5px, calc(15.5 * var(--u)));
+  line-height: 1;
+}
+
+.link {
+  color: var(--ink);
+  text-decoration: none;
+  padding: 6px 0;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat;
+  transition: background-size 260ms cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+.link:hover {
+  background-size: 100% 1.5px;
+}
+
+.start {
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+  padding: 0.72em 1.35em;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font: inherit;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  transition: scale 220ms cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+.start:hover {
+  scale: 1.04;
+}
+
+.brand:focus-visible,
+.link:focus-visible,
+.start:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+}
+
+.copy {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.headline {
+  position: absolute;
+  left: calc(64 * var(--u));
+  top: calc(98 * var(--u));
+  margin: 0;
+  /* Pull the first letter's side bearing back so the stem sits on the margin. */
+  text-indent: -0.035em;
+  font-size: calc(88 * var(--u));
+  white-space: nowrap;
+}
+
+.headline span {
+  display: block;
+}
+
+.sub {
+  position: absolute;
+  right: calc(64 * var(--u));
+  top: calc(103.5 * var(--u));
+  width: max(296px, calc(322 * var(--u)));
+  margin: 0;
+  font-size: max(15px, calc(20 * var(--u)));
+  line-height: 1.36;
+  letter-spacing: -0.006em;
+  text-wrap: pretty;
+}
+
+/* ---------- Where the real product takes over ---------- */
+
+.takeover {
+  --t-side: calc(50cqw - var(--open-w) / 2 * var(--u));
+  /* The open light's own depths of colour, as plain numbers. */
+  --t-b1: 4;
+  --t-b2: 17;
+  --t-b3: 43;
+  /* How far the colour reaches in from the edge of the screen when the light
+     has filled it. */
+  --t-full: 170;
+  position: absolute;
+  z-index: 5;
+  left: var(--t-side);
+  right: var(--t-side);
+  top: calc(var(--seam) - (var(--open-lift) + var(--open-h)) * var(--u));
+  bottom: calc(100cqh - var(--seam) + var(--open-lift) * var(--u));
+  border-radius: calc(var(--open-r) * var(--u));
+  overflow: hidden;
+  visibility: hidden;
+  opacity: 0;
+  background: var(--m1-core);
+  box-shadow:
+    inset 0 0 calc(var(--t-b1) * 2.4 * var(--u)) calc(var(--t-b1) * var(--u)) var(--m1-rim),
+    inset 0 0 calc(var(--t-b2) * 2.1 * var(--u)) calc(var(--t-b2) * var(--u))
+      color-mix(in oklab, var(--m1-rim) 66%, var(--m1-core)),
+    inset 0 0 calc(var(--t-b3) * 1.7 * var(--u)) calc(var(--t-b3) * var(--u))
+      color-mix(in oklab, var(--m1-rim) 34%, var(--m1-core));
+  transition:
+    left 720ms cubic-bezier(0.6, 0, 0.2, 1),
+    right 720ms cubic-bezier(0.6, 0, 0.2, 1),
+    top 720ms cubic-bezier(0.6, 0, 0.2, 1),
+    bottom 720ms cubic-bezier(0.6, 0, 0.2, 1),
+    border-radius 720ms cubic-bezier(0.6, 0, 0.2, 1),
+    box-shadow 720ms cubic-bezier(0.6, 0, 0.2, 1),
+    opacity 160ms linear 600ms,
+    visibility 0s linear 760ms;
+}
+
+.hero[data-sent="true"] .takeover {
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  border-radius: 0px;
+  visibility: visible;
+  opacity: 1;
+  box-shadow:
+    inset 0 0 calc(var(--t-full) * 0.2 * var(--u)) calc(var(--t-full) * 0.03 * var(--u))
+      var(--m1-rim),
+    inset 0 0 calc(var(--t-full) * 0.62 * var(--u)) calc(var(--t-full) * 0.14 * var(--u))
+      color-mix(in oklab, var(--m1-rim) 66%, var(--m1-core)),
+    inset 0 0 calc(var(--t-full) * 1.3 * var(--u)) calc(var(--t-full) * 0.36 * var(--u))
+      color-mix(in oklab, var(--m1-rim) 34%, var(--m1-core));
+  transition:
+    left 820ms cubic-bezier(0.6, 0, 0.2, 1),
+    right 820ms cubic-bezier(0.6, 0, 0.2, 1),
+    top 820ms cubic-bezier(0.6, 0, 0.2, 1),
+    bottom 820ms cubic-bezier(0.6, 0, 0.2, 1),
+    border-radius 820ms cubic-bezier(0.6, 0, 0.2, 1),
+    box-shadow 820ms cubic-bezier(0.6, 0, 0.2, 1),
+    opacity 120ms linear,
+    visibility 0s linear;
+}
+
+.over {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: calc(22 * var(--u));
+  padding: 0 calc(150 * var(--u));
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 140ms linear,
+    visibility 0s linear 140ms;
+}
+
+.hero[data-sent="true"] .over {
+  visibility: visible;
+  opacity: 1;
+  transition:
+    opacity 420ms linear 560ms,
+    visibility 0s linear;
+}
+
+.echo {
+  margin: 0;
+  max-width: 17em;
+  font-size: calc(68 * var(--u));
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+}
+
+.echo[data-size="m"] {
+  font-size: calc(52 * var(--u));
+  max-width: 20em;
+}
+
+.echo[data-size="s"] {
+  font-size: calc(40 * var(--u));
+  max-width: 24em;
+}
+
+.overLine {
+  margin: 0;
+  font-size: max(16px, calc(21 * var(--u)));
+  line-height: 1.35;
+}
+
+.backRoom {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  margin: calc(6 * var(--u)) 0 0;
+  padding: 0.78em 1.4em;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font: inherit;
+  font-size: max(15px, calc(16.5 * var(--u)));
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  transition: scale 220ms cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+.backRoom:hover {
+  scale: 1.04;
+}
+
+.backRoom:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+}
+
+.backRoom svg {
+  width: 1em;
+  height: 1em;
+}
+
+/* ---------- Grain: the air ---------- */
+
+.grain {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.92' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='.33 .33 .33 0 0 .33 .33 .33 0 0 .33 .33 .33 0 0 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 256px 256px;
+  /* The noise is made in sRGB so it averages mid grey: under soft light it
+     then adds texture and leaves every colour, the ink included, where it
+     was set. */
+  mix-blend-mode: soft-light;
+  opacity: 0.42;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Motion ---------- */
+
+/* The light comes up from about a third. */
+@keyframes m1Rise {
+  from {
+    --m1-lit: var(--lit-low);
+    --m1-lit-next: var(--lit-next-low);
+  }
+}
+
+/* What the light falls on grows as the light comes up. */
+@keyframes m1Spread {
+  from {
+    opacity: 0.16;
+    scale: 0.8;
+  }
+}
+
+@keyframes m1HaloUp {
+  from {
+    opacity: 0.4;
+    scale: 0.84;
+  }
+}
+
+@keyframes m1PoolUp {
+  from {
+    opacity: 0.2;
+    scale: 1 0.62;
+  }
+}
+
+/* The glow overshoots as the light comes on, then settles. */
+@keyframes m1Swell {
+  0% {
+    opacity: 0;
+  }
+  62% {
+    opacity: 0.86;
+  }
+}
+
+@keyframes m1Kindle {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  58% {
+    opacity: 0.7;
+  }
+}
+
+/* A figure answers: it stood a step away with a lean of its own, and it
+   steps towards the light and straightens to it. */
+@keyframes m1Answer {
+  from {
+    rotate: var(--lost);
+    translate: calc(-50% - var(--s)) 0;
+  }
+}
+
+@keyframes m1AnswerRefl {
+  from {
+    transform: translateX(calc(-1 * var(--s))) scaleY(-1.9) rotate(var(--lost));
+  }
+}
+
+/* The light reaches it: the rim comes up on the side that faces the light. */
+@keyframes m1Rim {
+  from {
+    box-shadow: inset 0 0 0 0 var(--m1-catch);
+  }
+}
+
+@keyframes m1Hold {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes m1Blink {
+  0% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* The halo and the core breathe together: fuller and brighter at once. */
+@keyframes m1Breath {
+  0%,
+  100% {
+    opacity: 0.92;
+    scale: 1;
+  }
+  50% {
+    opacity: 1;
+    scale: 1.014;
+  }
+}
+
+@keyframes m1Bloom {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@keyframes m1Drift {
+  from {
+    translate: -2.4% 0.8%;
+  }
+  to {
+    translate: 2.4% -0.8%;
+  }
+}
+
+@keyframes m1Pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* ---------- Phone: its own room ---------- */
+
+@media (max-width: 900px), (max-aspect-ratio: 1/1) {
+  .hero {
+    --u: min(100cqw / 390, 100cqh / 760);
+    --seam: 68cqh;
+    --open-w: 310;
+    --open-h: 150;
+    --open-lift: 44;
+    --open-r: 40;
+    --band-y: 119px;
+    --gap: 14px;
+  }
+
+  .poolGlow {
+    inset: -60% -18px;
+  }
+
+  .poolGlow::before {
+    inset: 27.2727% 18px;
+    filter: url(#m1-pool-phone);
+  }
+
+  .cell[data-slot="0"] {
+    --w: 310px;
+    --h: 150px;
+    --r: 40px;
+    --m1-b1: 3px;
+    --m1-b2: 12px;
+    --m1-b3: 30px;
+    --neck: 40px;
+  }
+  .cell[data-slot="-1"],
+  .cell[data-slot="1"] {
+    --w: 64px;
+    --h: 118px;
+    --r: 32px;
+    --m1-b1: 2.5px;
+    --m1-b2: 6.5px;
+    --m1-b3: 14px;
+  }
+  .cell[data-slot="-1"] {
+    --x: -201px;
+    --neck: 40px;
+  }
+  .cell[data-slot="1"] {
+    --x: 201px;
+    --neck: 32px;
+  }
+  .cell[data-slot="-2"],
+  .cell[data-slot="2"] {
+    --w: 44px;
+    --h: 86px;
+    --r: 22px;
+    --m1-b1: 2px;
+    --m1-b2: 5px;
+    --m1-b3: 10px;
+  }
+  .cell[data-slot="-2"] {
+    --x: -269px;
+    --neck: 32px;
+  }
+  .cell[data-slot="2"] {
+    --x: 269px;
+    --neck: 26px;
+  }
+  .cell[data-slot="-3"],
+  .cell[data-slot="3"] {
+    --w: 28px;
+    --h: 50px;
+    --r: 14px;
+    --neck: 26px;
+  }
+  .cell[data-slot="-3"] {
+    --x: -319px;
+  }
+  .cell[data-slot="3"] {
+    --x: 319px;
+  }
+  .cell[data-slot="-4"],
+  .cell[data-slot="4"] {
+    --w: 18px;
+    --h: 34px;
+    --r: 9px;
+    --neck: 26px;
+  }
+  .cell[data-slot="-4"] {
+    --x: -356px;
+  }
+  .cell[data-slot="4"] {
+    --x: 356px;
+  }
+
+  /* A showcase needs more room for its words than the prompt does. */
+  .cell[data-slot="0"][data-kind="showcase"] {
+    --h: 214px;
+    --dy: -30px;
+  }
+
+  .halo {
+    left: -330px;
+    top: calc(var(--band-y) - 330px);
+    width: 660px;
+    height: 350px;
+    filter: url(#m1-halo-phone);
+  }
+
+  .halo .band {
+    left: 330px;
+    top: calc(330px - var(--band-y));
+  }
+
+  .glow,
+  .flareGlow {
+    box-shadow:
+      0 0 18px 4px color-mix(in srgb, var(--m1-rim) 56%, transparent),
+      0 0 60px 18px color-mix(in srgb, var(--m1-rim) 30%, transparent);
+  }
+
+  /* A narrow room: the corners are close, so they deepen sooner. */
+  .wall {
+    background:
+      radial-gradient(
+        ellipse 78% 62% at 0% 0%,
+        var(--m1-wall-deep) 0%,
+        color-mix(in srgb, var(--m1-wall-deep) 66%, transparent) 36%,
+        color-mix(in srgb, var(--m1-wall-deep) 22%, transparent) 62%,
+        color-mix(in srgb, var(--m1-wall-deep) 0%, transparent) 84%
+      ),
+      radial-gradient(
+        ellipse 78% 62% at 100% 0%,
+        var(--m1-wall-deep) 0%,
+        color-mix(in srgb, var(--m1-wall-deep) 66%, transparent) 36%,
+        color-mix(in srgb, var(--m1-wall-deep) 22%, transparent) 62%,
+        color-mix(in srgb, var(--m1-wall-deep) 0%, transparent) 84%
+      ),
+      linear-gradient(
+        to bottom,
+        color-mix(in oklab, var(--m1-wall) 64%, var(--m1-wall-deep)) 0%,
+        var(--m1-wall) 52%,
+        color-mix(in oklab, var(--m1-wall) 74%, var(--m1-wall-near)) 100%
+      );
+  }
+
+  .wash {
+    background: radial-gradient(
+      ellipse calc(380 * var(--u)) calc(330 * var(--u)) at 50%
+        calc(100% - var(--band-y) * var(--un)),
+      var(--m1-wall-lit) 0%,
+      color-mix(in srgb, var(--m1-wall-lit) 92%, transparent) 20%,
+      color-mix(in srgb, var(--m1-wall-lit) 66%, transparent) 40%,
+      color-mix(in srgb, var(--m1-wall-near) 38%, transparent) 60%,
+      color-mix(in srgb, var(--m1-wall-near) 14%, transparent) 80%,
+      color-mix(in srgb, var(--m1-wall-near) 0%, transparent) 100%
+    );
+  }
+
+  .floorWash {
+    background: radial-gradient(
+      ellipse calc(330 * var(--u)) calc(230 * var(--u)) at 50% 0%,
+      var(--lying) 0%,
+      color-mix(in srgb, var(--lying) 70%, transparent) 30%,
+      color-mix(in srgb, var(--lying) 30%, transparent) 62%,
+      color-mix(in srgb, var(--lying) 0%, transparent) 100%
+    );
+  }
+
+  .vname {
+    inset: 0 auto 0 0;
+    width: 27px;
+    font-size: max(11.5px, 10.5px / var(--un));
+  }
+
+  .vlines span {
+    display: inline;
+  }
+
+  .vlines span + span {
+    margin-inline-start: 0.3em;
+  }
+
+  .light[data-slot="-1"] .vname,
+  .light[data-slot="-2"] .vname {
+    inset: 0 0 0 auto;
+  }
+
+  .light[data-slot="-2"] .vname,
+  .light[data-slot="2"] .vname {
+    font-size: max(11.5px, 10.5px / var(--un));
+  }
+
+  .prompt {
+    gap: 12px;
+    padding: 0 18px 0 26px;
+  }
+
+  .field {
+    font-size: max(20px, 16px / var(--un));
+    line-height: 1.16;
+    --line: 1.16em;
+  }
+
+  .input {
+    min-height: calc(var(--line) * 2);
+  }
+
+  .caret {
+    left: -5px;
+    width: 2.5px;
+  }
+
+  .send {
+    width: 48px;
+    height: 48px;
+  }
+
+  .send svg {
+    width: 21px;
+    height: 21px;
+  }
+
+  .open {
+    gap: 7px;
+    padding: 0 26px;
+  }
+
+  .oname {
+    font-size: max(23px, 19px / var(--un));
+  }
+
+  .odesc {
+    font-size: max(13.5px, 12.5px / var(--un));
+    line-height: 1.36;
+  }
+
+  .ometa {
+    margin-top: 3px;
+    font-size: max(13px, 12.5px / var(--un));
+  }
+
+  .content.open {
+    height: 214px;
+  }
+
+  .pool[data-slot="0"] {
+    --pw: 310px;
+    --ph: 84px;
+    --py: 22px;
+    --pr: 40px / 24px;
+  }
+  .pool[data-slot="-1"],
+  .pool[data-slot="1"] {
+    --pw: 64px;
+    --ph: 66px;
+    --py: 30px;
+    --pr: 32px / 19px;
+  }
+  .pool[data-slot="-2"],
+  .pool[data-slot="2"] {
+    --pw: 44px;
+    --ph: 48px;
+    --py: 38px;
+    --pr: 22px / 13px;
+  }
+  .pool[data-slot="-3"],
+  .pool[data-slot="3"] {
+    --pw: 28px;
+    --ph: 30px;
+    --py: 46px;
+    --pr: 14px / 8px;
+  }
+  .pool[data-slot="-4"],
+  .pool[data-slot="4"] {
+    --pw: 18px;
+    --ph: 20px;
+    --py: 52px;
+    --pr: 9px / 5px;
+  }
+
+  .poolText {
+    top: 62px;
+    font-size: max(14.5px, 13px / var(--un));
+  }
+
+  .deskOnly {
+    display: none;
+  }
+
+  .fig {
+    left: var(--pfx);
+    top: var(--pfy);
+    --h: var(--pfh);
+  }
+
+  .fig[data-phone="false"] {
+    display: none;
+  }
+
+  .figBody,
+  .figRefl {
+    --l: var(--plean);
+    --s: var(--pstep);
+    --rd: var(--primd);
+  }
+
+  .nav {
+    padding: calc(20 * var(--u)) calc(24 * var(--u)) 0;
+  }
+
+  .links .link {
+    display: none;
+  }
+
+  .brand {
+    font-size: max(16px, calc(18 * var(--u)));
+  }
+
+  .links {
+    width: auto;
+    font-size: max(14px, calc(14.5 * var(--u)));
+  }
+
+  .headline {
+    left: calc(24 * var(--u));
+    top: calc(82 * var(--u));
+    font-size: calc(45 * var(--u));
+  }
+
+  .sub {
+    left: calc(24 * var(--u));
+    right: calc(24 * var(--u));
+    top: calc(184 * var(--u));
+    width: auto;
+    max-width: calc(330 * var(--u));
+    font-size: max(14.5px, calc(16 * var(--u)));
+  }
+
+  .takeover {
+    --t-b1: 3;
+    --t-b2: 12;
+    --t-b3: 30;
+    --t-full: 84;
+  }
+
+  .over {
+    gap: calc(16 * var(--u));
+    padding: 0 calc(30 * var(--u));
+  }
+
+  .echo {
+    font-size: calc(34 * var(--u));
+    max-width: none;
+    -webkit-line-clamp: 6;
+  }
+
+  .echo[data-size="m"] {
+    font-size: calc(27 * var(--u));
+    max-width: none;
+  }
+
+  .echo[data-size="s"] {
+    font-size: calc(22 * var(--u));
+    max-width: none;
+  }
+}
+
+/* ---------- Still: the lit room, nothing moving ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .hero,
+  .hero *,
+  .hero *::before,
+  .hero *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

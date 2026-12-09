@@ -1,0 +1,353 @@
+.section {
+  z-index: 1;
+  background: var(--color-mist);
+  overflow: clip;
+}
+
+.head {
+  max-width: none;
+  margin-bottom: var(--spacing-lg);
+}
+
+/* The fixed words on one line, the reel on the next, at every width. */
+.title {
+  display: grid;
+  justify-items: start;
+  row-gap: 0.04em;
+  min-width: 0;
+}
+
+.prefix {
+  color: var(--color-ink-2);
+}
+
+/* Scoped under .title so it wins over Reel.module.css's defaults whatever the stylesheet order. */
+.title .reel {
+  /* Tall enough that a "g" or "y" in the row above never shows through the top edge. */
+  --reel-lh: 1.32;
+  --reel-fade: 0.14em;
+  margin-block: -0.1em;
+  color: var(--color-ink);
+}
+
+/* ---------- The strip (pin 18) ---------- */
+
+.band {
+  position: relative;
+  /* The band's short left side sits closer under the headline; its tall right side rises beside it. */
+  margin-top: -5%;
+}
+
+.stage {
+  /* Tile corners, read by the drawing. */
+  --strip-radius: var(--radius-md);
+  position: relative;
+  /* The gif's band at its tallest: 0.2127 of the width where flat, 2.01 times that at the right edge. */
+  aspect-ratio: 1260 / 542;
+  width: 100%;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The drawing reaches below its box (Showcase.strip.ts sets the height) so the cards' shadows are never cut. */
+.canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Where the detail view grows from: the clicked tile's rectangle. Never painted. */
+.proxy {
+  position: absolute;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+/*
+ * Under the strip's short left side, like the gif's tagline: the lead and the pause button.
+ * The band is flat and short there, so this corner is air until the words fill it.
+ */
+.aside {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: var(--spacing-lg);
+  /* Keep clear of the band: its lower edge sits 0.25 of the box above the bottom here. */
+  padding-bottom: clamp(var(--spacing-md), 2.2vw, var(--spacing-xl));
+  pointer-events: none;
+}
+
+.lead {
+  max-width: 24em;
+  font-size: var(--text-body-lg);
+  line-height: var(--text-body-lg--line-height);
+  color: var(--color-ink-2);
+  text-wrap: pretty;
+}
+
+.pause {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: calc(var(--spacing-xxl) - var(--spacing-xxs));
+  height: calc(var(--spacing-xxl) - var(--spacing-xxs));
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--color-ink) 22%, transparent);
+  color: var(--color-ink);
+  cursor: pointer;
+  pointer-events: auto;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard),
+    transform var(--duration-instant) var(--ease-standard);
+}
+
+.pause:hover {
+  background: color-mix(in srgb, var(--color-ink) 6%, transparent);
+  box-shadow: inset 0 0 0 1.5px var(--color-ink);
+}
+
+.pause:active {
+  transform: scale(0.985);
+}
+
+/* ---------- States ---------- */
+
+.state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-md) var(--spacing-lg);
+  padding-block: var(--spacing-lg);
+  color: var(--color-ink-2);
+}
+
+/* Error and empty: the lead, then the message, with the section's air kept. */
+.quiet {
+  display: grid;
+  gap: var(--spacing-md);
+  padding-block: var(--spacing-xl) var(--spacing-xxl);
+}
+
+.quiet .state {
+  padding-block: 0;
+}
+
+/* ---------- The list (the same projects, for a keyboard and a screen reader) ---------- */
+
+.list {
+  position: relative;
+  margin-top: var(--spacing-xxxl);
+  border-top: 1px solid var(--color-ink);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--spacing-md);
+  width: 100%;
+  padding: var(--spacing-md) 0;
+  border: 0;
+  border-bottom: 1px solid var(--color-rule-strong);
+  background: transparent;
+  color: var(--color-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Thumbnails share the tiles' 4:5, so a picture opens without stretching. */
+.thumb {
+  display: block;
+  width: calc(var(--spacing-xxl) + var(--spacing-xxs));
+  aspect-ratio: 4 / 5;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-ink) 8%, transparent);
+  overflow: hidden;
+}
+
+.pic {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 50%;
+  background: color-mix(in srgb, var(--color-ink) 5%, var(--color-surface));
+  opacity: 0;
+  transition: opacity var(--duration-slow) var(--ease-standard);
+}
+
+.pic[data-loaded="true"],
+span.pic {
+  opacity: 1;
+}
+
+.rowMain {
+  display: grid;
+  gap: var(--spacing-xxs);
+  min-width: 0;
+}
+
+.rowName {
+  font-stretch: 125%;
+  font-size: var(--l-sm);
+  line-height: var(--text-display-sm--line-height);
+  letter-spacing: var(--text-display-sm--letter-spacing);
+}
+
+.rowLine {
+  font-size: var(--text-body-sm);
+  line-height: var(--text-body-sm--line-height);
+  color: var(--color-ink-2);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.rowTag {
+  display: none;
+}
+
+.rowOpen {
+  display: grid;
+  place-items: center;
+  width: calc(var(--spacing-xxl) - var(--spacing-xxs));
+  height: calc(var(--spacing-xxl) - var(--spacing-xxs));
+  border-radius: var(--radius-full);
+  box-shadow: inset 0 0 0 1.5px var(--color-ink);
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard),
+    transform var(--duration-fast) var(--ease-standard);
+}
+
+.row:hover .rowOpen,
+.row:focus-visible .rowOpen {
+  background: var(--color-indigo);
+  box-shadow: none;
+  color: var(--color-on-indigo);
+  transform: translate3d(var(--spacing-xxs), calc(-1 * var(--spacing-xxs)), 0);
+}
+
+@media (min-width: 768px) {
+  .row {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    gap: var(--spacing-lg);
+    padding-block: var(--spacing-md);
+  }
+
+  .thumb {
+    width: var(--spacing-xxxl);
+  }
+
+  .rowTag {
+    display: inline-flex;
+    align-self: center;
+  }
+
+  .rowLine {
+    -webkit-line-clamp: 1;
+    max-width: 60em;
+  }
+}
+
+@media (max-width: 767px) {
+  /* Names keep the headline's size; a long one wraps onto a second line, which is always reserved. */
+  .title .reel {
+    --reel-lh: 1.08;
+    --reel-lines: 2;
+    --reel-white-space: normal;
+    margin-block: 0;
+    width: 100%;
+  }
+
+  /* A phone shows bigger tiles (a 44vw pitch) and bends less (Showcase.tsx); the lead goes under the strip. */
+  .stage {
+    aspect-ratio: 1000 / 875;
+  }
+
+  .band {
+    margin-top: 0;
+  }
+
+  .aside {
+    position: static;
+    flex-wrap: wrap;
+    padding: var(--spacing-lg) var(--l-margin) 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pic,
+  .rowOpen,
+  .pause {
+    transition: none;
+  }
+}
+
+/* ---------- The measuring fixture (lab only): the gif's frame, ground and size ---------- */
+
+.fixture {
+  aspect-ratio: auto;
+  width: 100vw;
+  height: 100vh;
+  background: var(--color-neutral-950);
+}
+
+/* ---------- Hover: the tile's name follows the pointer ---------- */
+
+.label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.labelIn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  margin: var(--spacing-md) 0 0 var(--spacing-md);
+  padding: var(--spacing-xs) var(--spacing-sm) var(--spacing-xs) var(--spacing-md);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-prompt);
+  color: var(--color-ink);
+  font-size: var(--text-label);
+  font-weight: var(--text-label--font-weight);
+  line-height: var(--text-label--line-height);
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate3d(0, var(--spacing-xxs), 0);
+  transition:
+    opacity var(--duration-fast) var(--ease-standard),
+    transform var(--duration-fast) var(--ease-standard);
+}
+
+.label[data-on="true"] .labelIn {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .labelIn {
+    transform: none;
+    transition: opacity var(--duration-fast) var(--ease-standard);
+  }
+}

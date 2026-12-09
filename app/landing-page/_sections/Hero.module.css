@@ -1,0 +1,247 @@
+.hero {
+  /* StringTune's variable does not inherit, so it is passed on to the children from here. */
+  --gone: var(--progress, 0);
+  position: relative;
+  display: flex;
+  min-height: 100svh;
+  padding-top: var(--l-header);
+  overflow: clip;
+  isolation: isolate;
+}
+
+.inner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--spacing-xxl);
+  padding-block: var(--spacing-xxl) var(--spacing-xl);
+}
+
+/* As the page moves on, the headline drifts up a little slower than the scroll and dims.
+   --progress is written by StringTune (string="progress"): 0 at the top, 1 when the hero has left. */
+.copy {
+  display: grid;
+  gap: var(--spacing-xl);
+  margin-block: auto;
+  transform: translate3d(0, calc(var(--gone) * 18vh), 0);
+  opacity: calc(1 - var(--gone) * 1.6);
+}
+
+.title {
+  /* The hero line may be larger than the token on very wide screens (DESIGN.md, Hierarchy). */
+  font-size: clamp(var(--text-display-md), 11.2vw, calc(var(--text-display-hero) * 1.3));
+  color: var(--color-ink);
+}
+
+/* ---------- The window in the headline ---------- */
+
+.slot {
+  position: relative;
+  display: inline-block;
+  width: 1.9em;
+  height: 0.74em;
+  margin-left: 0.16em;
+  vertical-align: -0.04em;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-prompt);
+  overflow: hidden;
+  /* Safari needs this to clip rounded, transformed children. */
+  transform: translateZ(0);
+}
+
+.slotTrack {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-auto-rows: 100%;
+  transform: translate3d(0, calc(var(--active) * -100%), 0);
+  transition: transform calc(var(--duration-scene) * 1.4) var(--ease-enter);
+}
+
+.slotImg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+  background: var(--color-mist);
+}
+
+/* A hairline inside the pill, so a pale screenshot still has an edge. */
+.slot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 10%, transparent);
+  pointer-events: none;
+}
+
+/* ---------- Entrance: CSS only, so it starts with the first paint ---------- */
+
+.rise {
+  transform: translate3d(0, 108%, 0);
+  animation: rise var(--duration-scene) var(--ease-enter) forwards;
+  animation-delay: calc(var(--duration-fast) + var(--i) * var(--motion-stagger) * 1.5);
+}
+
+.fade {
+  opacity: 0;
+  transform: translate3d(0, var(--motion-rise), 0);
+  animation: fade var(--duration-scene) var(--ease-enter) forwards;
+  animation-delay: calc(var(--duration-fast) + var(--i) * var(--motion-stagger) * 1.5);
+}
+
+@keyframes rise {
+  to {
+    transform: none;
+  }
+}
+
+@keyframes fade {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- Under the headline ---------- */
+
+.below {
+  display: grid;
+  gap: var(--spacing-xl);
+  max-width: 640px;
+}
+
+.lead {
+  color: var(--color-ink);
+}
+
+.pillars {
+  display: block;
+  color: var(--color-ink-2);
+}
+
+.form {
+  display: grid;
+}
+
+.prompt {
+  max-width: none;
+}
+
+.note {
+  margin-left: var(--spacing-lg);
+}
+
+.ideas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-xs);
+  margin-top: var(--spacing-md);
+}
+
+.idea {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 var(--spacing-md);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--color-rule-strong);
+  color: var(--color-ink);
+  font: inherit;
+  font-size: var(--text-label);
+  font-weight: var(--text-label--font-weight);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard);
+}
+
+.idea:hover {
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-ink);
+}
+
+/* ---------- The proof line along the bottom ---------- */
+
+.proof {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-sm) var(--spacing-md);
+  padding-top: var(--spacing-lg);
+  border-top: 1px solid color-mix(in srgb, var(--color-ink) 12%, transparent);
+  font-size: var(--text-body-md);
+}
+
+.proofLabel {
+  color: var(--color-ink-2);
+}
+
+.proofReel {
+  --reel-lh: 1.6;
+  font-stretch: 112%;
+  font-size: var(--text-title-md);
+  font-weight: var(--text-title-md--font-weight);
+  letter-spacing: var(--text-title-md--letter-spacing);
+}
+
+.proofEnd {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-lg);
+  margin-left: auto;
+}
+
+.proofAll {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  font-size: var(--text-label);
+  font-weight: var(--text-label--font-weight);
+  text-underline-offset: 0.25em;
+}
+
+.proofAll svg {
+  transition: transform var(--duration-fast) var(--ease-standard);
+}
+
+.proofAll:hover svg {
+  transform: translateX(var(--spacing-xxs));
+}
+
+@media (max-width: 767px) {
+  .slot {
+    width: 1.5em;
+  }
+
+  .proofEnd {
+    margin-left: 0;
+    flex-basis: 100%;
+    justify-content: space-between;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise,
+  .fade {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  .copy {
+    transform: none;
+    opacity: 1;
+  }
+
+  .slotTrack,
+  .proofAll svg {
+    transition: none;
+  }
+}

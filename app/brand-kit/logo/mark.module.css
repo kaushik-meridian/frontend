@@ -1,0 +1,27 @@
+/* The lockups. Sizes are in em of the type size, so a lockup scales as one piece. */
+
+.word {
+  font-stretch: 125%;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  white-space: nowrap;
+  /* The box is the capitals exactly, so the circle centres on them. */
+  text-box: trim-both cap alphabetic;
+}
+
+.lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.475em;
+  line-height: 1;
+}
+
+.stacked {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  /* ½ D of the stacked mark (Ø 1.9 em) from the circle to the capitals. */
+  gap: 0.95em;
+  line-height: 1;
+}

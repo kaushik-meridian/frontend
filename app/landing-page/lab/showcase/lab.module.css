@@ -1,0 +1,22 @@
+/* Stand-ins for the sections around the showcases on the page, so the grounds read in context. */
+.neighbour {
+  display: grid;
+  place-items: center;
+  min-height: 40vh;
+  font-size: var(--text-label);
+  font-weight: var(--text-label--font-weight);
+  color: var(--color-ink-2);
+}
+
+.paper {
+  background: var(--color-paper);
+}
+
+.sheet {
+  background: var(--color-sheet);
+}
+
+.fixture {
+  margin: 0;
+  overflow: hidden;
+}

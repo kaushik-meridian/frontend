@@ -1,0 +1,994 @@
+/*
+ * The landing's document pages: about, FAQ, contact, the four legal pages and the blog.
+ * DESIGN.md, Applications > Documents: the cover is haze, the inside stays plain paper, display
+ * type for the title only, text at 1.6, tables with an ink rule under the head and hairline rows,
+ * indigo for links. Tokens only; local values are derived from them.
+ */
+
+.main {
+  --doc-header: calc(var(--spacing-xxxl) + var(--spacing-lg) + var(--spacing-xxs));
+  --doc-condensed: var(--spacing-xxxl);
+
+  --doc-text: calc(var(--text-body-md--line-height) + 0.1);
+  position: relative;
+  background: var(--color-paper);
+}
+
+/* The header is shorter on phones (Header.module.css). */
+@media (max-width: 767px) {
+  .main {
+    --doc-header: calc(var(--spacing-xxxl) + var(--spacing-xs));
+    --doc-condensed: calc(var(--spacing-xxl) + var(--spacing-sm));
+  }
+}
+
+/* ---------- Cover ---------- */
+
+.cover {
+  position: relative;
+  isolation: isolate;
+  padding-top: calc(var(--doc-header) + clamp(var(--spacing-xxl), 7.2vw, calc(var(--spacing-section) - var(--spacing-xl))));
+  padding-bottom: clamp(var(--spacing-xxl), 5.6vw, calc(var(--spacing-xxxl) + var(--spacing-md)));
+  overflow: clip;
+}
+
+/* The haze ground's light, in its corners only, fading out before the text begins. */
+.cover::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(48% 90% at 98% 0%, color-mix(in srgb, var(--color-light-lavender) 70%, transparent) 0%, transparent 72%),
+    radial-gradient(38% 80% at 0% 18%, color-mix(in srgb, var(--color-light-peach) 55%, transparent) 0%, transparent 70%);
+  -webkit-mask-image: linear-gradient(to bottom, var(--color-ink) 45%, transparent);
+  mask-image: linear-gradient(to bottom, var(--color-ink) 45%, transparent);
+}
+
+.coverInner {
+  display: grid;
+  justify-items: start;
+  gap: var(--spacing-lg);
+}
+
+.title {
+  max-width: 13em;
+}
+
+.lead {
+  max-width: 34em;
+  font-size: var(--text-body-lg);
+  line-height: var(--text-body-lg--line-height);
+  color: var(--color-ink-2);
+  text-wrap: pretty;
+}
+
+.lead a {
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  text-decoration-color: var(--color-rule-strong);
+  transition: text-decoration-color var(--duration-fast) var(--ease-standard);
+}
+
+.lead a:hover {
+  text-decoration-color: currentColor;
+}
+
+.date {
+  font-size: var(--text-label);
+  font-weight: var(--text-label--font-weight);
+  line-height: var(--text-label--line-height);
+  color: var(--color-ink-2);
+}
+
+/* Entrance: the title rises out of its mask line by line; the rest follows. CSS, so the page
+   waits on no script; under reduced motion it is simply there. */
+.line {
+  animation: docRise var(--duration-scene) var(--ease-enter) both;
+  animation-delay: calc(var(--duration-instant) + var(--i, 0) * var(--motion-stagger));
+}
+
+.fade {
+  animation: docFade var(--duration-slow) var(--ease-enter) both;
+  animation-delay: calc(var(--duration-base) + var(--i, 0) * var(--motion-stagger));
+}
+
+@keyframes docRise {
+  from {
+    transform: translateY(110%);
+  }
+}
+
+@keyframes docFade {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--motion-rise) / 2));
+  }
+}
+
+/* ---------- Prose: the old pages' own markup ---------- */
+
+.prose {
+  max-width: 36em;
+  font-size: var(--text-body-md);
+  line-height: var(--doc-text);
+  color: var(--color-ink);
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+}
+
+.prose > * + * {
+  margin-top: var(--spacing-md);
+}
+
+.prose a {
+  color: var(--color-indigo);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  text-decoration-color: color-mix(in srgb, var(--color-indigo) 35%, transparent);
+  transition: text-decoration-color var(--duration-fast) var(--ease-standard);
+}
+
+.prose a:hover {
+  text-decoration-color: currentColor;
+}
+
+.prose strong {
+  font-weight: var(--text-button--font-weight);
+}
+
+.prose ul,
+.prose ol {
+  display: grid;
+  gap: var(--spacing-sm);
+  padding-left: var(--spacing-lg);
+}
+
+.prose ul > li {
+  position: relative;
+}
+
+/* A small ink-3 dot, hung in the margin. */
+.prose ul > li::before {
+  content: "";
+  position: absolute;
+  left: calc(-1 * var(--spacing-md));
+  top: calc(var(--doc-text) * 0.5em - var(--spacing-xxs) / 2);
+  width: var(--spacing-xxs);
+  height: var(--spacing-xxs);
+  border-radius: var(--radius-full);
+  background: var(--color-ink-3);
+}
+
+.prose ol {
+  list-style: decimal outside;
+}
+
+.prose ol > li::marker {
+  color: var(--color-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Code stays in Archivo (one family, DESIGN.md), at the spec width with tabular figures. */
+.prose code,
+.prose pre {
+  font-family: inherit;
+}
+
+.prose code {
+  padding: 0.08em 0.36em;
+  border-radius: var(--radius-xs);
+  background: var(--color-mist);
+  font-size: 0.88em;
+  font-stretch: 87.5%;
+  font-variant-numeric: tabular-nums;
+}
+
+.prose pre {
+  padding: var(--spacing-lg);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-hairline);
+  overflow-x: auto;
+  font-size: var(--text-spec);
+  line-height: var(--doc-text);
+  white-space: pre;
+}
+
+.prose pre code {
+  padding: 0;
+  background: none;
+  font-size: inherit;
+}
+
+.prose h2 {
+  margin-top: var(--spacing-xxl);
+  font-stretch: 125%;
+  font-size: var(--l-sm);
+  font-weight: var(--text-display-sm--font-weight);
+  line-height: var(--text-display-sm--line-height);
+  letter-spacing: var(--text-display-sm--letter-spacing);
+  text-wrap: balance;
+}
+
+.prose h3 {
+  margin-top: var(--spacing-xl);
+  font-stretch: 112.5%;
+  font-size: var(--text-title-lg);
+  font-weight: var(--text-title-lg--font-weight);
+  line-height: var(--text-title-lg--line-height);
+  letter-spacing: var(--text-title-lg--letter-spacing);
+}
+
+.prose h2 + *,
+.prose h3 + * {
+  margin-top: var(--spacing-sm);
+}
+
+.prose blockquote {
+  margin: var(--spacing-xl) 0;
+  padding-left: var(--spacing-lg);
+  box-shadow: inset 2px 0 0 var(--color-indigo);
+  font-stretch: 112.5%;
+  font-size: var(--text-title-lg);
+  line-height: var(--text-title-lg--line-height);
+  letter-spacing: var(--text-title-lg--letter-spacing);
+  color: var(--color-ink);
+}
+
+.prose blockquote p + p {
+  margin-top: var(--spacing-sm);
+}
+
+.prose figure {
+  margin: var(--spacing-xxl) 0;
+}
+
+/* The post's figures, each on a white plate (the figures themselves are see-through). */
+.prose img {
+  display: block;
+  box-sizing: border-box;
+  max-width: 100%;
+  height: auto;
+  margin-inline: auto;
+  padding: var(--spacing-md);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-ink) 6%, transparent);
+}
+
+.prose figcaption {
+  margin-top: var(--spacing-sm);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  color: var(--color-ink-2);
+  text-align: center;
+}
+
+.prose table {
+  display: block;
+  width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: var(--text-body-sm);
+  line-height: var(--text-body-sm--line-height);
+  font-variant-numeric: tabular-nums;
+}
+
+.prose th {
+  padding: var(--spacing-sm) var(--spacing-lg) var(--spacing-sm) 0;
+  border-bottom: 1px solid var(--color-ink);
+  font-weight: var(--text-label--font-weight);
+  text-align: left;
+  vertical-align: bottom;
+}
+
+.prose td {
+  padding: var(--spacing-sm) var(--spacing-lg) var(--spacing-sm) 0;
+  border-bottom: 1px solid var(--color-rule);
+  vertical-align: top;
+}
+
+.prose hr {
+  height: 1px;
+  margin: var(--spacing-xxl) 0;
+  border: 0;
+  background: var(--color-rule);
+}
+
+/* ---------- Legal pages: contents beside numbered sections ---------- */
+
+.legal {
+  display: grid;
+  gap: var(--spacing-xxl);
+  padding-block: var(--spacing-xl) var(--l-section);
+}
+
+.toc {
+  display: none;
+}
+
+.tocTitle {
+  margin-bottom: var(--spacing-md);
+  font-size: var(--text-label);
+  font-weight: var(--text-label--font-weight);
+  color: var(--color-ink);
+}
+
+.tocList {
+  display: grid;
+  box-shadow: inset 1px 0 0 var(--color-rule);
+}
+
+.tocLink {
+  position: relative;
+  display: grid;
+  grid-template-columns: calc(var(--spacing-lg) + var(--spacing-xxs)) minmax(0, 1fr);
+  padding: var(--spacing-xs) 0 var(--spacing-xs) var(--spacing-md);
+  font-size: var(--text-label);
+  line-height: var(--text-label--line-height);
+  color: var(--color-ink-2);
+  text-decoration: none;
+  transition: color var(--duration-fast) var(--ease-standard);
+}
+
+.tocLink:hover {
+  color: var(--color-ink);
+}
+
+.tocNum {
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink-3);
+}
+
+/* The current section: ink, with an indigo stroke on the rule. */
+.tocLink::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: var(--spacing-xxs);
+  bottom: var(--spacing-xxs);
+  width: 2px;
+  background: var(--color-indigo);
+  transform: scaleY(0);
+  transition: transform var(--duration-base) var(--ease-enter);
+}
+
+.tocLink[aria-current="true"] {
+  color: var(--color-ink);
+}
+
+.tocLink[aria-current="true"] .tocNum {
+  color: var(--color-ink-2);
+}
+
+.tocLink[aria-current="true"]::before {
+  transform: scaleY(1);
+}
+
+.sections {
+  display: grid;
+}
+
+.section {
+  padding-block: var(--spacing-xl);
+  box-shadow: inset 0 1px 0 var(--color-rule);
+  scroll-margin-top: calc(var(--doc-condensed) + var(--spacing-md));
+}
+
+.section:first-child {
+  padding-top: 0;
+  box-shadow: none;
+}
+
+.h2 {
+  position: relative;
+  margin-bottom: var(--spacing-md);
+  font-stretch: 112.5%;
+  font-size: var(--text-title-lg);
+  font-weight: var(--text-title-lg--font-weight);
+  line-height: var(--text-title-lg--line-height);
+  letter-spacing: var(--text-title-lg--letter-spacing);
+  text-wrap: balance;
+}
+
+.num {
+  margin-right: var(--spacing-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink-3);
+}
+
+/* ---------- About: a heading beside its text, row by row ---------- */
+
+.rows {
+  padding-block: var(--spacing-xl) var(--l-section);
+}
+
+.row {
+  display: grid;
+  gap: var(--spacing-lg);
+  padding-block: var(--spacing-xxl);
+  box-shadow: inset 0 1px 0 var(--color-rule);
+}
+
+.rowHead {
+  max-width: 12em;
+}
+
+.parts {
+  display: grid;
+  margin-top: var(--spacing-xl);
+}
+
+.part {
+  display: grid;
+  gap: var(--spacing-xs);
+  padding-block: var(--spacing-lg);
+  box-shadow: inset 0 1px 0 var(--color-rule);
+}
+
+.partName {
+  font-stretch: 125%;
+  font-size: var(--text-title-lg);
+  font-weight: var(--text-display-sm--font-weight);
+  line-height: var(--text-title-lg--line-height);
+  letter-spacing: var(--text-display-sm--letter-spacing);
+}
+
+.partKind {
+  font-size: var(--text-label);
+  font-weight: var(--text-label--font-weight);
+  line-height: var(--text-label--line-height);
+  color: var(--color-ink-2);
+}
+
+.partKind::first-letter {
+  text-transform: uppercase;
+}
+
+.partText {
+  font-size: var(--text-body-md);
+  line-height: var(--doc-text);
+  text-wrap: pretty;
+}
+
+.partText strong {
+  font-weight: var(--text-button--font-weight);
+}
+
+/* ---------- FAQ ---------- */
+
+.faq {
+  display: grid;
+  gap: var(--spacing-xxl);
+  padding-block: var(--spacing-xl) var(--l-section);
+}
+
+.faqList {
+  display: grid;
+  box-shadow: 0 1px 0 var(--color-rule);
+}
+
+.faqItem {
+  box-shadow: inset 0 1px 0 var(--color-rule);
+}
+
+.faqQ {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--spacing-lg);
+  padding-block: var(--spacing-lg);
+  list-style: none;
+  cursor: pointer;
+  font-stretch: 112.5%;
+  font-size: var(--text-title-lg);
+  font-weight: var(--text-title-lg--font-weight);
+  line-height: var(--text-title-lg--line-height);
+  letter-spacing: var(--text-title-lg--letter-spacing);
+  transition: color var(--duration-fast) var(--ease-standard);
+}
+
+.faqQ::-webkit-details-marker {
+  display: none;
+}
+
+/* The question is the item's heading; it takes the summary's type. */
+.faqQText {
+  font: inherit;
+  letter-spacing: inherit;
+  text-wrap: balance;
+}
+
+.faqQ:hover {
+  color: var(--color-indigo);
+}
+
+/* A plus that turns into a cross. */
+.faqIcon {
+  position: relative;
+  flex: none;
+  width: var(--spacing-lg);
+  height: calc(var(--text-title-lg) * var(--text-title-lg--line-height));
+  color: var(--color-ink-2);
+  transition: transform var(--duration-base) var(--ease-enter);
+}
+
+.faqIcon::before,
+.faqIcon::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: calc(var(--spacing-xxs) / 2);
+  right: calc(var(--spacing-xxs) / 2);
+  height: 1.5px;
+  margin-top: -0.75px;
+  border-radius: var(--radius-full);
+  background: currentColor;
+}
+
+.faqIcon::after {
+  transform: rotate(90deg);
+}
+
+.faqItem[open] .faqIcon {
+  transform: rotate(45deg);
+  color: var(--color-ink);
+}
+
+.faqA {
+  max-width: 38em;
+  padding: 0 calc(var(--spacing-lg) + var(--spacing-lg)) var(--spacing-xl) 0;
+  font-size: var(--text-body-md);
+  line-height: var(--doc-text);
+  color: var(--color-ink-2);
+  text-wrap: pretty;
+}
+
+.faqItem[open] .faqA {
+  animation: docFade var(--duration-slow) var(--ease-enter) both;
+}
+
+.faqA a {
+  color: var(--color-indigo);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.faqAside {
+  display: grid;
+  align-content: start;
+  gap: var(--spacing-sm);
+  font-size: var(--text-body-sm);
+  line-height: var(--text-body-sm--line-height);
+  color: var(--color-ink-2);
+}
+
+/* ---------- Cards (contact) ---------- */
+
+.cards {
+  display: grid;
+  gap: var(--l-gap);
+  padding-block: var(--spacing-xl) var(--l-section);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  min-width: 0;
+  /* The kit's product-card inset: 34 by 36, the one inset off the 4px scale. */
+  padding: calc(var(--spacing-xl) + 2px) calc(var(--spacing-xl) + var(--spacing-xxs));
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.cardIcon {
+  color: var(--color-ink-2);
+  margin-bottom: var(--spacing-lg);
+}
+
+.cardTitle {
+  font-stretch: 112.5%;
+  font-size: var(--text-title-lg);
+  font-weight: var(--text-title-lg--font-weight);
+  line-height: var(--text-title-lg--line-height);
+  letter-spacing: var(--text-title-lg--letter-spacing);
+}
+
+.cardText {
+  font-size: var(--text-body-sm);
+  line-height: var(--text-body-sm--line-height);
+  color: var(--color-ink-2);
+  text-wrap: pretty;
+}
+
+.cardFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-sm) var(--spacing-lg);
+  margin-top: auto;
+  padding-top: var(--spacing-lg);
+}
+
+.bigLink {
+  font-stretch: 125%;
+  font-size: var(--l-sm);
+  line-height: var(--text-display-sm--line-height);
+  letter-spacing: var(--text-display-sm--letter-spacing);
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  text-decoration-color: var(--color-rule-strong);
+  overflow-wrap: anywhere;
+  transition: text-decoration-color var(--duration-fast) var(--ease-standard);
+}
+
+.bigLink:hover {
+  text-decoration-color: currentColor;
+}
+
+.textLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  font-size: var(--text-label);
+  font-weight: var(--text-label--font-weight);
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+  text-decoration-color: var(--color-rule-strong);
+}
+
+.textLink:hover {
+  text-decoration-color: currentColor;
+}
+
+.address {
+  font-style: normal;
+  font-size: var(--text-body-sm);
+  line-height: var(--doc-text);
+  color: var(--color-ink);
+}
+
+/* ---------- Blog ---------- */
+
+.posts {
+  display: grid;
+  gap: var(--l-gap);
+  padding-block: var(--spacing-xl) var(--l-section);
+}
+
+.post {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  min-width: 0;
+  padding: calc(var(--spacing-xl) + 2px) calc(var(--spacing-xl) + var(--spacing-xxs));
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  color: var(--color-ink);
+  text-decoration: none;
+  transition: transform var(--duration-fast) var(--ease-standard);
+}
+
+/* Only things that open something lift: 4px, with the arrow stepping forward 4px. */
+.post:hover {
+  transform: translateY(calc(-1 * var(--spacing-xxs)));
+}
+
+.postMeta {
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  color: var(--color-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.postTitle {
+  font-stretch: 125%;
+  font-size: var(--l-sm);
+  font-weight: var(--text-display-sm--font-weight);
+  line-height: var(--text-display-sm--line-height);
+  letter-spacing: var(--text-display-sm--letter-spacing);
+  text-wrap: balance;
+}
+
+.postFeature .postTitle {
+  font-size: var(--l-md);
+  line-height: var(--text-display-md--line-height);
+  letter-spacing: var(--text-display-md--letter-spacing);
+}
+
+.postBrief {
+  max-width: 34em;
+  font-size: var(--text-body-sm);
+  line-height: var(--text-body-sm--line-height);
+  color: var(--color-ink-2);
+  text-wrap: pretty;
+}
+
+.postFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+  margin-top: auto;
+  padding-top: var(--spacing-xl);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-xs);
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  height: var(--spacing-lg);
+  padding: 0 var(--spacing-sm);
+  border-radius: var(--radius-pill);
+  box-shadow: inset 0 0 0 1px var(--color-rule-strong);
+  font-size: var(--text-caption);
+  line-height: 1;
+  color: var(--color-ink-2);
+  white-space: nowrap;
+}
+
+.more {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  font-size: var(--text-label);
+  font-weight: var(--text-label--font-weight);
+}
+
+.more svg {
+  transition: transform var(--duration-fast) var(--ease-standard);
+}
+
+.post:hover .more svg {
+  transform: translateX(var(--spacing-xxs));
+}
+
+/* A post: one centred reading column, figures included. */
+.article {
+  padding-bottom: var(--l-section);
+}
+
+.articleCol {
+  width: 100%;
+  max-width: calc(36em + 2 * var(--l-margin));
+  margin-inline: auto;
+  padding-inline: var(--l-margin);
+}
+
+.articleCover {
+  display: grid;
+  justify-items: start;
+  gap: var(--spacing-lg);
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  font-size: var(--text-label);
+  font-weight: var(--text-label--font-weight);
+  color: var(--color-ink-2);
+  text-decoration: none;
+  transition: color var(--duration-fast) var(--ease-standard);
+}
+
+.back:hover {
+  color: var(--color-ink);
+}
+
+.articleTitle {
+  max-width: none;
+}
+
+.subtitle {
+  font-size: var(--text-body-lg);
+  line-height: var(--text-body-lg--line-height);
+  color: var(--color-ink-2);
+  text-wrap: pretty;
+}
+
+.articleBody {
+  max-width: none;
+  padding-top: var(--spacing-xxl);
+  box-shadow: inset 0 1px 0 var(--color-rule);
+}
+
+.articleBody > p:first-child {
+  font-size: var(--text-body-lg);
+  line-height: var(--text-body-lg--line-height);
+}
+
+.articleEnd {
+  display: grid;
+  justify-items: start;
+  gap: var(--spacing-lg);
+  margin-top: var(--spacing-xxxl);
+  padding: calc(var(--spacing-xl) + 2px) calc(var(--spacing-xl) + var(--spacing-xxs));
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.articleEnd p {
+  font-stretch: 112.5%;
+  font-size: var(--text-title-lg);
+  line-height: var(--text-title-lg--line-height);
+  letter-spacing: var(--text-title-lg--letter-spacing);
+  text-wrap: balance;
+}
+
+/* ---------- The closing call on a page ---------- */
+
+.cta {
+  position: relative;
+  overflow: clip;
+  isolation: isolate;
+  padding-block: var(--l-section);
+}
+
+/* The grain fades in from the top, so the band meets the paper above without a seam. */
+.ctaGrain {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, var(--color-ink) 45%);
+  mask-image: linear-gradient(to bottom, transparent, var(--color-ink) 45%);
+}
+
+.ctaInner {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  gap: var(--spacing-lg);
+}
+
+.ctaTitle {
+  max-width: 12em;
+}
+
+.ctaText {
+  color: var(--color-ink);
+}
+
+.ctaAction {
+  margin-top: var(--spacing-md);
+}
+
+/* ---------- Phones: the kit's compact card inset ---------- */
+
+@media (max-width: 767px) {
+  .card,
+  .post,
+  .articleEnd {
+    padding: var(--spacing-lg);
+  }
+}
+
+/* ---------- Wider screens ---------- */
+
+@media (min-width: 768px) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .posts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .legal,
+  .row,
+  .faq,
+  .cards,
+  .posts {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--l-gap);
+  }
+
+  .toc {
+    display: block;
+    grid-column: 1 / span 3;
+    position: sticky;
+    top: calc(var(--doc-condensed) + var(--spacing-xl));
+    align-self: start;
+  }
+
+  .sections {
+    grid-column: 5 / span 6;
+  }
+
+  /* The section number hangs in the margin, so headings and text share one edge. */
+  .num {
+    position: absolute;
+    right: 100%;
+    width: var(--spacing-xxl);
+    margin-right: 0;
+  }
+
+  .rowHead {
+    grid-column: 1 / span 4;
+  }
+
+  .rowBody {
+    grid-column: 6 / span 6;
+  }
+
+  .faqList {
+    grid-column: 1 / span 8;
+  }
+
+  .faqAside {
+    grid-column: 10 / span 3;
+    position: sticky;
+    top: calc(var(--doc-condensed) + var(--spacing-xl));
+  }
+
+  .cardEmail {
+    grid-column: span 7;
+  }
+
+  .cardSupport {
+    grid-column: span 5;
+  }
+
+  .cardFollow {
+    grid-column: span 3;
+  }
+
+  .cardOffice {
+    grid-column: span 5;
+  }
+
+  .cardStart {
+    grid-column: span 4;
+  }
+
+  .post {
+    grid-column: span 6;
+  }
+
+  .postFeature {
+    grid-column: span 7;
+  }
+
+  .postFeature + .post {
+    grid-column: span 5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .line,
+  .fade,
+  .faqItem[open] .faqA {
+    animation: none;
+  }
+
+  .tocLink::before,
+  .faqIcon,
+  .post,
+  .more svg,
+  .prose a {
+    transition: none;
+  }
+
+  .post:hover {
+    transform: none;
+  }
+}

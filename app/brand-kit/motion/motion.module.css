@@ -1,0 +1,1378 @@
+/* Chapter 09, Motion. Durations and curves only from the motion tokens. */
+
+.scope {
+  display: contents;
+}
+
+/* Reduced motion: the end state, shown at once. The system setting and the switch in 9.6 both land here. */
+.reduced :is(*, *::before, *::after) {
+  transition-duration: 0s !important;
+  animation-duration: 0s !important;
+  animation-iteration-count: 1 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scope :is(*, *::before, *::after) {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+.muted {
+  color: var(--color-ink-2);
+}
+
+.replay {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px 0 12px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font: inherit;
+  font-size: var(--text-label);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px var(--color-rule-strong);
+  transition:
+    box-shadow var(--duration-fast) var(--ease-standard),
+    transform var(--duration-instant) var(--ease-standard);
+}
+
+.replay:hover {
+  box-shadow: inset 0 0 0 1.5px var(--color-ink);
+}
+
+.replay:active {
+  transform: scale(0.97);
+}
+
+/* ---------- 9.1 Principles ---------- */
+
+.principles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.principle {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-ink) 7%, transparent);
+}
+
+.pStage {
+  position: relative;
+  height: 200px;
+  overflow: hidden;
+  border-bottom: 1px solid var(--color-rule);
+  background: var(--color-paper);
+}
+
+.pText {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px 22px 24px;
+}
+
+.pNum {
+  font-size: var(--text-label);
+  font-weight: 600;
+  color: var(--color-indigo);
+}
+
+.loopLight {
+  position: absolute !important;
+  inset: -20%;
+  animation: drift 16s linear infinite;
+}
+
+.loopCard {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 150px;
+  margin: -42px 0 0 -75px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--color-ink) 6%, transparent),
+    0 24px 40px -24px color-mix(in srgb, var(--color-ink) 40%, transparent);
+  animation: cardLoop 3.2s var(--ease-enter) infinite;
+}
+
+.loopCard b {
+  display: block;
+  font-size: var(--text-caption);
+  font-weight: 600;
+}
+
+.loopCard span {
+  display: block;
+  height: 6px;
+  margin-top: 8px;
+  border-radius: var(--radius-xs);
+  background: var(--color-mist);
+}
+
+.loopCard span:last-child {
+  width: 60%;
+}
+
+.loopSweep {
+  position: absolute !important;
+  inset: 0;
+}
+
+.loopSweepIndigo {
+  position: absolute;
+  inset: 0 0 0 50%;
+  background: var(--color-indigo);
+  animation: sweepFill 4s var(--ease-enter) infinite;
+}
+
+.loopSweepLine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--color-line);
+  box-shadow: 0 0 16px 2px color-mix(in srgb, var(--color-line) 60%, transparent);
+  animation: sweepLine 4s var(--ease-enter) infinite;
+}
+
+.curveSvg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.curveGood {
+  fill: none;
+  stroke: var(--color-indigo);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.curveBad {
+  fill: none;
+  stroke: var(--color-ink-3);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 5;
+}
+
+.curveText {
+  fill: var(--color-ink-2);
+  font-size: 12px;
+}
+
+.curveDot {
+  fill: var(--color-indigo);
+  stroke: var(--color-surface);
+  stroke-width: 2;
+}
+
+@keyframes drift {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+  25% {
+    transform: translate(4%, -3%) scale(1.04);
+  }
+  50% {
+    transform: translate(6%, 2%) scale(1.06);
+  }
+  75% {
+    transform: translate(1%, 4%) scale(1.03);
+  }
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+}
+
+@keyframes cardLoop {
+  0% {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  14%,
+  80% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  92%,
+  100% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+}
+
+@keyframes sweepLine {
+  0% {
+    left: 0;
+    opacity: 0;
+  }
+  4% {
+    opacity: 1;
+  }
+  22%,
+  100% {
+    left: 50%;
+    opacity: 1;
+  }
+}
+
+@keyframes sweepFill {
+  0%,
+  16% {
+    clip-path: inset(0 100% 0 0);
+  }
+  40%,
+  100% {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* ---------- 9.2 Sweep ---------- */
+
+.sweep {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.sweepStage {
+  position: relative;
+  height: 540px;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--color-paper);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--color-ink) 7%, transparent),
+    0 40px 70px -40px color-mix(in srgb, var(--color-ink) 30%, transparent);
+}
+
+.fill {
+  position: absolute !important;
+  inset: 0;
+}
+
+.indigoClip {
+  position: absolute;
+  inset: 0 0 0 50%;
+}
+
+.sweepLine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--color-line);
+  box-shadow: 0 0 22px 3px color-mix(in srgb, var(--color-line) 60%, transparent);
+}
+
+.sweepWords {
+  position: absolute;
+  top: 150px;
+  left: 0;
+  right: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  font-stretch: 125%;
+  font-size: var(--text-display-lg);
+  line-height: var(--text-display-lg--line-height);
+  letter-spacing: var(--text-display-lg--letter-spacing);
+}
+
+.before {
+  padding-right: 0.3em;
+  text-align: right;
+  color: var(--color-ink);
+}
+
+.after {
+  padding-left: 0.3em;
+  color: var(--color-on-indigo);
+}
+
+.sweepCard {
+  position: absolute;
+  right: 56px;
+  bottom: 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 300px;
+  padding: 24px 26px;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: 0 30px 60px -20px color-mix(in srgb, var(--color-ink) 45%, transparent);
+}
+
+.cardLabel {
+  font-size: var(--text-label);
+  font-weight: 500;
+}
+
+.cardNum,
+.cardNumSm {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-stretch: 125%;
+  font-size: 88px;
+  line-height: 0.9;
+  letter-spacing: -0.06em;
+  color: var(--color-indigo);
+}
+
+.cardNumSm {
+  font-size: var(--text-display-md);
+}
+
+.cardNum small,
+.cardNumSm small {
+  font-size: var(--text-title-lg);
+  letter-spacing: -0.02em;
+  color: var(--color-ink);
+}
+
+.cardTag {
+  align-self: flex-start;
+  margin-top: 6px;
+  padding: 4px 9px;
+  border-radius: var(--radius-pill);
+  box-shadow: inset 0 0 0 1px var(--color-rule-strong);
+  font-size: var(--text-caption);
+  color: var(--color-ink-2);
+}
+
+.sweepBar {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.scrub {
+  flex: 1;
+  accent-color: var(--color-indigo);
+}
+
+.time {
+  min-width: 80px;
+  font-size: var(--text-caption);
+  color: var(--color-ink-2);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.lanes {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 0;
+  border-top: 1px solid var(--color-rule);
+}
+
+.lane {
+  display: grid;
+  grid-template-columns: 220px 1fr 230px;
+  align-items: center;
+  height: 36px;
+  border-bottom: 1px solid var(--color-rule);
+  font-size: var(--text-body-sm);
+}
+
+.laneName {
+  font-weight: 500;
+}
+
+.laneTrack {
+  position: relative;
+  height: 12px;
+  border-radius: var(--radius-pill);
+  background: var(--color-mist);
+}
+
+.laneTrack i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-indigo);
+}
+
+.laneSpec {
+  padding-left: 18px;
+  font-size: var(--text-caption);
+  color: var(--color-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.playhead {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--color-ink);
+  pointer-events: none;
+}
+
+/* ---------- 9.3 Durations and easings ---------- */
+
+.panel {
+  padding: 26px 32px 18px;
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-ink) 7%, transparent);
+}
+
+.panelHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.panelTitle {
+  font-stretch: 112%;
+  font-size: var(--text-title-md);
+  font-weight: 500;
+}
+
+.durRow {
+  display: grid;
+  grid-template-columns: 200px 1fr 260px;
+  gap: 24px;
+  align-items: center;
+  padding: 14px 0;
+  border-top: 1px solid var(--color-rule);
+}
+
+.durName {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: var(--text-body-sm);
+}
+
+.durName b {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.durUse {
+  font-size: var(--text-caption);
+  color: var(--color-ink-2);
+}
+
+.track {
+  position: relative;
+  display: block;
+  height: 14px;
+  border-radius: var(--radius-pill);
+  background: var(--color-mist);
+}
+
+.dot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 14px;
+  height: 14px;
+  border-radius: var(--radius-full);
+  background: var(--color-indigo);
+}
+
+.dotDrift {
+  animation: driftDot var(--duration-drift) linear infinite alternate;
+}
+
+@keyframes driftDot {
+  from {
+    left: 0;
+  }
+  to {
+    left: calc(100% - 14px);
+  }
+}
+
+.eases {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  margin-top: 20px;
+}
+
+.ease {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0;
+  padding: 24px;
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-ink) 7%, transparent);
+}
+
+.easePlot {
+  position: relative;
+  align-self: center;
+  width: 200px;
+  height: 200px;
+}
+
+.plotBox {
+  fill: var(--color-paper);
+  stroke: var(--color-rule);
+  stroke-width: 1;
+}
+
+.plotDiag {
+  stroke: var(--color-rule-strong);
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+}
+
+.plotHandle {
+  stroke: var(--color-indigo-300);
+  stroke-width: 1;
+}
+
+.plotKnob {
+  fill: var(--color-surface);
+  stroke: var(--color-indigo);
+  stroke-width: 1.5;
+}
+
+.plotCurve {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.xMover {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  width: 0;
+  height: 0;
+}
+
+.yMover {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+.yMover i {
+  position: absolute;
+  left: -7px;
+  top: -7px;
+  width: 14px;
+  height: 14px;
+  border-radius: var(--radius-full);
+  background: var(--color-indigo);
+  box-shadow: 0 0 0 3px var(--color-surface);
+}
+
+.easeTrack {
+  position: relative;
+  display: block;
+  height: 14px;
+  border-radius: var(--radius-pill);
+  background: var(--color-mist);
+}
+
+.easeTrack i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 14px;
+  height: 14px;
+  border-radius: var(--radius-full);
+  background: var(--color-indigo);
+}
+
+.easeCap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: var(--text-body-sm);
+}
+
+.easeCap > span:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.easeVal {
+  font-size: var(--text-caption);
+  color: var(--color-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.easeUse {
+  color: var(--color-ink-2);
+}
+
+/* ---------- 9.4 Micro-interactions ---------- */
+
+.micro {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.microCard {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-ink) 7%, transparent);
+}
+
+.microStage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 250px;
+  padding: 24px;
+  border-bottom: 1px solid var(--color-rule);
+  background: var(--color-paper);
+}
+
+.microText {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 18px 22px 22px;
+}
+
+.microSpec {
+  font-size: var(--text-caption);
+  color: var(--color-indigo-deep);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.pressBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 56px;
+  padding: 0 22px 0 26px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-indigo);
+  color: var(--color-on-indigo);
+  font: inherit;
+  font-size: var(--text-button);
+  font-weight: var(--text-button--font-weight);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-instant) var(--ease-standard),
+    transform var(--duration-instant) var(--ease-standard);
+}
+
+.pressBtn:hover {
+  background: var(--color-indigo-600);
+}
+
+.pressBtn:active {
+  background: var(--color-indigo-deep);
+  transform: scale(0.985);
+}
+
+.hoverCard {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 260px;
+  padding: 20px 22px;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  text-decoration: none;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--color-ink) 6%, transparent),
+    0 20px 40px -30px color-mix(in srgb, var(--color-ink) 30%, transparent);
+  transition:
+    transform var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard);
+}
+
+.hoverCard:hover {
+  transform: translateY(-4px);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--color-ink) 6%, transparent),
+    0 40px 70px -36px color-mix(in srgb, var(--color-ink) 40%, transparent);
+}
+
+.hoverTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.hoverName {
+  font-stretch: 112%;
+  font-size: var(--text-body-md);
+  font-weight: 500;
+}
+
+.status {
+  padding: 4px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--color-indigo-soft);
+  color: var(--color-indigo-deep);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.hoverLine {
+  font-size: var(--text-caption);
+  line-height: 1.45;
+  color: var(--color-ink-2);
+}
+
+.hoverMore {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-label);
+  font-weight: 600;
+  color: var(--color-indigo-deep);
+}
+
+.hoverMore svg {
+  transition: transform var(--duration-fast) var(--ease-standard);
+}
+
+.hoverCard:hover .hoverMore svg {
+  transform: translateX(4px);
+}
+
+.toggleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  width: 100%;
+  max-width: 300px;
+}
+
+.toggleRow > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: var(--text-body-sm);
+}
+
+.toggleRow b {
+  font-weight: 600;
+}
+
+.toggleRow small {
+  font-size: var(--text-caption);
+  color: var(--color-ink-2);
+}
+
+.switch {
+  position: relative;
+  flex: none;
+  width: 48px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-neutral-300);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+
+.switch i {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--color-ink) 30%, transparent);
+  transition: transform var(--duration-fast) var(--ease-standard);
+}
+
+.switchOn {
+  background: var(--color-indigo);
+}
+
+.switchOn i {
+  transform: translateX(20px);
+}
+
+.switch:disabled {
+  cursor: not-allowed;
+}
+
+.menuWrap {
+  position: relative;
+  align-self: start;
+  margin-top: 30px;
+}
+
+.menuBtn,
+.ghostBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font: inherit;
+  font-size: var(--text-button);
+  font-weight: var(--text-button--font-weight);
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1.5px var(--color-ink);
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  width: 230px;
+  padding: 6px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--color-ink) 7%, transparent),
+    0 24px 50px -20px color-mix(in srgb, var(--color-ink) 40%, transparent);
+  opacity: 0;
+  transform: translateY(-6px) scale(0.98);
+  transform-origin: top left;
+  visibility: hidden;
+  transition:
+    opacity var(--duration-fast) var(--ease-exit),
+    transform var(--duration-fast) var(--ease-exit),
+    visibility 0s linear var(--duration-fast);
+}
+
+.menuOpen {
+  opacity: 1;
+  transform: none;
+  visibility: visible;
+  transition:
+    opacity var(--duration-base) var(--ease-enter),
+    transform var(--duration-base) var(--ease-enter),
+    visibility 0s;
+}
+
+.menu button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-ink);
+  font: inherit;
+  font-size: var(--text-body-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+.menu button:hover {
+  background: var(--color-indigo-50);
+}
+
+.toastWrap {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.toast {
+  position: absolute;
+  left: 50%;
+  bottom: 22px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 280px;
+  margin-left: -140px;
+  padding: 12px 16px 12px 12px;
+  border-radius: var(--radius-md);
+  background: var(--color-ink);
+  color: var(--color-surface);
+  font-size: var(--text-body-sm);
+  box-shadow: 0 30px 60px -20px color-mix(in srgb, var(--color-ink) 45%, transparent);
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity var(--duration-base) var(--ease-exit),
+    transform var(--duration-base) var(--ease-exit);
+}
+
+.toastOn {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity var(--duration-slow) var(--ease-enter),
+    transform var(--duration-slow) var(--ease-enter);
+}
+
+.toastIcon {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-full);
+  background: var(--color-mark-lime);
+  color: var(--color-on-mark);
+}
+
+.toastLink {
+  margin-left: auto;
+  font-weight: 600;
+  color: var(--color-indigo-200);
+}
+
+.verdictWrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+.verdictRow {
+  padding: 8px;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+
+.vMark {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 9px;
+  padding: 7px 16px 8px 12px;
+  font-stretch: 112%;
+  font-size: var(--text-title-md);
+  font-weight: 500;
+  letter-spacing: var(--text-title-md--letter-spacing);
+  color: var(--color-on-mark);
+  transition:
+    color var(--duration-base) var(--ease-standard),
+    gap var(--duration-base) var(--ease-standard);
+}
+
+.vMark > * {
+  position: relative;
+}
+
+.vHighlight,
+.vPill {
+  position: absolute !important;
+  inset: 0;
+}
+
+.vHighlight {
+  inset: 6px 8px 7px 4px;
+  background: var(--color-mark-lime);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--duration-slow) var(--ease-enter);
+}
+
+.vPill {
+  border-radius: var(--radius-pill);
+  background: var(--color-mark-lilac);
+  opacity: 0;
+  transform: scale(0.96);
+  transition:
+    opacity var(--duration-base) var(--ease-standard),
+    transform var(--duration-base) var(--ease-standard),
+    background-color var(--duration-base) var(--ease-standard);
+}
+
+.vWord {
+  font-stretch: 100%;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.vText {
+  position: relative;
+}
+
+.vStrike {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 55%;
+  height: 1.5px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--duration-base) var(--ease-enter);
+}
+
+.v_build {
+  gap: 0;
+}
+
+.v_build .vHighlight {
+  transform: scaleX(1);
+}
+
+.v_defer .vPill {
+  opacity: 1;
+  transform: none;
+}
+
+.v_kill {
+  color: color-mix(in srgb, var(--color-surface) 72%, transparent);
+}
+
+.v_kill .vPill {
+  opacity: 1;
+  transform: none;
+  background: var(--color-ink);
+}
+
+.v_kill .vWord {
+  color: var(--color-surface);
+}
+
+.v_kill .vStrike {
+  transform: scaleX(1);
+}
+
+.vHint {
+  font-size: var(--text-caption);
+  color: var(--color-ink-2);
+}
+
+/* ---------- 9.5 Living light ---------- */
+
+.light {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.lightStage {
+  position: relative;
+  height: 460px;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-ink) 7%, transparent);
+  --breath-a: 16s;
+  --breath-b: 20s;
+}
+
+.lightFast {
+  --breath-a: 2s;
+  --breath-b: 2.5s;
+}
+
+.lightHalf {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 50%;
+  overflow: hidden;
+}
+
+.lightRight {
+  left: 50%;
+}
+
+.drift {
+  position: absolute !important;
+  inset: -12%;
+}
+
+.driftA {
+  animation: drift var(--breath-a) linear infinite;
+}
+
+.driftB {
+  animation: drift var(--breath-b) linear infinite reverse;
+}
+
+.lightLine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--color-line);
+  box-shadow: 0 0 22px 3px color-mix(in srgb, var(--color-line) 60%, transparent);
+}
+
+.lightWord {
+  position: absolute;
+  bottom: 44px;
+  font-stretch: 125%;
+  font-size: var(--text-display-md);
+  letter-spacing: var(--text-display-md--letter-spacing);
+  line-height: 1;
+}
+
+.lightBefore {
+  right: calc(50% + 32px);
+  color: var(--color-ink);
+}
+
+.lightAfter {
+  left: calc(50% + 32px);
+  color: var(--color-on-indigo);
+}
+
+.seg {
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--color-mist);
+}
+
+.seg button {
+  height: 36px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  font: inherit;
+  font-size: var(--text-label);
+  font-weight: 500;
+  color: var(--color-ink-2);
+  cursor: pointer;
+}
+
+.seg .segOn {
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--color-ink) 12%, transparent);
+}
+
+.orbit {
+  width: 100%;
+  height: auto;
+}
+
+.orbitPath {
+  fill: none;
+  stroke: var(--color-ink-2);
+  stroke-width: 1;
+  stroke-dasharray: 3 5;
+}
+
+.orbitDot {
+  fill: var(--color-ink);
+}
+
+.orbitText {
+  fill: var(--color-ink-2);
+  font-size: 12px;
+}
+
+.lightGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px;
+  margin-top: 20px;
+}
+
+.card {
+  padding: 26px 28px;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-ink) 7%, transparent);
+}
+
+.card h3 {
+  margin-bottom: 12px;
+}
+
+/* ---------- 9.6 Reduced ---------- */
+
+.reducedBar {
+  display: flex;
+  justify-content: flex-start;
+  margin-bottom: 20px;
+  padding: 22px 26px;
+  border-radius: var(--radius-lg);
+  background: var(--color-indigo-soft);
+}
+
+.reducedBar .toggleRow {
+  max-width: none;
+}
+
+.pairWrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.pairGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  width: 100%;
+}
+
+.pairFig {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+}
+
+.pairFig figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: var(--text-caption);
+  color: var(--color-ink-2);
+}
+
+.pairFig figcaption b {
+  font-size: var(--text-body-sm);
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.pairStage {
+  display: grid;
+  place-items: center;
+  height: 240px;
+  border-radius: var(--radius-lg);
+  background: var(--color-paper);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-ink) 7%, transparent);
+}
+
+.enterCard {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 260px;
+  padding: 20px 22px;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--color-ink) 6%, transparent),
+    0 40px 70px -40px color-mix(in srgb, var(--color-ink) 28%, transparent);
+}
+
+.enterFull {
+  animation: enter var(--duration-slow) var(--ease-enter) both;
+  animation-delay: var(--duration-base);
+}
+
+.enterNone {
+  animation: none;
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- Sweep thumbnails ---------- */
+
+.thumb {
+  position: relative;
+  width: 200px;
+  height: 112px;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-ink) 8%, transparent);
+}
+
+.thumbSmall {
+  width: 120px;
+  height: 36px;
+  border-radius: var(--radius-xs);
+}
+
+.thumbStack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.thumbHalf {
+  position: absolute !important;
+  inset: 0 50% 0 0;
+}
+
+.thumbRight {
+  inset: 0 0 0 50%;
+}
+
+.thumbLine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--color-line);
+  box-shadow: 0 0 10px 1px color-mix(in srgb, var(--color-line) 60%, transparent);
+}
+
+.thumbArrow {
+  position: absolute;
+  top: 46px;
+  left: calc(50% - 10px);
+  color: var(--color-ink);
+}

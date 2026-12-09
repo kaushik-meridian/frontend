@@ -1,0 +1,49 @@
+/* Lab only: stand-ins for the page around the inner-workings section. Tokens only. */
+
+.bar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--l-header);
+  padding-inline: var(--l-margin);
+  background: var(--color-paper);
+  box-shadow: 0 calc(var(--spacing-xxs) / 4) 0 var(--color-rule);
+  font-size: var(--text-label);
+  font-weight: var(--text-label--font-weight);
+  color: var(--color-ink-2);
+}
+
+.mark {
+  font-stretch: 125%;
+  font-size: var(--text-title-lg);
+  font-weight: var(--text-button--font-weight);
+  color: var(--color-ink);
+}
+
+.neighbour {
+  display: grid;
+  align-content: center;
+  gap: var(--spacing-md);
+  min-height: 100svh;
+  padding: var(--l-header) var(--l-margin) 0;
+  background: var(--color-paper);
+  color: var(--color-ink-2);
+}
+
+.neighbourTitle {
+  font-stretch: 125%;
+  font-size: var(--l-md);
+  line-height: var(--text-display-md--line-height);
+  letter-spacing: var(--text-display-md--letter-spacing);
+  color: var(--color-ink);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-md);
+  font-size: var(--text-body-sm);
+}

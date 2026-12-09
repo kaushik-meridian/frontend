@@ -1,0 +1,655 @@
+/*
+ * Form controls. Tokens only (app/design-tokens.css). The focus ring is the
+ * same everywhere in the kit: a 2px surface gap and a 2px indigo ring.
+ * Static state classes (.isHover, .isFocus) mirror the real states.
+ */
+
+.glyph {
+  flex: none;
+  display: block;
+}
+
+.native {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---------- Field ---------- */
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  min-width: 0;
+}
+
+.labelRow {
+  display: flex;
+  align-items: baseline;
+  gap: var(--spacing-xs);
+}
+
+.label {
+  font-size: var(--text-label);
+  font-weight: var(--text-label--font-weight);
+  line-height: var(--text-label--line-height);
+  color: var(--color-ink);
+}
+
+.optional,
+.counter {
+  font-size: var(--text-caption);
+  color: var(--color-ink-2);
+}
+
+.counter {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.help,
+.error {
+  margin: 0;
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+}
+
+.help {
+  color: var(--color-ink-2);
+}
+
+.error {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  color: var(--color-error);
+}
+
+.error svg {
+  flex: none;
+  margin-top: 1px;
+}
+
+.fieldOff .label {
+  color: var(--color-ink-3);
+}
+
+/* ---------- The control box ---------- */
+
+.control {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 48px;
+  padding: 0 var(--spacing-md);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-rule);
+  color: var(--color-ink);
+  transition: box-shadow var(--duration-fast) var(--ease-standard);
+}
+
+.control:hover:not(.off),
+.control.isHover {
+  box-shadow: inset 0 0 0 1px var(--color-rule-strong);
+}
+
+.control:focus-within:not(.off),
+.control.isFocus {
+  box-shadow:
+    inset 0 0 0 1px var(--color-indigo),
+    0 0 0 2px var(--color-surface),
+    0 0 0 4px var(--color-indigo);
+}
+
+.control.invalid {
+  box-shadow: inset 0 0 0 1.5px var(--color-error);
+}
+
+.control.invalid:focus-within {
+  box-shadow:
+    inset 0 0 0 1.5px var(--color-error),
+    0 0 0 2px var(--color-surface),
+    0 0 0 4px var(--color-error);
+}
+
+.control.off {
+  background: var(--color-paper);
+  box-shadow: inset 0 0 0 1px var(--color-rule);
+  color: var(--color-ink-3);
+  cursor: not-allowed;
+}
+
+.input,
+.textarea,
+.select {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font: inherit;
+  font-size: var(--text-body-md);
+  color: inherit;
+}
+
+.input::placeholder,
+.textarea::placeholder {
+  color: var(--color-ink-2);
+}
+
+.off .input::placeholder,
+.off .textarea::placeholder {
+  color: var(--color-ink-3);
+}
+
+.input:disabled,
+.textarea:disabled,
+.select:disabled {
+  cursor: not-allowed;
+}
+
+.input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.lead,
+.trail {
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: var(--color-ink-2);
+}
+
+.off .lead,
+.off .trail {
+  color: var(--color-ink-3);
+}
+
+.area {
+  height: auto;
+  align-items: stretch;
+  padding: var(--spacing-sm) var(--spacing-md);
+}
+
+.textarea {
+  min-height: 96px;
+  resize: vertical;
+  line-height: var(--text-body-md--line-height);
+}
+
+.selectBox {
+  padding-right: var(--spacing-sm);
+}
+
+.select {
+  appearance: none;
+  cursor: pointer;
+}
+
+.empty .select {
+  color: var(--color-ink-2);
+}
+
+.selectBox .trail {
+  pointer-events: none;
+}
+
+/* ---------- Search ---------- */
+
+.search {
+  height: 44px;
+  padding: 0 6px 0 var(--spacing-md);
+  border-radius: var(--radius-pill);
+  gap: var(--spacing-xs);
+}
+
+.search36 {
+  height: 36px;
+}
+
+.search .input {
+  font-size: var(--text-body-sm);
+}
+
+.clear {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-ink-2);
+  cursor: pointer;
+}
+
+.clear:hover {
+  background: var(--color-neutral-100);
+  color: var(--color-ink);
+}
+
+.kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  margin-right: 4px;
+  padding: 0 7px;
+  border-radius: var(--radius-xs);
+  background: var(--color-paper);
+  box-shadow: inset 0 0 0 1px var(--color-rule);
+  font-family: inherit;
+  font-size: var(--text-caption);
+  font-weight: 500;
+  color: var(--color-ink-2);
+  line-height: 1;
+}
+
+/* ---------- Checkbox, radio, toggle ---------- */
+
+.check {
+  position: relative;
+  display: inline-flex;
+  align-items: flex-start;
+  gap: var(--spacing-sm);
+  cursor: pointer;
+  color: var(--color-ink);
+}
+
+.box {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  border-radius: var(--radius-xs);
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1.5px var(--color-rule-strong);
+  color: var(--color-on-indigo);
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard);
+}
+
+.round {
+  border-radius: var(--radius-full);
+}
+
+.tick,
+.dash,
+.dot {
+  position: absolute;
+  opacity: 0;
+  transform: scale(0.6);
+  transition:
+    opacity var(--duration-fast) var(--ease-standard),
+    transform var(--duration-fast) var(--ease-standard);
+}
+
+.tick {
+  display: grid;
+  place-items: center;
+}
+
+.dash {
+  width: 10px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--color-on-indigo);
+}
+
+.check:hover .box,
+.check.isHover .box {
+  box-shadow: inset 0 0 0 1.5px var(--color-ink-2);
+}
+
+.native:checked + .box,
+.boxMixed {
+  background: var(--color-indigo);
+  box-shadow: none;
+}
+
+.check:hover .native:checked + .box,
+.check.isHover .native:checked + .box {
+  background: var(--color-indigo-600);
+  box-shadow: none;
+}
+
+.native:checked + .box .tick,
+.native:checked + .box .dot,
+.boxMixed .dash {
+  opacity: 1;
+  transform: none;
+}
+
+.boxMixed .tick {
+  opacity: 0;
+}
+
+.native:focus-visible + .box,
+.check.isFocus .box,
+.native:focus-visible + .track,
+.check.isFocus .track {
+  outline: 2px solid var(--color-indigo);
+  outline-offset: 2px;
+}
+
+.checkOff {
+  cursor: not-allowed;
+  color: var(--color-ink-3);
+}
+
+.checkOff .box,
+.checkOff:hover .box {
+  background: var(--color-paper);
+  box-shadow: inset 0 0 0 1.5px var(--color-rule);
+}
+
+.checkOff .native:checked + .box,
+.checkOff:hover .native:checked + .box {
+  background: var(--color-neutral-200);
+  box-shadow: none;
+}
+
+.checkText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.checkLabel {
+  font-size: var(--text-body-sm);
+  line-height: 22px;
+}
+
+.checkDesc {
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  color: var(--color-ink-2);
+}
+
+.checkOff .checkDesc {
+  color: var(--color-ink-3);
+}
+
+.toggleRow {
+  align-items: flex-start;
+}
+
+.labelFirst {
+  flex-direction: row-reverse;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.track {
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 26px;
+  margin-top: -2px;
+  border-radius: var(--radius-pill);
+  background: var(--color-neutral-300);
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+
+.knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--color-ink) 22%, transparent);
+  transition: transform var(--duration-base) var(--ease-standard);
+}
+
+.check:hover .track,
+.check.isHover .track {
+  background: var(--color-neutral-400);
+}
+
+.native:checked + .track {
+  background: var(--color-indigo);
+}
+
+.check:hover .native:checked + .track,
+.check.isHover .native:checked + .track {
+  background: var(--color-indigo-600);
+}
+
+.native:checked + .track .knob {
+  transform: translateX(18px);
+}
+
+.checkOff .track,
+.checkOff:hover .track {
+  background: var(--color-neutral-100);
+}
+
+.checkOff .native:checked + .track,
+.checkOff:hover .native:checked + .track {
+  background: var(--color-indigo-200);
+}
+
+.checkOff .knob {
+  box-shadow: none;
+}
+
+/* ---------- Segmented control ---------- */
+
+.segmented {
+  position: relative;
+  display: inline-grid;
+  align-items: stretch;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--color-neutral-100);
+  font-size: var(--text-label);
+  font-weight: var(--text-label--font-weight);
+}
+
+.segThumb {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--color-ink) 6%, transparent),
+    0 4px 10px -4px color-mix(in srgb, var(--color-ink) 25%, transparent);
+  transition: transform var(--duration-base) var(--ease-standard);
+}
+
+.segItem {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 var(--spacing-md);
+  border-radius: var(--radius-pill);
+  color: var(--color-ink-2);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--duration-fast) var(--ease-standard);
+}
+
+.segItem:hover,
+.segHover {
+  color: var(--color-ink);
+}
+
+.segItem:not(.segOn):hover,
+.segHover:not(.segOn) {
+  background: color-mix(in srgb, var(--color-ink) 5%, transparent);
+}
+
+.segOn {
+  color: var(--color-ink);
+}
+
+.segItem svg {
+  width: 18px;
+  height: 18px;
+}
+
+.segmented:focus-within,
+.segFocus {
+  outline: 2px solid var(--color-indigo);
+  outline-offset: 2px;
+}
+
+.segOff {
+  opacity: 0.55;
+}
+
+.segOff .segItem {
+  cursor: not-allowed;
+}
+
+/* ---------- Chips ---------- */
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-rule-strong);
+  color: var(--color-ink);
+  font: inherit;
+  font-size: var(--text-label);
+  font-weight: var(--text-label--font-weight);
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  outline: none;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard);
+}
+
+.chip svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+button.chip:hover:not(:disabled),
+.chip.isHover {
+  background: var(--color-neutral-50);
+  box-shadow: inset 0 0 0 1px var(--color-ink-2);
+}
+
+.chip:focus-visible,
+.chip.isFocus {
+  box-shadow:
+    inset 0 0 0 1px var(--color-rule-strong),
+    0 0 0 2px var(--color-surface),
+    0 0 0 4px var(--color-indigo);
+}
+
+.chipOn,
+button.chipOn:hover:not(:disabled) {
+  background: var(--color-indigo-soft);
+  box-shadow: inset 0 0 0 1px var(--color-indigo-200);
+  color: var(--color-indigo-deep);
+}
+
+.chipTick {
+  display: grid;
+  place-items: center;
+  margin-left: -2px;
+}
+
+.chipCount {
+  margin-left: 2px;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink-2);
+}
+
+.chipOn .chipCount {
+  color: var(--color-indigo-deep);
+}
+
+.chip:disabled,
+.chipOff {
+  background: var(--color-paper);
+  box-shadow: inset 0 0 0 1px var(--color-rule);
+  color: var(--color-ink-3);
+  cursor: not-allowed;
+}
+
+.chipSuggest {
+  height: 40px;
+  padding: 0 18px;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--color-ink) 7%, transparent),
+    0 10px 24px -16px color-mix(in srgb, var(--color-ink) 40%, transparent);
+  font-weight: 400;
+  font-size: var(--text-body-sm);
+}
+
+button.chipSuggest:hover:not(:disabled) {
+  background: var(--color-surface);
+  box-shadow:
+    0 0 0 1px var(--color-indigo),
+    0 10px 24px -16px color-mix(in srgb, var(--color-ink) 40%, transparent);
+}
+
+.chipInput {
+  padding: 0 4px 0 14px;
+  background: var(--color-neutral-100);
+  box-shadow: none;
+  cursor: default;
+}
+
+.chipX {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-ink-2);
+  cursor: pointer;
+}
+
+.chipX:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--color-ink) 9%, transparent);
+  color: var(--color-ink);
+}
+
+.chipX:disabled {
+  cursor: not-allowed;
+  color: var(--color-ink-3);
+}
+
+.chipX:focus-visible {
+  outline: 2px solid var(--color-indigo);
+  outline-offset: 0;
+}

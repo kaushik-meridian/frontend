@@ -1,0 +1,933 @@
+/*
+ * Meridian design system components. Every value comes from the DESIGN.md
+ * tokens in app/design-tokens.css (--color-*, --radius-*, --spacing-*,
+ * --text-*). Gradients use the light colours only, as DESIGN.md allows.
+ */
+
+/* ---------- Type roles ---------- */
+
+.display {
+  margin: 0;
+  font-stretch: 125%;
+  font-weight: 400;
+}
+
+.dHero {
+  composes: display;
+  font-size: var(--text-display-hero);
+  line-height: var(--text-display-hero--line-height);
+  letter-spacing: var(--text-display-hero--letter-spacing);
+}
+
+.dXl {
+  composes: display;
+  font-size: var(--text-display-xl);
+  line-height: var(--text-display-xl--line-height);
+  letter-spacing: var(--text-display-xl--letter-spacing);
+}
+
+.dLg {
+  composes: display;
+  font-size: var(--text-display-lg);
+  line-height: var(--text-display-lg--line-height);
+  letter-spacing: var(--text-display-lg--letter-spacing);
+}
+
+.dMd {
+  composes: display;
+  font-size: var(--text-display-md);
+  line-height: var(--text-display-md--line-height);
+  letter-spacing: var(--text-display-md--letter-spacing);
+}
+
+.dSm {
+  composes: display;
+  font-size: var(--text-display-sm);
+  line-height: var(--text-display-sm--line-height);
+  letter-spacing: var(--text-display-sm--letter-spacing);
+}
+
+.numeral {
+  composes: display;
+  font-size: var(--text-numeral);
+  line-height: var(--text-numeral--line-height);
+  letter-spacing: var(--text-numeral--letter-spacing);
+}
+
+.titleLg {
+  margin: 0;
+  font-stretch: 112%;
+  font-size: var(--text-title-lg);
+  font-weight: var(--text-title-lg--font-weight);
+  line-height: var(--text-title-lg--line-height);
+  letter-spacing: var(--text-title-lg--letter-spacing);
+}
+
+.titleMd {
+  margin: 0;
+  font-stretch: 112%;
+  font-size: var(--text-title-md);
+  font-weight: var(--text-title-md--font-weight);
+  line-height: var(--text-title-md--line-height);
+  letter-spacing: var(--text-title-md--letter-spacing);
+}
+
+.bodyLg {
+  margin: 0;
+  font-size: var(--text-body-lg);
+  line-height: var(--text-body-lg--line-height);
+}
+
+.bodyMd {
+  margin: 0;
+  font-size: var(--text-body-md);
+  line-height: var(--text-body-md--line-height);
+}
+
+.bodySm {
+  margin: 0;
+  font-size: var(--text-body-sm);
+  line-height: var(--text-body-sm--line-height);
+}
+
+.label {
+  margin: 0;
+  font-size: var(--text-label);
+  font-weight: var(--text-label--font-weight);
+  line-height: var(--text-label--line-height);
+}
+
+.caption {
+  margin: 0;
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  color: var(--color-ink-2);
+}
+
+.spec {
+  margin: 0;
+  font-stretch: 85%;
+  font-size: var(--text-spec);
+  font-weight: var(--text-spec--font-weight);
+  line-height: var(--text-spec--line-height);
+  letter-spacing: var(--text-spec--letter-spacing);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Grounds: the four gradients and grain ---------- */
+
+/* The four CSS grounds: soft corner light. Recipes mirror app/_brand/grounds.ts; keep them in step. */
+
+.dawn {
+  background:
+    radial-gradient(55% 75% at 12% 16%, var(--color-light-peach) 0%, transparent 70%),
+    radial-gradient(42% 55% at 64% 36%, color-mix(in srgb, var(--color-rim) 22%, transparent) 0%, transparent 72%),
+    radial-gradient(62% 70% at 94% 96%, var(--color-light-lavender) 0%, transparent 72%),
+    var(--color-paper);
+}
+
+.noon {
+  background:
+    radial-gradient(48% 60% at 88% 0%, color-mix(in srgb, var(--color-light-sky) 42%, transparent) 0%, transparent 70%),
+    radial-gradient(52% 62% at 8% 100%, color-mix(in srgb, var(--color-light-lavender) 30%, transparent) 0%, transparent 72%),
+    var(--color-indigo);
+  color: var(--color-on-indigo);
+}
+
+.haze {
+  background:
+    radial-gradient(50% 60% at 96% 0%, color-mix(in srgb, var(--color-light-lavender) 70%, transparent) 0%, transparent 70%),
+    radial-gradient(45% 55% at 0% 100%, color-mix(in srgb, var(--color-light-peach) 60%, transparent) 0%, transparent 70%),
+    var(--color-paper);
+}
+
+.dusk {
+  background:
+    radial-gradient(70% 90% at 52% 115%, color-mix(in srgb, var(--color-rim) 40%, transparent) 0%, transparent 70%),
+    radial-gradient(55% 80% at 6% 92%, var(--color-light-peach) 0%, transparent 72%),
+    radial-gradient(55% 80% at 98% 62%, var(--color-light-lavender) 0%, transparent 72%),
+    var(--color-paper);
+}
+
+/*
+ * Dusk in two layers, for a close whose light moves (the landing's closing: the rim rises as the
+ * section arrives). The same recipes as .dusk: stacked over paper in this order, .duskSides then
+ * .duskRim (the rim on top), they paint exactly .dusk. Each layer is transparent outside its light.
+ */
+.duskSides {
+  background:
+    radial-gradient(55% 80% at 6% 92%, var(--color-light-peach) 0%, transparent 72%),
+    radial-gradient(55% 80% at 98% 62%, var(--color-light-lavender) 0%, transparent 72%);
+}
+
+.duskRim {
+  background: radial-gradient(70% 90% at 52% 115%, color-mix(in srgb, var(--color-rim) 40%, transparent) 0%, transparent 70%);
+}
+
+.grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.16;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+.noonLine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--color-line);
+  box-shadow: 0 0 22px 3px color-mix(in srgb, var(--color-line) 60%, transparent);
+}
+
+/* ---------- Brand ---------- */
+
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.475em;
+  font-stretch: 125%;
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: var(--color-ink);
+  text-decoration: none;
+  line-height: 1;
+}
+
+.wordmarkOnIndigo {
+  color: var(--color-on-indigo);
+}
+
+.mark {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: 0.95em;
+  height: 0.95em;
+  border-radius: 50%;
+  background: var(--color-indigo);
+}
+
+.mark::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -0.1425em;
+  bottom: -0.1425em;
+  width: max(2px, 0.095em);
+  transform: translateX(-50%);
+  background: var(--color-line);
+  box-shadow: 0 0 0 max(1px, 0.0475em) var(--color-indigo);
+}
+
+.markOnIndigo {
+  background: var(--color-surface);
+}
+
+.markOnIndigo::after {
+  background: var(--color-indigo);
+  box-shadow: 0 0 0 max(1px, 0.0475em) var(--color-surface);
+}
+
+/* ---------- Buttons ----------
+ * Each variant sets its colours as custom properties; .btn draws them.
+ * Static state classes (.isHover, .isPressed, .isFocus) mirror the real
+ * pointer and keyboard states so every state can be shown side by side. */
+
+.btn {
+  --b-bg: transparent;
+  --b-fg: var(--color-ink);
+  --b-line: transparent;
+  --b-hover: color-mix(in srgb, var(--color-ink) 6%, transparent);
+  --b-press: color-mix(in srgb, var(--color-ink) 11%, transparent);
+  --b-gap: var(--color-surface);
+  --b-ring: var(--color-indigo);
+  --b-off-bg: transparent;
+  --b-off-fg: var(--color-ink-3);
+  --b-off-line: transparent;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-xs);
+  height: 48px;
+  padding: 0 var(--spacing-lg);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--b-bg);
+  color: var(--b-fg);
+  box-shadow: inset 0 0 0 1.5px var(--b-line);
+  font: inherit;
+  font-size: var(--text-button);
+  font-weight: var(--text-button--font-weight);
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  outline: none;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard),
+    transform var(--duration-instant) var(--ease-standard);
+}
+
+.btn > svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+.btn:hover:not(:disabled),
+.btn.isHover {
+  background: var(--b-hover);
+}
+
+.btn:active:not(:disabled),
+.btn.isPressed {
+  background: var(--b-press);
+  transform: scale(0.985);
+}
+
+.btn:focus-visible,
+.btn.isFocus {
+  box-shadow:
+    inset 0 0 0 1.5px var(--b-line),
+    0 0 0 2px var(--b-gap),
+    0 0 0 4px var(--b-ring);
+}
+
+.btn:disabled {
+  background: var(--b-off-bg);
+  color: var(--b-off-fg);
+  box-shadow: inset 0 0 0 1.5px var(--b-off-line);
+  cursor: not-allowed;
+}
+
+.btn.isLoading {
+  cursor: progress;
+}
+
+.btnFull {
+  width: 100%;
+}
+
+.size36 {
+  height: 36px;
+  padding: 0 var(--spacing-md);
+  gap: 6px;
+  font-size: var(--text-label);
+}
+
+.size36 > svg {
+  width: 18px;
+  height: 18px;
+}
+
+.size56 {
+  height: 56px;
+  padding: 0 var(--spacing-xl);
+  gap: 10px;
+  font-size: var(--text-body-md);
+}
+
+.iconBtn {
+  width: 48px;
+  padding: 0;
+}
+
+.iconBtn.size36 {
+  width: 36px;
+}
+
+.iconBtn.size56 {
+  width: 56px;
+}
+
+.primary {
+  --b-bg: var(--color-indigo);
+  --b-fg: var(--color-on-indigo);
+  --b-hover: var(--color-indigo-600);
+  --b-press: var(--color-indigo-deep);
+  --b-off-bg: var(--color-neutral-100);
+  --b-off-fg: var(--color-ink-3);
+}
+
+/* Kept for older pages: the pressed primary. */
+.primaryActive {
+  background: var(--color-indigo-deep);
+}
+
+.secondary {
+  --b-line: var(--color-ink);
+  --b-off-line: var(--color-rule-strong);
+}
+
+.quiet {
+  --b-fg: var(--color-ink);
+}
+
+.destructive {
+  --b-bg: var(--color-error);
+  --b-fg: var(--color-on-error);
+  --b-hover: color-mix(in srgb, var(--color-error) 88%, var(--color-ink));
+  --b-press: color-mix(in srgb, var(--color-error) 74%, var(--color-ink));
+  --b-ring: var(--color-error);
+  --b-off-bg: var(--color-neutral-100);
+}
+
+.onIndigo,
+.secondaryOnIndigo,
+.quietOnIndigo {
+  --b-gap: var(--color-indigo);
+  --b-ring: var(--color-on-indigo);
+  --b-off-fg: color-mix(in srgb, var(--color-on-indigo) 55%, transparent);
+}
+
+.onIndigo {
+  --b-bg: var(--color-surface);
+  --b-fg: var(--color-indigo);
+  --b-hover: var(--color-indigo-50);
+  --b-press: var(--color-indigo-100);
+  --b-off-bg: color-mix(in srgb, var(--color-on-indigo) 22%, transparent);
+}
+
+.secondaryOnIndigo {
+  --b-fg: var(--color-on-indigo);
+  --b-line: var(--color-on-indigo);
+  --b-hover: color-mix(in srgb, var(--color-on-indigo) 12%, transparent);
+  --b-press: color-mix(in srgb, var(--color-on-indigo) 22%, transparent);
+  --b-off-line: color-mix(in srgb, var(--color-on-indigo) 40%, transparent);
+}
+
+.quietOnIndigo {
+  --b-fg: var(--color-on-indigo);
+  --b-hover: color-mix(in srgb, var(--color-on-indigo) 12%, transparent);
+  --b-press: color-mix(in srgb, var(--color-on-indigo) 22%, transparent);
+}
+
+/* ---------- Spinner ---------- */
+
+.spinner {
+  display: inline-block;
+  flex: none;
+  border-radius: var(--radius-full);
+  border: 2px solid color-mix(in srgb, currentColor 22%, transparent);
+  border-top-color: currentColor;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 2.4s;
+  }
+}
+
+.send {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 50px;
+  height: 50px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--color-indigo);
+  color: var(--color-on-indigo);
+  cursor: pointer;
+  outline: none;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    transform var(--duration-instant) var(--ease-standard);
+}
+
+.send:hover:not(:disabled) {
+  background: var(--color-indigo-600);
+}
+
+.send:active:not(:disabled) {
+  background: var(--color-indigo-deep);
+  transform: scale(0.96);
+}
+
+.send:focus-visible {
+  box-shadow:
+    0 0 0 2px var(--color-surface),
+    0 0 0 4px var(--color-indigo);
+}
+
+.send:disabled {
+  background: var(--color-neutral-100);
+  color: var(--color-ink-3);
+  cursor: not-allowed;
+}
+
+/* ---------- Prompt bar ---------- */
+
+.prompt {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  width: 100%;
+  max-width: 560px;
+  height: 66px;
+  padding: 8px 8px 8px var(--spacing-lg);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--color-ink) 8%, transparent),
+    0 24px 50px -24px color-mix(in srgb, var(--color-ink) 35%, transparent);
+}
+
+.promptInput {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font: inherit;
+  font-size: var(--text-body-lg);
+  color: var(--color-ink);
+}
+
+.promptInput::placeholder {
+  color: var(--color-ink-2);
+}
+
+.promptNote {
+  margin: var(--spacing-sm) 0 0 var(--spacing-lg);
+  font-size: var(--text-caption);
+  color: var(--color-ink-2);
+}
+
+/* ---------- Text input ---------- */
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  width: 100%;
+}
+
+.fieldLabel {
+  font-size: var(--text-label);
+  font-weight: var(--text-label--font-weight);
+}
+
+.input {
+  height: 48px;
+  padding: 0 var(--spacing-md);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  font: inherit;
+  font-size: var(--text-body-md);
+  color: var(--color-ink);
+  outline: none;
+}
+
+.input::placeholder {
+  color: var(--color-ink-2);
+}
+
+.input:focus,
+.inputFocus {
+  box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-indigo);
+}
+
+.inputError {
+  border-color: var(--color-error);
+}
+
+.fieldMessage {
+  font-size: var(--text-caption);
+  color: var(--color-error);
+}
+
+/* ---------- Tags ---------- */
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 6px;
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+  line-height: 1;
+}
+
+.tagExample {
+  padding: 5px 10px;
+  box-shadow: inset 0 0 0 1px var(--color-rule-strong);
+  font-size: var(--text-caption);
+  color: var(--color-ink-2);
+}
+
+.tagStatus {
+  padding: 7px 12px;
+  background: var(--color-indigo-soft);
+  color: var(--color-indigo-deep);
+  font-size: var(--text-label);
+  font-weight: var(--text-label--font-weight);
+}
+
+.tagStatus::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* ---------- Cards ---------- */
+
+.card {
+  display: flex;
+  flex-direction: column;
+  padding: 34px 36px;
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--color-ink) 6%, transparent),
+    0 40px 70px -40px color-mix(in srgb, var(--color-ink) 28%, transparent);
+}
+
+.cardCompact {
+  padding: var(--spacing-lg);
+  border-radius: var(--radius-lg);
+}
+
+.lifted {
+  box-shadow: 0 30px 60px -20px color-mix(in srgb, var(--color-ink) 45%, transparent);
+}
+
+/* ---------- Verdicts ---------- */
+
+.verdicts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.verdictRow {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  align-items: center;
+  gap: var(--spacing-lg);
+  padding: 16px 0;
+  border-top: 1px solid var(--color-rule);
+}
+
+.verdictButton {
+  all: unset;
+  display: contents;
+  cursor: pointer;
+}
+
+.feature {
+  font-stretch: 112%;
+  font-size: var(--text-title-md);
+  font-weight: var(--text-title-md--font-weight);
+  letter-spacing: var(--text-title-md--letter-spacing);
+  line-height: 1.3;
+}
+
+.build {
+  padding: 1px 8px;
+  margin: 0 -2px;
+  background: var(--color-mark-lime);
+  color: var(--color-on-mark);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.defer,
+.kill {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 9px;
+  padding: 7px 16px 8px 12px;
+  border-radius: var(--radius-pill);
+}
+
+.defer {
+  background: var(--color-mark-lilac);
+  color: var(--color-on-mark);
+}
+
+.kill {
+  background: var(--color-ink);
+  color: var(--color-surface);
+}
+
+.defer b,
+.kill b {
+  font-stretch: 100%;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.kill s {
+  text-decoration-thickness: 1.5px;
+  color: color-mix(in srgb, var(--color-surface) 72%, transparent);
+}
+
+.reason {
+  font-size: var(--text-body-sm);
+  color: var(--color-ink-2);
+}
+
+/* ---------- Stages ---------- */
+
+.stages {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stage {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 9px 0;
+  border: 0;
+  border-top: 1px solid var(--color-rule);
+  background: none;
+  font: inherit;
+  font-size: var(--text-body-md);
+  color: var(--color-ink-2);
+  text-align: left;
+}
+
+button.stage {
+  cursor: pointer;
+}
+
+.step {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-full);
+  box-shadow: inset 0 0 0 1px var(--color-rule-strong);
+  font-size: 12px;
+  font-weight: 600;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease;
+}
+
+.stageDone {
+  color: var(--color-ink);
+}
+
+.stageDone .step {
+  background: var(--color-ink);
+  color: var(--color-surface);
+  box-shadow: none;
+}
+
+.stageNow {
+  color: var(--color-ink);
+  font-weight: 500;
+}
+
+.stageNow .step {
+  background: var(--color-indigo);
+  color: var(--color-on-indigo);
+  box-shadow: none;
+}
+
+/* ---------- Date readout ---------- */
+
+.dateNum {
+  color: var(--color-indigo);
+}
+
+.dateNum span {
+  margin-left: 14px;
+  font-size: var(--text-display-sm);
+  letter-spacing: var(--text-display-sm--letter-spacing);
+  color: var(--color-ink);
+}
+
+.weeks {
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+  height: 64px;
+}
+
+.weeks i {
+  flex: 1;
+  border-radius: var(--radius-xs);
+  background: color-mix(in srgb, var(--color-ink) 10%, transparent);
+}
+
+.weeks .weekNow {
+  background: var(--color-indigo);
+}
+
+/* ---------- Chat ---------- */
+
+.chat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.bubble {
+  max-width: 82%;
+  padding: 14px 18px;
+  font-size: var(--text-body-md);
+  line-height: 1.45;
+  color: var(--color-ink);
+}
+
+.astra {
+  align-self: flex-start;
+  border-radius: var(--radius-lg) var(--radius-lg) var(--radius-lg) var(--radius-xs);
+  background: var(--color-surface);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-ink) 6%, transparent);
+}
+
+.founder {
+  align-self: flex-end;
+  border-radius: var(--radius-lg) var(--radius-lg) var(--radius-xs) var(--radius-lg);
+  background: var(--color-indigo-soft);
+}
+
+.speaker {
+  display: block;
+  margin-bottom: 4px;
+  font-size: var(--text-caption);
+  font-weight: 600;
+  color: var(--color-ink-2);
+}
+
+/* ---------- Build sheet ---------- */
+
+.sheet {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  background: var(--color-sheet);
+  color: var(--color-ink);
+  border: 1px solid var(--color-sheet-rule);
+}
+
+.band {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--spacing-xl) 0 var(--spacing-lg);
+  background: var(--color-band-orange);
+  color: var(--color-on-band);
+}
+
+.bandWord {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  white-space: nowrap;
+  font-stretch: 125%;
+  font-size: var(--text-display-md);
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.specTable {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.specTable th {
+  padding: 10px 14px;
+  background: var(--color-ink);
+  color: var(--color-sheet);
+  font-weight: 500;
+  text-align: left;
+}
+
+.specTable td {
+  padding: 13px 14px;
+  border-bottom: 1px solid var(--color-sheet-rule);
+}
+
+.specTable td:first-child {
+  width: 110px;
+  font-weight: 600;
+}
+
+/* ---------- Line drawings ---------- */
+
+.drawing {
+  width: 100%;
+  height: auto;
+}
+
+.drawing :global(*) {
+  vector-effect: non-scaling-stroke;
+}
+
+.drawing :global(rect),
+.drawing :global(circle) {
+  fill: var(--color-surface);
+  stroke: var(--color-ink);
+  stroke-width: 1.3;
+}
+
+.drawing :global(path) {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 1.2;
+}
+
+.drawing :global(.slab) {
+  fill: var(--color-sheet-rule);
+}
+
+.drawing :global(.detail) :global(*) {
+  fill: none;
+  stroke-width: 1.1;
+}
+
+.drawing :global(.axis) {
+  stroke: var(--color-ink-2);
+  stroke-width: 1;
+  stroke-dasharray: 3 6;
+}
+
+.drawing :global(.callout) {
+  stroke-width: 1;
+}
+
+.drawing :global(.dot) {
+  fill: var(--color-ink);
+  stroke: none;
+}
+
+.drawing :global(.name) {
+  fill: var(--color-ink);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.drawing :global(.note) {
+  fill: var(--color-ink-2);
+  font-size: 13px;
+}

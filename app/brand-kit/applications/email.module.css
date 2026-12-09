@@ -1,0 +1,252 @@
+/* Email at 600px wide. Tokens only. */
+
+.mail {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-size: var(--text-body-md);
+  line-height: 1.5;
+}
+
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 28px 40px;
+}
+
+.hero {
+  position: relative;
+  height: 272px;
+  margin: 0 20px;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+}
+
+.heroIn {
+  position: absolute;
+  left: 36px;
+  right: 36px;
+  bottom: 34px;
+  display: grid;
+  gap: 16px;
+  color: var(--color-on-indigo);
+}
+
+.heroKicker {
+  font-size: var(--text-label);
+  font-weight: var(--text-label--font-weight);
+}
+
+.heroLine {
+  max-width: 8em;
+  color: var(--color-on-indigo);
+}
+
+.body {
+  display: grid;
+  gap: 22px;
+  padding: 36px 40px 12px;
+}
+
+.body b {
+  font-weight: 600;
+}
+
+.tally {
+  display: flex;
+  gap: 8px;
+  font-size: var(--text-label);
+  font-weight: var(--text-label--font-weight);
+}
+
+.tally span {
+  padding: 6px 12px;
+  line-height: 1.2;
+}
+
+.tally b {
+  font-weight: 700;
+}
+
+.tally span:nth-child(1) {
+  background: var(--color-mark-lime);
+  color: var(--color-on-mark);
+}
+
+.tally span:nth-child(2) {
+  border-radius: var(--radius-pill);
+  background: var(--color-mark-lilac);
+  color: var(--color-on-mark);
+}
+
+.tally span:nth-child(3) {
+  border-radius: var(--radius-pill);
+  background: var(--color-ink);
+  color: var(--color-surface);
+}
+
+.card {
+  padding: 4px 24px;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-ink) 6%, transparent);
+}
+
+.card li:first-child {
+  border-top: 0;
+}
+
+.date {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 22px;
+  align-items: center;
+  padding: 22px 24px;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-ink) 6%, transparent);
+}
+
+.dateNum {
+  color: var(--color-indigo);
+}
+
+.dateText {
+  display: grid;
+  gap: 4px;
+  font-size: var(--text-body-sm);
+  line-height: 1.4;
+}
+
+.dateText b {
+  font-weight: 600;
+}
+
+.dateText span {
+  font-size: var(--text-caption);
+  color: var(--color-ink-2);
+}
+
+.cta {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 6px 0 0;
+}
+
+.foot {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 16px;
+  align-items: start;
+  margin-top: auto;
+  padding: 26px 40px 34px;
+  border-top: 1px solid var(--color-rule);
+  font-size: var(--text-caption);
+  line-height: 1.55;
+  color: var(--color-ink-2);
+}
+
+.foot p {
+  margin: 0;
+}
+
+.foot u {
+  color: var(--color-ink);
+  text-underline-offset: 2px;
+}
+
+/* ---------- Inbox preview ---------- */
+
+.inbox {
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--color-ink) 6%, transparent),
+    0 40px 70px -40px color-mix(in srgb, var(--color-ink) 28%, transparent);
+}
+
+.inboxBar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 22px;
+  border-bottom: 1px solid var(--color-rule);
+}
+
+.msg {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 14px;
+  padding: 16px 22px;
+  border-bottom: 1px solid var(--color-rule);
+}
+
+.msg:last-child {
+  border-bottom: 0;
+}
+
+.msgNew {
+  background: var(--color-indigo-50);
+  box-shadow: inset 3px 0 0 var(--color-indigo);
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-full);
+  background: var(--color-indigo);
+}
+
+.avatarGhost {
+  background: var(--color-neutral-100);
+}
+
+.msgText {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.msgTop {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--text-body-sm);
+}
+
+.msgTop b {
+  font-weight: 600;
+}
+
+.msgTime {
+  font-size: var(--text-caption);
+  color: var(--color-ink-2);
+}
+
+.subject {
+  font-size: var(--text-body-sm);
+  font-weight: 600;
+}
+
+.pre {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-body-sm);
+  color: var(--color-ink-2);
+}
+
+.ghost {
+  display: block;
+  height: 9px;
+  margin: 4px 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-neutral-100);
+}
