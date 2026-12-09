@@ -1,36 +1,52 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Meridian frontend
 
-## Getting Started
+Meridian's design work as a Next.js app: the brand guidelines (v3), the new landing page, and the explorations behind them.
 
-First, run the development server:
+## Getting started
+
+The project uses [Bun](https://bun.sh) (see `packageManager` in `package.json`).
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
+bun install
+cp .env.example .env.local   # optional: use the live API
 bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000). The index there links to every page. The two main ones are:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- **Brand guidelines:** [http://localhost:3000/brand-kit](http://localhost:3000/brand-kit)
+- **Landing page:** [http://localhost:3000/landing-page](http://localhost:3000/landing-page)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The landing page fetches its showcase and media feeds, and posts demo requests, through `/api/*`. `next.config.ts` forwards those calls to `MERIDIAN_API_ORIGIN`. If that variable isn't set, they go to the local backend at `http://localhost:8001` (the FastAPI app in `../product_intelligence_engine`). `.env.example` sets it to the live API.
 
-## Learn More
+| Script | What it does |
+| --- | --- |
+| `bun dev` | Development server |
+| `bun run build` | Production build |
+| `bun start` | Serve the production build |
+| `bun run lint` | ESLint |
 
-To learn more about Next.js, take a look at the following resources:
+## Pages
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Route | What it is |
+| --- | --- |
+| `/` | Index of all the design work |
+| `/brand-kit` | Brand guidelines v3, in twelve chapters. Also available as a PDF: `public/meridian-brand-kit-v3.pdf` |
+| `/landing-page` | The new landing page. Its plan and status are in `app/landing-page/LANDING_PLAN.md` |
+| `/moods/1` to `/moods/4` | The four brand mood studies |
+| `/mix` | Four palettes combined with four looks |
+| `/brand` | The v2 "Noon" palette in use, an early draft |
+| `/light-lab` | The light-field presets side by side |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Folders whose names start with `_` (`_ds`, `_brand`, `_kit` and so on) hold shared code and aren't routes.
 
-## Deploy on Vercel
+## Design system
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+All UI follows `../DESIGN.md` at the workspace root.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- The tokens are in `app/design-tokens.css`. Use them as Tailwind classes or CSS variables, and never hard-code hex, px or font values.
+- The shared components are in `app/_ds/`.
+
+## Next.js version
+
+This is Next.js 16.5 with React 19.3, and some of its APIs and conventions differ from older versions. Its docs are in `node_modules/next/dist/docs/`. See `AGENTS.md` for more.
