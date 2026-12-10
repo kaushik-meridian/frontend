@@ -8,7 +8,8 @@ import { motion, prefersReducedMotion, ScrollTrigger } from "./motion";
  *
  * StringTune smooths desktop scrolling by default (modeDesktop "smooth"). Here both
  * modes are set to "default", the browser's own scroll, so GSAP's ScrollTrigger and
- * StringTune read one scroll position and there is never a second smoother.
+ * StringTune read one scroll position. Lenis (SmoothScroll.tsx) is the one smoother: it
+ * animates that native position, so neither library needs to know about it.
  *
  * The library is loaded after the first paint, so the hero never waits on it.
  * Its job on this page: string="progress" (an element's scroll travel as --progress),

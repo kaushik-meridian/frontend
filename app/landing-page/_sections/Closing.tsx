@@ -105,9 +105,7 @@ export function Closing() {
         <div className={cx(ds.grain, s.grain)} />
       </div>
       <div className={cx(l.wrap, s.inner)}>
-        <p className={l.kicker} data-rise>
-          Contact us
-        </p>
+        
         <h2 id="book-title" className={cx(l.xl, s.title)} data-head>
           See your idea <br className={s.br} />
           become a business.

@@ -18,23 +18,34 @@ import s from "./Hardware.module.css";
  * edge, a 56 header row of four cells, a 520 text column with the tag, the headline, a
  * line and the stage table, the drawing (DiagramV3), and a 56 title block.
  *
- * Entering the orange is its own moment (Flood, transitions.md 4.7): the section arrives as a
- * full field of orange that pulls back into the band, done before the text is in reading
- * position. --enter is written by StringTune (string="progress"). The drawing assembles itself
- * when it comes into view (DiagramV3); the headline rises line by line. Leaving, the sheet
- * falls a little behind under the media section's edge (Settle, 4.8, desktop only): --settle,
- * on the sheet.
+ * Entering the orange is its own moment (Flood, transitions.md 4.7). On desktop the sheet is
+ * pinned and the scroll plays it as one scene (PIN): the section arrives as a full field of
+ * orange, holds, then the field pulls back from the right onto the band; the headline rises
+ * line by line; then the drawing assembles (DiagramV3 hands its timeline over); a short hold,
+ * and the page moves on. Scrolling back plays it backwards. On small screens nothing is pinned:
+ * the flood follows the section's entrance and the drawing follows its own way up the screen.
+ * Leaving, the sheet falls a little behind under the media section's edge (Settle, 4.8,
+ * desktop only): --settle, on the sheet, from where the pin lets go.
  *
- * Because the sheet moves, every ScrollTrigger here and in DiagramV3 is measured on the section,
- * which never moves, at the child's layout depth (layoutTop): a refresh while the sheet is
- * settled cannot shift a trigger.
+ * Because the sheet moves, triggers are measured on the section, which never moves, at the
+ * child's layout depth (layoutTop): a refresh while the sheet is settled cannot shift a trigger.
  *
  * Firefox fix (BUILD-2, hardware-diagram 1): ScrollTriggers still waiting for their first
  * refresh are settled one at a time before this section makes its own, and its own are
  * settled after. See settleScrollTriggers in DiagramV3.tsx for the cause.
  */
+
+/**
+ * The pinned scene, in timeline units: the flood takes 1 (its --open, 0 to 1; Hardware.module.css
+ * holds, lands at 0.8 and is gone at 0.92), the text comes in at `text`, the drawing starts at
+ * `drawing` and takes `draw`, then `rest` of hold. `screens`: how far the visitor scrolls while
+ * it is pinned, in screen heights.
+ */
+const PIN = { text: 0.85, drawing: 0.95, draw: 1.4, rest: 0.25, screens: 2.4 };
+
 export function Hardware() {
   const root = useRef<HTMLElement>(null);
+  const drawing = useRef<gsap.core.Timeline | null>(null);
   const { feed, openShowcase } = useLanding();
   const showcase = [...feed.starred, ...feed.showcases].find((x) => x.slug === HARDWARE.showcase);
 
@@ -43,8 +54,20 @@ export function Hardware() {
     settleScrollTriggers();
     const before = new Set(ScrollTrigger.getAll());
     const section = el as HTMLElement;
-    // "When this child's top reaches `at` of the screen", measured on the section.
-    const when = (child: HTMLElement, at: string) => ({ trigger: section, start: () => `top+=${layoutTop(child) - layoutTop(section)} ${at}`, once: true });
+    const depth = (child: HTMLElement) => layoutTop(child) - layoutTop(section);
+    const flood = el.querySelector<HTMLElement>("[data-flood]");
+    const sheet = el.querySelector<HTMLElement>("[data-sheet]");
+
+    // The text's entrance: made paused, played once when the scene reaches it.
+    let textIn = false;
+    let headIn: gsap.core.Tween | null = null;
+    const intro: gsap.core.Tween[] = [];
+    const playText = () => {
+      if (textIn) return;
+      textIn = true;
+      headIn?.play();
+      intro.forEach((t) => t.play());
+    };
 
     const head = el.querySelector<HTMLElement>("[data-head]");
     if (head) {
@@ -55,41 +78,98 @@ export function Hardware() {
         aria: "none",
         autoSplit: true,
         onSplit: (split) =>
-          gsap.from(split.lines, {
+          (headIn = gsap.from(split.lines, {
             yPercent: 108,
             duration: m.dur.scene,
             ease: m.ease.enter,
             stagger: m.stagger * 1.5,
-            scrollTrigger: when(head, "85%"),
-          }),
+            paused: !textIn,
+          })),
       });
     }
-
-    const rise = Array.from(el.querySelectorAll<HTMLElement>("[data-rise]"));
+    const rise = el.querySelectorAll<HTMLElement>("[data-rise]");
     if (rise.length) {
-      gsap.from(rise, {
-        autoAlpha: 0,
-        y: m.rise,
-        duration: m.dur.slow,
-        ease: m.ease.enter,
-        stagger: m.stagger,
-        scrollTrigger: when(rise[0], "88%"),
-      });
+      intro.push(gsap.from(rise, { autoAlpha: 0, y: m.rise, duration: m.dur.slow, ease: m.ease.enter, stagger: m.stagger, paused: true }));
+    }
+    const rows = el.querySelectorAll<HTMLElement>("[data-stage]");
+    if (rows.length) {
+      intro.push(
+        gsap.from(rows, { autoAlpha: 0, y: m.rise / 2, duration: m.dur.slow, ease: m.ease.enter, stagger: m.stagger, delay: m.dur.fast, paused: true }),
+      );
     }
 
-    const rows = Array.from(el.querySelectorAll<HTMLElement>("[data-stage]"));
-    if (rows.length) {
-      gsap.from(rows, {
-        autoAlpha: 0,
-        y: m.rise / 2,
-        duration: m.dur.slow,
-        ease: m.ease.enter,
-        stagger: m.stagger,
-        scrollTrigger: when(rows[0], "92%"),
+    const mm = gsap.matchMedia();
+
+    // Desktop: one pinned scene, scrubbed (linear: the visitor's scroll is the easing).
+    mm.add("(min-width: 1024px)", () => {
+      // Under the header when the sheet fits there, else its bottom on the screen's bottom.
+      const header = () => parseFloat(getComputedStyle(section).scrollMarginTop) || 0;
+      const fits = () => section.offsetHeight + header() <= window.innerHeight;
+      const total = PIN.drawing + PIN.draw + PIN.rest;
+      const scene = gsap.timeline({
+        defaults: { ease: "none" },
+        scrollTrigger: {
+          trigger: section,
+          start: () => (fits() ? `top top+=${header()}` : "bottom bottom"),
+          end: () => `+=${Math.round(window.innerHeight * PIN.screens)}`,
+          pin: true,
+          scrub: 0.6,
+          anticipatePin: 1,
+          invalidateOnRefresh: true,
+          onUpdate: (self) => self.progress >= PIN.text / total && playText(),
+          onLeave: playText,
+        },
       });
-    }
+      if (flood) scene.fromTo(flood, { "--open": 0 }, { "--open": 1, duration: 1 }, 0);
+      const tl = drawing.current;
+      if (tl) {
+        tl.paused(false).timeScale(tl.duration() / PIN.draw);
+        scene.add(tl, PIN.drawing);
+      }
+      scene.set({}, {}, total);
+
+      // Settle, from where the pin lets go: 0 with the sheet's bottom on the screen's bottom, 1 when it leaves the top.
+      const pin = scene.scrollTrigger;
+      if (sheet && pin) {
+        const bottom = () => (fits() ? header() + section.offsetHeight : window.innerHeight);
+        gsap.fromTo(
+          sheet,
+          { "--settle": 0 },
+          {
+            "--settle": 1,
+            ease: "none",
+            scrollTrigger: { trigger: section, start: () => pin.end - (window.innerHeight - bottom()), end: () => pin.end + bottom(), scrub: true },
+          },
+        );
+      }
+    });
+
+    // Small screens: nothing pinned. The flood follows the entrance, the drawing its own way up the screen.
+    mm.add("(max-width: 1023.98px)", () => {
+      if (flood) {
+        gsap.fromTo(
+          flood,
+          { "--open": 0 },
+          { "--open": 1, ease: "none", scrollTrigger: { trigger: section, start: "top bottom", end: "top -25%", scrub: 0.6 } },
+        );
+      }
+      if (head) ScrollTrigger.create({ trigger: section, start: () => `top+=${depth(head)} 80%`, once: true, onEnter: playText });
+      const field = el.querySelector<HTMLElement>("[data-field]");
+      const tl = drawing.current;
+      if (tl && field) {
+        tl.paused(false).timeScale(1);
+        ScrollTrigger.create({
+          trigger: section,
+          start: () => `top+=${depth(field)} 85%`,
+          end: () => `top+=${depth(field) + Math.round(window.innerHeight * 0.6)} 85%`,
+          scrub: 0.6,
+          animation: tl,
+        });
+      }
+    });
 
     settleScrollTriggers(ScrollTrigger.getAll().filter((t) => !before.has(t)));
+    return () => mm.revert();
   });
 
   const open = showcase ? (
@@ -108,24 +188,12 @@ export function Hardware() {
       data-ground="sheet"
       className={s.section}
       aria-labelledby="hardware-title"
-      string="progress"
-      string-id="hardware"
-      string-key="--enter"
-      string-enter-el="top"
-      string-enter-vp="bottom"
-      string-exit-el="top"
-      string-exit-vp="top"
     >
-      <div className={s.flood} aria-hidden />
+      <div className={s.flood} aria-hidden data-flood />
 
       <div
         className={s.sheet}
-        string="progress"
-        string-key="--settle"
-        string-enter-el="bottom"
-        string-enter-vp="bottom"
-        string-exit-el="bottom"
-        string-exit-vp="top"
+        data-sheet
       >
         <div className={s.band}>
           <span className={s.bandWord}>{HARDWARE.band}</span>
@@ -172,7 +240,7 @@ export function Hardware() {
         </div>
 
         <div className={s.drawing}>
-          <DiagramV3 action={open} />
+          <DiagramV3 action={open} onTimeline={(tl) => (drawing.current = tl)} />
         </div>
 
         <dl className={cx(ds.spec, s.block)}>

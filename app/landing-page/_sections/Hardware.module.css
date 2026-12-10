@@ -16,8 +16,8 @@
   --row: var(--spacing-gutter);
   --pad-text: var(--l-margin);
   --pad-draw: var(--l-margin);
-  /* StringTune's variable does not inherit, so it is passed on to the children from here. */
-  --open: var(--enter, 1);
+  /* The flood's progress, set by GSAP on the flood itself (Hardware.tsx); 1 (no orange) without it. */
+  --open: 1;
 
   position: relative;
   z-index: 1;
@@ -29,16 +29,15 @@
 
 /*
  * Flood (transitions.md 4.7): the orange arrives as a whole field, holds for a beat, then pulls
- * back, slow, fast, slow, onto the band and becomes it. It is done well before the text column
- * is in reading position: the field holds until the sheet is a tenth of the way up the screen,
- * lands on the band when the sheet's top is just above mid-screen (the headline is clear of it
- * when its first line is two thirds down the screen), stays solid until it is there, then goes,
- * orange on orange, to show the band's word. Finishing at 67% of the entrance also means a
- * progress value that stops short of 1 can never leave orange behind.
+ * back, slow, fast, slow, onto the band and becomes it. --open runs 0 to 1 while the sheet is
+ * pinned on desktop (the first part of PIN in Hardware.tsx), or over its entrance on small screens:
+ * the field holds for the first tenth, lands on the band at 0.8, then goes, orange on orange, to
+ * show the band's word, gone at --land + 0.12, before the drawing starts (PIN.drawing). Finishing
+ * short of 1 also means a progress value that stops short of 1 can never leave orange behind.
  */
 .flood {
   --hold: 0.1;
-  --land: 0.55;
+  --land: 0.8;
   --t: clamp(0, (var(--open) - var(--hold)) / (var(--land) - var(--hold)), 1);
   --pull: calc(var(--t) * var(--t) * (3 - 2 * var(--t)));
 
@@ -72,9 +71,8 @@
 /*
  * Small Settle (transitions.md 4.8), desktop only: as the section leaves, the sheet falls up to
  * 12svh behind the page and the media section's straight edge covers it; the section's clip cuts
- * it exactly there. --settle is StringTune's, on the sheet itself (it measures layout, not
- * transforms): 0 when the sheet's bottom meets the bottom of the screen, 1 when it leaves the top.
- * The sheet fills the section (no padding), so its range is the section's.
+ * it exactly there. --settle is set by GSAP on the sheet (Hardware.tsx), from where the pin lets
+ * go: 0 when the sheet's bottom meets the bottom of the screen, 1 when it leaves the top.
  */
 @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
   .sheet {

@@ -34,7 +34,7 @@ The brief is in `design/landing/BRIEF.md`. On 9 December 2026 the client said to
 | 5 + 8 | Possibilities reel and showcases (`#showcases`) | `Showcase.tsx`, `ShowcaseDialog.tsx`, `Reel.tsx` | mist | The reel is the headline ("Founders built …"); a curved strip of real screens turns in bursts (pin 18); a tile opens into the project |
 | 9 | Hardware (`#hardware`) | `Hardware.tsx`, `DiagramV2.tsx` | tinted sheet + orange band | Orange floods in and pulls back to the band; the drawing assembles on scroll |
 | – | In the media (`#media`) | `Media.tsx` | paper | Carried over from the current page |
-| 10 | Testimonials | `Testimonials.tsx` | mist | Hidden: there are no real testimonials yet |
+| 10 | Testimonials | `Testimonials.tsx` | mist | Connected carousel. Demo MVP: real quotes, invented demo quotes and the media feed's real posts, taking turns (`SHOW_DEMO_QUOTES` in `_config/testimonials.ts`; turn off before the page goes public) |
 | 11 | Closing (`#book`) and footer | `Closing.tsx`, `Footer.tsx` | dusk, paper | Book a call: email, then Calendly in place |
 
 The reel moved up into the showcase headline (and a small one sits in the hero), instead of being a section of its own.
@@ -72,7 +72,7 @@ States: loading (skeleton strip), empty (a line of text), error (message and ret
 ## 8. Motion system
 
 - **Tokens:** durations and easings are read from the kit's CSS variables (`_lib/motion.ts`) and turned into GSAP eases; rise 28px and the 80ms stagger are defined once in `landing.module.css`.
-- **Scroll owner: the browser.** StringTune smooths desktop scroll by default; it is set to `default` mode on both desktop and touch, and ScrollTrigger reads native scroll. No smoother runs.
+- **Scroll owner: Lenis on the window.** Lenis (`_lib/SmoothScroll.tsx`, started in the landing layout) smooths wheel scrolling by animating the real scroll position, on GSAP's ticker, updating ScrollTrigger each frame. Touch stays native; reduced motion tracks the wheel 1:1. StringTune is set to `default` mode on desktop and touch so it never smooths a second time, and it and ScrollTrigger read native scroll. Programmatic scrolls go through `_lib/smooth.ts` (`scrollToY`, `scrollToElement`); the header menu pauses Lenis while open; the showcase dialog is `data-lenis-prevent`.
 - **Who does what:** StringTune writes scroll progress as CSS variables (hero drift, the indigo opening, the orange flood) and does the magnetic button. GSAP does timelines, the reel, the strip, the diagram (DrawSVG), headline line reveals (SplitText, the only splitter). CSS does hovers, the marquee, the hero entrance (so the hero waits on no script).
 - **Clean-up:** every GSAP use goes through `useGsap` (a `gsap.context` reverted on unmount); StringTune is destroyed when the page unmounts.
 - **Reduced motion:** every moving piece has a still end state. **Phones:** no pinning anywhere; the diagram plays once instead of scrubbing.
@@ -130,7 +130,7 @@ No Lummi pictures are used: every ground is drawn with the kit's own light.
 1. The three items marked "needs your OK" above (theme switch dropped, "Meridian" not "Meridian PRO", "Build anything." as the hero line).
 2. **Logos:** Anthropic's trademark guidelines forbid changing the logo's colour and ask for permission before a use that suggests partnership. The marquee recolours all three to ink as the brief asked. Confirm, or the marks go in their own colours. Also confirm what each relationship is, the heading ("Backed by and built with" is a placeholder) and the other names.
 3. **Armature Labs:** confirm the wording, what may be claimed, and whether real spec values exist for the drawing.
-4. **Testimonials:** none exist on the current page. Send real ones (quote, name, role, permission) and the section appears.
+4. **Testimonials:** none real yet; the demo shows invented quotes. Send real ones (quote, name, role, permission, and a photo if they agree) and each replaces an invented one.
 5. Hero: keep A, or build B and C to compare?
 6. Should the legal pages, about, FAQ, contact and the blog be rebuilt inside this app, or stay where they are and be linked?
 7. Analytics and cookie consent: carry over GA4, Clarity and the consent banner?

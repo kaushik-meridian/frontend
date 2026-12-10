@@ -29,8 +29,9 @@ export function PromptChip() {
 
 /**
  * A launched product: the real showcase screens from the public feed, one at a time,
- * crossfading while the line is on screen. Loading and failure show a quiet slab, so the
- * line never reflows.
+ * crossfading while the line is on screen. The screens load eagerly, and the chip shows
+ * whichever screen is ready, so it is never empty once one has loaded. Before the feed
+ * arrives it is a quiet slab, so the line never reflows.
  */
 export function ProductChip() {
   const { feed } = useLanding();
@@ -59,19 +60,28 @@ export function ProductChip() {
     };
   }, [reduced, count]);
 
+  const ready = (slug: string) => setLoaded((m) => (m[slug] ? m : { ...m, [slug]: true }));
+  // The screen due now if it has loaded, else the next one that has.
+  const due = at % Math.max(1, count);
+  const on = items.map((_, k) => (due + k) % count).find((k) => loaded[items[k].slug]);
+
   return (
     <span ref={ref} className={cx(s.chip, s.product)} data-chip aria-hidden>
       {items.map((x, k) => (
         // eslint-disable-next-line @next/next/no-img-element
         <img
           key={x.slug}
+          // A screen already in the cache can finish before its load handler is attached.
+          ref={(img) => {
+            if (img?.complete && img.naturalWidth > 0) ready(x.slug);
+          }}
           className={s.shot}
           src={x.preview_image_url ?? undefined}
           alt=""
-          loading="lazy"
+          loading="eager"
           decoding="async"
-          data-on={k === at % Math.max(1, count) && loaded[x.slug] ? "" : undefined}
-          onLoad={() => setLoaded((m) => (m[x.slug] ? m : { ...m, [x.slug]: true }))}
+          data-on={k === on ? "" : undefined}
+          onLoad={() => ready(x.slug)}
           onError={(e) => (e.currentTarget.style.display = "none")}
         />
       ))}

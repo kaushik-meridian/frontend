@@ -7,8 +7,9 @@
  *   GSAP        timelines, pinning, Flip, SVG line drawing, text splitting (SplitText)
  *   StringTune  scroll-linked CSS variables (string="progress"), parallax, magnetic buttons
  *   CSS         hovers, presses, the logo marquee, anything that is only a state change
- * One scroll owner: the browser. StringTune runs in its native ("default") mode and
- * ScrollTrigger reads the same native scroll position. Nothing smooths the scroll.
+ *   Lenis       smooths wheel scrolling (SmoothScroll.tsx, smooth.ts)
+ * One scroll position: the window's. Lenis animates the real scroll, StringTune runs in its
+ * native ("default") mode and ScrollTrigger reads the same native position.
  */
 import gsap from "gsap";
 import { CustomEase } from "gsap/CustomEase";

@@ -1,4 +1,5 @@
 import type { MouseEvent } from "react";
+import { scrollToElement, scrollToY } from "./smooth";
 
 export const cx = (...parts: Array<string | false | null | undefined>) => parts.filter(Boolean).join(" ");
 
@@ -9,9 +10,8 @@ export function goToHash(e: MouseEvent<HTMLAnchorElement>) {
   const target = href === "#top" ? document.body : document.getElementById(href.slice(1));
   if (!target) return;
   e.preventDefault();
-  const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (href === "#top") window.scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" });
-  else target.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+  if (href === "#top") scrollToY(0);
+  else scrollToElement(target);
   window.history.replaceState({}, "", href === "#top" ? window.location.pathname + window.location.search : href);
   // Move keyboard focus with the view.
   if (href !== "#top") {

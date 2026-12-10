@@ -1,6 +1,8 @@
 /*
- * Testimonials on the mist ground (DESIGN.md, Rhythm: a quieter ground). The quote is wide
- * Archivo at display-sm; the person sits in a white card with the card shadow.
+ * Testimonials on the mist ground (DESIGN.md, Rhythm: a quieter ground), as a connected carousel:
+ * one wide white card for the quote, narrow portrait cards beside it, white bridges between.
+ * White cards on soft ground with the card shadow; corners step down as they nest (card xl,
+ * portrait lg). Every size is a multiple of the spacing tokens.
  */
 .section {
   z-index: 1;
@@ -43,208 +45,550 @@
   }
 }
 
-.inner {
-  display: grid;
-  gap: var(--spacing-xxl);
-}
-
 .head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--spacing-lg);
-}
-
-.titles {
   display: grid;
   justify-items: start;
   gap: var(--spacing-lg);
+  margin-bottom: var(--spacing-xxl);
 }
 
 .title {
   max-width: 12em;
 }
 
-.controls {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-sm);
+/* ---------- The strip ---------- */
+
+/*
+ * The strip runs the full width of the screen (cards past the edge are cut off there). Its
+ * geometry, phone first: W × H the quote card; w1 × h1 the first neighbour, g1 the gap to it;
+ * w2 × h2 the second, g2 before it. x1, x2, x3 are where the first, second and waiting cards
+ * start, measured from the middle. cqi is the stage's width, so a card can be sized against it.
+ */
+.carousel {
+  --u: var(--spacing-xs);
+  --g1: var(--spacing-sm);
+  --g2: var(--spacing-sm);
+  --w1: calc(var(--u) * 6);
+  --h1: calc(var(--u) * 52);
+  --w2: calc(var(--u) * 6);
+  --h2: calc(var(--u) * 40);
+  --W: calc(100cqi - 2 * (var(--g1) + var(--u) * 3));
+  --H: calc(var(--u) * 72);
+  --r: var(--radius-lg);
+  --x1: calc(var(--W) / 2 + var(--g1));
+  --x2: calc(var(--x1) + var(--w1) + var(--g2));
+  --x3: calc(var(--x2) + var(--w2) + var(--g2));
+  position: relative;
 }
 
-.count {
-  margin-right: var(--spacing-sm);
-  font-size: var(--text-label);
-  font-weight: var(--text-label--font-weight);
-  font-variant-numeric: tabular-nums;
-  color: var(--color-ink);
-  text-align: right;
-}
-
-.of {
-  color: var(--color-ink-3);
-}
-
-.btn {
-  background: var(--color-surface);
-  --b-line: color-mix(in srgb, var(--color-ink) 14%, transparent);
-  --b-hover: var(--color-surface);
-  --b-press: var(--color-neutral-100);
-}
-
-.btn:hover:not(:disabled) {
-  --b-line: var(--color-ink);
-}
-
-.btn svg {
-  transition: transform var(--duration-fast) var(--ease-standard);
-}
-
-.btn:hover svg {
-  transform: translateX(calc(var(--spacing-xxs) / 2));
-}
-
-.btn:first-of-type:hover svg {
-  transform: translateX(calc(var(--spacing-xxs) / -2));
-}
-
-/* All slides share one cell: the tallest sets the height, so changing quote moves nothing. */
 .stage {
-  display: grid;
+  container-type: inline-size;
+  position: relative;
+  height: calc(var(--H) + 2 * var(--spacing-xl));
+  overflow-x: clip;
   touch-action: pan-y;
 }
 
-.slide {
-  grid-area: 1 / 1;
-  display: grid;
-  align-content: start;
-  gap: var(--spacing-md);
-  margin: 0;
-  visibility: hidden;
+/*
+ * A card. Its offset from the quote card (data-off) sets its size and place; it moves by
+ * transitioning them. Far cards (and peeks the list is too short to fill) wait unseen, one step
+ * further out, so a card arriving slides in rather than appearing.
+ */
+.card {
+  --cw: var(--w2);
+  --ch: var(--h2);
+  --cx: calc(var(--side) * (var(--x3) + var(--w2) / 2) - var(--w2) / 2);
+  position: absolute;
+  top: 50%;
+  left: calc(50% + var(--cx));
+  z-index: 1;
+  width: var(--cw);
+  height: var(--ch);
+  translate: 0 -50%;
+  border-radius: var(--r);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    left var(--duration-slow) var(--ease-enter),
+    width var(--duration-slow) var(--ease-enter),
+    height var(--duration-slow) var(--ease-enter),
+    opacity var(--duration-base) var(--ease-standard);
+}
+
+.card[data-off="0"] {
+  --cw: var(--W);
+  --ch: var(--H);
+  --cx: calc(var(--W) / -2);
+  z-index: 0;
+}
+
+.card:is([data-off="1"], [data-off="-1"]) {
+  --cw: var(--w1);
+  --ch: var(--h1);
+  --cx: calc(var(--side) * (var(--x1) + var(--w1) / 2) - var(--w1) / 2);
+}
+
+.card[data-off="0"],
+.card[data-shown="true"]:is([data-off="1"], [data-off="-1"]) {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.card[data-shown="true"]:not([data-off="0"]) {
+  cursor: pointer;
+}
+
+/* The card's own clip, so the bridges can reach outside it. */
+.clip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+/*
+ * A bridge sits on a neighbour's inner edge and spans the gap to the next card in, one pixel into
+ * each so no seam shows. It appears once the cards have nearly settled.
+ */
+.bridge {
+  --gap: var(--g1);
+  position: absolute;
+  top: 50%;
+  z-index: 1;
+  width: calc(var(--gap) + 2px);
+  height: calc(var(--spacing-xxl) - var(--spacing-xs));
+  translate: 0 -50%;
+  fill: var(--color-surface);
+  overflow: visible;
+  animation: bridge-in var(--duration-base) var(--ease-standard) var(--duration-base) both;
+}
+
+.bridge[data-small] {
+  --gap: var(--g2);
+  height: calc(var(--spacing-xl) - var(--spacing-xxs));
+}
+
+.card[data-side="-1"] > .bridge {
+  left: calc(100% - 1px);
+}
+
+.card[data-side="1"] > .bridge {
+  right: calc(100% - 1px);
+}
+
+@keyframes bridge-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* A neighbour shows only the portrait; it fades out as the card opens. */
+.thumb {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  padding: var(--spacing-xs);
+  transition: opacity var(--duration-base) var(--ease-standard);
+}
+
+.card[data-off="0"] .thumb {
   opacity: 0;
 }
 
-.slide[data-active="true"] {
-  visibility: visible;
+/*
+ * The quote card's contents, always at full card size and centred, so a card that grows reveals
+ * them instead of reflowing them. They slide in from the side the card came from.
+ */
+.content {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  /* Phone: the words take what they need, the portrait the rest. */
+  grid-template-rows: auto minmax(calc(var(--spacing-xxxl) * 1.5), 1fr);
+  gap: var(--spacing-md);
+  width: var(--W);
+  height: var(--H);
+  margin: 0;
+  padding: var(--spacing-md);
+  translate: calc(-50% + var(--side) * var(--W) * 0.4) -50%;
+  opacity: 0;
+  transition:
+    translate var(--duration-slow) var(--ease-enter),
+    opacity var(--duration-base) var(--ease-standard);
+}
+
+.card[data-off="0"] .content {
+  translate: -50% -50%;
   opacity: 1;
 }
 
-.lead {
-  display: grid;
-  justify-items: start;
-  gap: var(--spacing-lg);
+.text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-sm);
+  min-height: 0;
+  padding: var(--spacing-xs) var(--spacing-xs) 0;
 }
 
-/* The opening mark, set large in indigo as the quote's one accent. */
-.mark {
-  display: block;
-  height: 0.42em;
-  margin-bottom: var(--spacing-xs);
-  font-stretch: 125%;
-  font-size: var(--l-lg);
-  line-height: 0.82;
-  color: var(--color-indigo);
+.sample {
+  flex: none;
 }
 
-.quote {
-  margin: 0;
-  max-width: 21em;
+.headline {
   font-stretch: 125%;
   font-size: var(--l-sm);
   font-weight: var(--text-display-sm--font-weight);
-  line-height: calc(var(--text-display-sm--line-height) + 0.17);
+  line-height: var(--text-display-sm--line-height);
   letter-spacing: var(--text-display-sm--letter-spacing);
+  color: var(--color-ink);
+  text-wrap: balance;
+}
+
+.quote {
+  margin: var(--spacing-xs) 0 auto;
+  font-size: var(--text-body-md);
+  line-height: var(--text-body-md--line-height);
   color: var(--color-ink);
   text-wrap: pretty;
 }
 
+.quote p {
+  position: relative;
+}
+
+/* A post's link, as on the media cards: ink, its arrow stepping forward on hover. */
+.go {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  margin-top: var(--spacing-md);
+  font-size: var(--text-label);
+  font-weight: var(--text-label--font-weight);
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.go svg {
+  width: var(--spacing-md);
+  height: var(--spacing-md);
+  transition: transform var(--duration-fast) var(--ease-standard);
+}
+
+.go:hover {
+  text-decoration: underline;
+  text-underline-offset: var(--spacing-xxs);
+}
+
+.go:hover svg {
+  transform: translate(calc(var(--spacing-xxs) / 2), calc(var(--spacing-xxs) / -2));
+}
+
+/* The opening mark hangs in the margin, in indigo: the quote's one accent. */
+.mark {
+  position: absolute;
+  right: 100%;
+  top: calc(var(--spacing-xxs) / -2);
+  padding-right: var(--spacing-xxs);
+  font-size: var(--text-display-sm);
+  font-weight: var(--text-display-sm--font-weight);
+  line-height: 1;
+  font-stretch: 125%;
+  color: var(--color-indigo);
+}
+
+/* Name and role as two tags joined by a small bridge of their own. */
 .who {
   display: flex;
-  align-items: center;
-  gap: var(--spacing-md);
-  min-width: 0;
-  margin-top: var(--spacing-lg);
-  padding: var(--spacing-lg);
-  border-radius: var(--radius-xl);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-card);
-}
-
-.who[data-photo="true"] {
   flex-direction: column;
-  align-items: stretch;
-}
-
-.photo {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 4 / 5;
-  object-fit: cover;
-  border-radius: var(--radius-lg);
-}
-
-.monogram {
-  display: grid;
+  align-items: flex-start;
   flex: none;
-  place-items: center;
-  width: calc(var(--spacing-xxl) + var(--spacing-xs));
-  height: calc(var(--spacing-xxl) + var(--spacing-xs));
-  border-radius: var(--radius-full);
-  background: var(--color-indigo-soft);
-  color: var(--color-indigo-deep);
-  font-stretch: 125%;
-  font-size: var(--text-title-md);
-  font-weight: var(--text-title-md--font-weight);
-  letter-spacing: var(--text-title-md--letter-spacing);
+  max-width: 100%;
 }
 
-.whoText {
-  display: grid;
-  gap: var(--spacing-xxs);
-  min-width: 0;
+.name,
+.role {
+  max-width: 100%;
+  padding: var(--spacing-xxs) var(--spacing-xs);
+  border-radius: var(--radius-xs);
+  background: var(--color-mist);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .name {
-  font-size: var(--text-title-md);
-  font-weight: var(--text-title-md--font-weight);
-  line-height: var(--text-title-md--line-height);
-  letter-spacing: var(--text-title-md--letter-spacing);
+  font-weight: var(--text-label--font-weight);
+  color: var(--color-ink);
 }
 
 .role {
-  font-size: var(--text-body-sm);
-  line-height: var(--text-body-sm--line-height);
   color: var(--color-ink-2);
 }
 
-@media (min-width: 1024px) {
-  .slide {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    column-gap: var(--l-gap);
-  }
+.joint {
+  display: block;
+  width: var(--spacing-sm);
+  height: var(--spacing-xs);
+  margin: -1px 0 -1px var(--spacing-sm);
+  fill: var(--color-mist);
+}
 
-  .lead,
-  .quote {
-    grid-column: 1 / span 8;
-  }
+/* ---------- Portraits ---------- */
 
-  /* The person sits level with the quote's first line. */
-  .who {
-    grid-column: 10 / span 3;
-    grid-row: 2;
-    align-self: start;
-    margin-top: 0;
+.portrait {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  border-radius: calc(var(--r) - var(--spacing-xs));
+  overflow: hidden;
+  background: linear-gradient(165deg, var(--color-light-peach), var(--color-light-apricot) 55%, var(--color-light-rose));
+}
+
+.portrait[data-tone="1"] {
+  background: linear-gradient(165deg, var(--color-light-lavender), var(--color-light-core) 60%, var(--color-light-rose));
+}
+
+.portrait[data-tone="2"] {
+  background: linear-gradient(165deg, var(--color-light-sky), var(--color-light-lavender) 55%, var(--color-light-core));
+}
+
+.portrait img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.monogram {
+  font-stretch: 125%;
+  font-size: var(--l-md);
+  font-weight: var(--text-display-md--font-weight);
+  letter-spacing: var(--text-display-md--letter-spacing);
+  color: var(--color-indigo-deep);
+}
+
+.portrait[data-small] .monogram {
+  font-size: var(--text-label);
+  font-weight: var(--text-label--font-weight);
+  letter-spacing: 0;
+}
+
+/* A phone's neighbours are slivers at the screen's edge: colour only, no cut-off initials. */
+@media (max-width: 767px) {
+  .portrait[data-small] .monogram {
+    visibility: hidden;
   }
 }
 
+/* ---------- Tabs and pause ---------- */
+
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-sm);
+  margin-top: var(--spacing-xs);
+}
+
+.tabs {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing-xxs) * 1.5);
+}
+
+/* A dot; the chosen one stretches into a track that fills while autoplay runs. */
+.tab {
+  position: relative;
+  width: var(--spacing-xs);
+  height: var(--spacing-xs);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: var(--color-rule-strong);
+  cursor: pointer;
+  transition:
+    width var(--duration-base) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard);
+}
+
+/* A larger hit area than the dot. */
+.tab::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--spacing-xs) * -1) calc(var(--spacing-xxs) * -0.75);
+}
+
+.tab:hover:not([aria-selected="true"]) {
+  background: var(--color-neutral-400);
+}
+
+.tab[aria-selected="true"] {
+  width: calc(var(--spacing-xxxl) + var(--spacing-md));
+  background: var(--color-indigo-soft);
+  cursor: default;
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-indigo);
+  transform-origin: 0 50%;
+  animation: fill var(--autoplay) linear both paused;
+}
+
+@keyframes fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Runs only on screen and unpaused, and holds still under the pointer or keyboard focus. */
+.carousel[data-run="true"] .fill {
+  animation-play-state: running;
+}
+
+@media (hover: hover) {
+  .carousel[data-run="true"]:has(.stage:hover) .fill {
+    animation-play-state: paused;
+  }
+}
+
+.carousel[data-run="true"]:has(:focus-visible) .fill {
+  animation-play-state: paused;
+}
+
+.pause {
+  display: grid;
+  place-items: center;
+  width: var(--spacing-xl);
+  height: var(--spacing-xl);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-ink-2);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+
+.pause:hover {
+  background: color-mix(in srgb, var(--color-ink) 6%, transparent);
+  color: var(--color-ink);
+}
+
+.pause:focus-visible {
+  border-radius: var(--radius-full);
+}
+
+.pause svg {
+  width: var(--spacing-md);
+  height: var(--spacing-md);
+}
+
+/* ---------- Tablet: the quote beside its portrait, one neighbour a side ---------- */
+
+@media (min-width: 768px) {
+  .carousel {
+    --g1: calc(var(--spacing-md) + var(--spacing-xxs));
+    --g2: var(--spacing-md);
+    --w1: calc(var(--u) * 12);
+    --h1: calc(var(--u) * 42);
+    --w2: calc(var(--u) * 9);
+    --h2: calc(var(--u) * 26);
+    --W: min(calc(var(--u) * 72), 100cqi - 2 * (var(--g1) + var(--w1) + var(--spacing-lg)));
+    --H: calc(var(--u) * 56);
+    --r: var(--radius-xl);
+  }
+
+  .content {
+    grid-template-rows: none;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 40%);
+    gap: var(--spacing-lg);
+    padding: var(--spacing-lg);
+  }
+
+  .text {
+    padding: var(--spacing-xs) 0 var(--spacing-xs) var(--spacing-xs);
+  }
+
+  .portrait {
+    border-radius: var(--radius-lg);
+  }
+
+  .thumb .portrait {
+    border-radius: calc(var(--r) - var(--spacing-xs));
+  }
+}
+
+/* ---------- Desktop: two neighbours a side ---------- */
+
+@media (min-width: 1280px) {
+  .carousel {
+    --w1: calc(var(--u) * 13);
+    --h1: calc(var(--u) * 43);
+    --W: min(calc(var(--u) * 95), 100cqi - 2 * (var(--x2-room) + var(--spacing-lg)));
+    --x2-room: calc(var(--g1) + var(--w1) + var(--g2) + var(--w2));
+    --H: calc(var(--u) * 64);
+  }
+
+  .card[data-shown="true"]:is([data-off="2"], [data-off="-2"]) {
+    --cw: var(--w2);
+    --ch: var(--h2);
+    --cx: calc(var(--side) * (var(--x2) + var(--w2) / 2) - var(--w2) / 2);
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .quote {
+    font-size: var(--text-body-lg);
+    line-height: var(--text-body-lg--line-height);
+  }
+}
+
+/* On tablets and phones the second neighbour has no room, so it has no bridge either. */
+@media (max-width: 1279px) {
+  .bridge[data-small] {
+    display: none;
+  }
+}
+
+/* Reduced motion: nothing travels; the new quote and its neighbours are simply there. */
 @media (prefers-reduced-motion: reduce) {
-  .btn svg {
+  .card,
+  .thumb,
+  .content,
+  .tab,
+  .pause,
+  .go svg {
     transition: none;
   }
 
-  .btn:hover svg,
-  .btn:first-of-type:hover svg {
+  .go:hover svg {
+    transform: none;
+  }
+
+  .bridge {
+    animation: none;
+  }
+
+  .fill {
+    animation: none;
     transform: none;
   }
 }

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import ds from "../../_ds/ds.module.css";
 import { showcasePageUrl, type Showcase } from "../_lib/api";
 import { cx } from "../_lib/dom";
+import { scrollToY } from "../_lib/smooth";
 import { Flip, gsap, motion, prefersReducedMotion } from "../_lib/motion";
 import { useLanding } from "../_lib/store";
 import l from "../landing.module.css";
@@ -19,7 +20,7 @@ import s from "./ShowcaseDialog.module.css";
  * The tile grows into the detail view (GSAP Flip): the picture is fitted onto the clicked tile
  * and travels to its place, while the panel's clip opens from the tile's rectangle to the whole
  * card, so the tile itself seems to become the card. Closing runs it back into the tile.
- * Tiles and list thumbnails show a centred 4:5 crop; here the whole picture is shown (square), and
+ * Tiles show a centred 16:10 crop; here the whole picture is shown (square), and
  * the crop inside it is what lands on the tile, so nothing stretches and the tile's view widens
  * into the full picture as the card opens.
  *
@@ -113,7 +114,7 @@ export function ShowcaseDialog() {
       if (src && src.width > 0 && from.current) {
         const radius = parseFloat(getComputedStyle(p).getPropertyValue("--tile-radius")) || 0;
         const end = parseFloat(getComputedStyle(p).borderTopLeftRadius) || 0;
-        // The picture's 4:5 crop (what the tile shows) starts exactly on the tile, then the whole
+        // The picture's 16:10 crop (what the tile shows) starts exactly on the tile, then the whole
         // picture travels to its place while the clip opens around it.
         Flip.fit(pic, from.current, { scale: true, fitChild: box });
         tl.to(pic, { x: 0, y: 0, scaleX: 1, scaleY: 1, duration: m.dur.scene }, 0);
@@ -185,6 +186,7 @@ export function ShowcaseDialog() {
   return (
     <dialog
       ref={dialog}
+      data-lenis-prevent
       className={s.dialog}
       aria-labelledby="showcase-title"
       onCancel={(e) => {
@@ -208,7 +210,7 @@ export function ShowcaseDialog() {
 
             <div className={s.media}>
               <div ref={picture} className={s.picture} data-flip-id={`showcase-${item.slug}`}>
-                {/* The part of the picture a tile shows (a centred 4:5 crop), so it can start exactly on the tile. */}
+                {/* The part of the picture a tile shows (a centred 16:10 crop), so it can start exactly on the tile. */}
                 <span ref={crop} className={s.crop} aria-hidden />
                 {item.preview_image_url ? (
                   // The picture comes from the API at run time; it is never copied into this app.
@@ -283,7 +285,7 @@ export function ShowcaseDialog() {
                 onClick={() => {
                   seedPrompt(item.tagline || item.name);
                   openShowcase(null);
-                  window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+                  scrollToY(0);
                 }}
               >
                 Fork &amp; start this project

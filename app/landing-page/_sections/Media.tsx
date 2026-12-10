@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { fetchMedia, type MediaEntry } from "../_lib/api";
+import { fetchMedia, mediaDay, mediaSource, type MediaEntry } from "../_lib/api";
 import { cx } from "../_lib/dom";
 import { gsap } from "../_lib/motion";
 import { useGsap } from "../_lib/useGsap";
@@ -19,17 +19,8 @@ import s from "./Media.module.css";
  * mid-screen. Media.module.css only uses it when a mist section is next, so today it stays paper.
  */
 
-const day = (iso?: string) => {
-  if (!iso) return "";
-  const d = new Date(`${iso}T00:00:00Z`);
-  return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
-};
-
-const sourceName = (x?: string) => {
-  const t = (x ?? "").trim();
-  if (/^linkedin$/i.test(t)) return "LinkedIn";
-  return t ? t[0].toUpperCase() + t.slice(1) : "";
-};
+const day = mediaDay;
+const sourceName = mediaSource;
 
 export function Media() {
   const root = useRef<HTMLElement>(null);
@@ -82,7 +73,7 @@ export function Media() {
     >
       <div className={l.wrap}>
         <header className={l.head}>
-          <p className={l.kicker}>In the media</p>
+          
           <h2 id="media-title" className={l.lg}>
             Builders are talking.
           </h2>

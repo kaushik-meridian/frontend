@@ -1,0 +1,765 @@
+/*
+ * Inside Meridian: the bento. Tokens only; local values are derived from tokens.
+ * Grid: 12 columns, 20px gaps, unequal spans (DESIGN.md, Layout > Grid, Bento).
+ */
+
+.section {
+  --hair: calc(var(--spacing-xxs) / 4);
+  --pill-h: calc(var(--spacing-xxl) + var(--spacing-xxs));
+
+  z-index: 1;
+  background: var(--color-paper);
+}
+
+/* ---------- Head: the kicker, the headline left and the lead right (pin 10) ---------- */
+
+.head {
+  display: grid;
+  gap: var(--spacing-lg);
+  margin-bottom: var(--spacing-xxxl);
+}
+
+.title {
+  max-width: 13em;
+}
+
+.lead {
+  max-width: 26em;
+}
+
+/* ---------- Grid ---------- */
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-xl) var(--l-gap);
+}
+
+.tile {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: var(--spacing-md);
+  min-width: 0;
+}
+
+/* The calm field a piece floats in. */
+.field {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: calc(var(--spacing-section) * 2.2);
+  padding: var(--spacing-xxl) var(--spacing-xl);
+  border-radius: var(--radius-xl);
+  background: var(--color-mist);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.piece {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 100%;
+}
+
+/* The Example label, in the field's corner where pin 27 keeps its meta. */
+.corner {
+  position: absolute;
+  z-index: 2;
+  top: var(--spacing-lg);
+  right: var(--spacing-lg);
+}
+
+.caption {
+  display: grid;
+  gap: var(--spacing-xxs);
+  padding-inline: var(--spacing-xxs);
+}
+
+.capTitle {
+  font-stretch: 112%;
+  font-size: var(--text-title-md);
+  font-weight: var(--text-title-md--font-weight);
+  line-height: var(--text-title-md--line-height);
+  letter-spacing: var(--text-title-md--letter-spacing);
+}
+
+.capText {
+  max-width: 36em;
+  font-size: var(--text-body-sm);
+  line-height: var(--text-body-sm--line-height);
+  color: var(--color-ink-2);
+}
+
+/* ---------- Fields: light only as light, pooled in one corner (pin 08) ---------- */
+
+/* The signature tile carries the section's light: the kit's dawn, peach from the top left,
+   a breath of Rim Light off-centre, lavender from the bottom right (DESIGN.md, the four grounds). */
+.fEdit {
+  background:
+    radial-gradient(70% 75% at 4% 6%, var(--color-light-peach) 0%, transparent 70%),
+    radial-gradient(45% 50% at 78% 22%, color-mix(in srgb, var(--color-rim) 16%, transparent) 0%, transparent 72%),
+    radial-gradient(70% 70% at 98% 98%, var(--color-light-lavender) 0%, transparent 72%),
+    var(--color-paper);
+}
+
+.fDate {
+  background:
+    radial-gradient(85% 95% at 100% 0%, color-mix(in srgb, var(--color-light-lavender) 85%, transparent) 0%, transparent 70%),
+    var(--color-mist);
+}
+
+.fAsk {
+  background: var(--color-mist);
+}
+
+.fConf {
+  background:
+    radial-gradient(55% 80% at 100% 0%, color-mix(in srgb, var(--color-light-lavender) 60%, transparent) 0%, transparent 70%),
+    var(--color-mist);
+}
+
+/* A type cell (pin 27): white, ruled by a hairline, the line set at the top. */
+.fYours {
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 var(--hair) color-mix(in srgb, var(--color-ink) 7%, transparent);
+}
+
+.build .field {
+  min-height: 0;
+  padding-block: calc(var(--spacing-xxxl) + var(--spacing-xs));
+}
+
+.fChain {
+  background:
+    radial-gradient(40% 140% at 100% 50%, color-mix(in srgb, var(--color-light-peach) 60%, transparent) 0%, transparent 70%),
+    var(--color-mist);
+}
+
+/* ---------- The Edit ---------- */
+
+.editPiece {
+  width: 100%;
+  max-width: calc(var(--spacing-xxxl) * 10);
+}
+
+/* ---------- The date ---------- */
+
+.datePiece {
+  width: 100%;
+  max-width: calc(var(--spacing-xxxl) * 6);
+}
+
+.dateCard {
+  width: 100%;
+}
+
+/* ---------- Asked first: the 40 people, as a widget (pin 16) ---------- */
+
+.askCard {
+  display: grid;
+  gap: var(--spacing-lg);
+  width: 100%;
+  max-width: calc(var(--spacing-xxxl) * 6);
+  padding: var(--spacing-lg);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.askHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--spacing-xs) var(--spacing-md);
+}
+
+.askTitleBox {
+  display: grid;
+  flex: 1 0 auto;
+  gap: var(--spacing-xxs);
+}
+
+.askKicker {
+  font-size: var(--text-label);
+  font-weight: var(--text-label--font-weight);
+  line-height: var(--text-label--line-height);
+  color: var(--color-ink-2);
+}
+
+.askTitle {
+  font-stretch: 112%;
+  font-size: var(--text-title-md);
+  font-weight: var(--text-title-md--font-weight);
+  line-height: var(--text-title-md--line-height);
+  letter-spacing: var(--text-title-md--letter-spacing);
+}
+
+.dots {
+  --dot-off: var(--color-rule);
+  --dot: calc(var(--spacing-md) + var(--spacing-xxs) / 2);
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  column-gap: var(--spacing-xs);
+  row-gap: calc(var(--spacing-sm) - var(--spacing-xxs) / 2);
+  padding-block: var(--spacing-xxs);
+}
+
+/* A dot keeps its size where there is room and shrinks, never touching, where there is not. */
+.dots i {
+  justify-self: center;
+  width: 100%;
+  max-width: var(--dot);
+  aspect-ratio: 1;
+  border-radius: var(--radius-full);
+  background: var(--dot-off);
+}
+
+.dots .dotOn {
+  background: var(--color-indigo);
+}
+
+.askLine {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--spacing-xxs) var(--spacing-sm);
+  padding-top: var(--spacing-md);
+  border-top: var(--hair) solid var(--color-rule);
+  font-size: var(--text-body-sm);
+  line-height: var(--text-body-sm--line-height);
+  color: var(--color-ink-2);
+}
+
+.askNum {
+  font-stretch: 125%;
+  font-size: var(--text-display-sm);
+  line-height: 1;
+  letter-spacing: var(--text-display-sm--letter-spacing);
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Your work stays yours: a type cell with an object set into the line ---------- */
+
+.fYours {
+  container-type: inline-size;
+  place-items: end start;
+  padding: var(--spacing-xl);
+}
+
+.fYours .piece {
+  place-items: end start;
+}
+
+/* Sized to its cell, so "Your work" and its lock always share the first line. */
+.yoursLine {
+  font-stretch: 125%;
+  font-size: min(calc(100cqi / 7.4), calc(var(--text-display-sm) * 1.25));
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: var(--text-display-md--letter-spacing);
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.lockChip {
+  display: inline-grid;
+  place-items: center;
+  width: 1.36em;
+  height: 0.8em;
+  vertical-align: -0.06em;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  color: var(--color-ink);
+}
+
+.lockChip svg {
+  width: 0.46em;
+  height: 0.46em;
+}
+
+/* ---------- Context confidence: three small widgets and Start (pin 16) ---------- */
+
+.meters {
+  display: grid;
+  gap: var(--spacing-sm);
+  width: 100%;
+  max-width: calc(var(--spacing-xxxl) * 9);
+}
+
+.meterGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--spacing-sm);
+}
+
+.meter {
+  display: grid;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-lg) var(--spacing-lg) calc(var(--spacing-lg) + var(--spacing-xxs));
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.meterLabel {
+  font-size: var(--text-label);
+  font-weight: var(--text-label--font-weight);
+  line-height: var(--text-label--line-height);
+  color: var(--color-ink-2);
+}
+
+.meterNum {
+  font-stretch: 125%;
+  font-size: calc(var(--text-display-sm) * 1.125);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: var(--text-display-md--letter-spacing);
+  font-variant-numeric: tabular-nums;
+}
+
+.meterUnit {
+  margin-left: 0.06em;
+  font-size: 0.5em;
+  letter-spacing: 0;
+  color: var(--color-ink-2);
+}
+
+.track {
+  position: relative;
+  height: calc(var(--spacing-xs) * 0.75);
+  margin-top: var(--spacing-xs);
+  border-radius: var(--radius-pill);
+  background: var(--color-neutral-100);
+}
+
+.fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-indigo);
+}
+
+/* The 85% line Start waits for. */
+.tick {
+  position: absolute;
+  top: calc(var(--spacing-xxs) * -1);
+  bottom: calc(var(--spacing-xxs) * -1);
+  width: calc(var(--hair) * 2);
+  margin-left: calc(var(--hair) * -1);
+  border-radius: var(--radius-pill);
+  background: var(--color-ink);
+}
+
+.startRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+  padding: var(--spacing-xs) var(--spacing-xs) var(--spacing-xs) var(--spacing-lg);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.startNote {
+  font-size: var(--text-label);
+  font-weight: var(--text-label--font-weight);
+  color: var(--color-ink-2);
+}
+
+.start {
+  cursor: default;
+  pointer-events: none;
+}
+
+.meters[data-locked] .start {
+  background: var(--color-neutral-100);
+  color: var(--color-ink-3);
+}
+
+/* ---------- Then it builds: joined pills into a live URL (pins 14 and 23) ---------- */
+
+.chain {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  row-gap: var(--spacing-sm);
+}
+
+.link {
+  display: flex;
+  align-items: center;
+}
+
+.step {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  height: var(--pill-h);
+  padding: 0 var(--spacing-lg) 0 calc(var(--spacing-xs) + var(--spacing-xxs) / 2);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  box-shadow: 0 0 0 var(--hair) color-mix(in srgb, var(--color-ink) 8%, transparent);
+  font-size: var(--text-body-sm);
+  font-weight: var(--text-label--font-weight);
+  white-space: nowrap;
+  color: var(--color-ink);
+  transition: color var(--duration-fast) var(--ease-standard);
+}
+
+.stepNum {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: calc(var(--spacing-xl) + var(--spacing-xxs));
+  height: calc(var(--spacing-xl) + var(--spacing-xxs));
+  border-radius: var(--radius-full);
+  font-size: var(--text-caption);
+  font-weight: 600;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard);
+}
+
+.stepN,
+.stepTick {
+  grid-area: 1 / 1;
+  display: grid;
+  place-items: center;
+}
+
+.stepIcon {
+  color: var(--color-ink-2);
+}
+
+.stepName {
+  padding: 0 calc(var(--spacing-xxs) / 2);
+}
+
+.nameShort {
+  display: none;
+}
+
+/* Below the desktop width the stages take their short forms, so the chain stays on one line. */
+@media (max-width: 1279px) {
+  /* The full name stays for screen readers; the eye gets the short form. */
+  .nameFull {
+    position: absolute;
+    width: var(--hair);
+    height: var(--hair);
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .nameShort {
+    display: inline;
+  }
+}
+
+/* Next: an outline in rule strong, the name in ink 2. */
+.step[data-state="next"] {
+  color: var(--color-ink-2);
+}
+
+.step[data-state="next"] .stepNum {
+  box-shadow: inset 0 0 0 var(--hair) var(--color-rule-strong);
+  color: var(--color-ink-2);
+}
+
+.step[data-state="next"] .stepTick,
+.step[data-state="current"] .stepTick {
+  visibility: hidden;
+}
+
+/* Current: indigo, and the name carries a lime stroke (DESIGN.md, Stages). */
+.step[data-state="current"] .stepNum {
+  background: var(--color-indigo);
+  color: var(--color-on-indigo);
+}
+
+.step[data-state="current"] .stepName {
+  background: var(--color-mark-lime);
+}
+
+.step[data-state="current"] .stepIcon {
+  color: var(--color-ink);
+}
+
+/* Done: ink, with a tick. */
+.step[data-state="done"] .stepNum {
+  background: var(--color-ink);
+  color: var(--color-surface);
+}
+
+.step[data-state="done"] .stepN {
+  visibility: hidden;
+}
+
+/* The bridge between two pills (pin 14): a short neck in the pills' own white, filling indigo as the work passes. */
+.bridge {
+  position: relative;
+  width: var(--spacing-lg);
+  height: calc(var(--spacing-xs) + var(--spacing-xxs) / 2);
+  margin: 0 calc(var(--hair) * -1);
+  background: var(--color-surface);
+  box-shadow:
+    inset 0 var(--hair) 0 color-mix(in srgb, var(--color-ink) 8%, transparent),
+    inset 0 calc(var(--hair) * -1) 0 color-mix(in srgb, var(--color-ink) 8%, transparent);
+}
+
+.bridge i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: calc(var(--hair) * 2);
+  margin-top: calc(var(--hair) * -1);
+  background: var(--color-indigo);
+}
+
+.arrowItem {
+  display: flex;
+  align-items: center;
+  margin: 0 var(--spacing-sm);
+}
+
+.arrow {
+  display: grid;
+  place-items: center;
+  width: var(--pill-h);
+  height: var(--pill-h);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  box-shadow: 0 0 0 var(--hair) color-mix(in srgb, var(--color-ink) 8%, transparent);
+  color: var(--color-ink);
+}
+
+.live {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  height: var(--pill-h);
+  padding: 0 var(--spacing-lg);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  white-space: nowrap;
+}
+
+.liveDot {
+  flex: none;
+  width: calc(var(--spacing-xs) * 0.75);
+  height: calc(var(--spacing-xs) * 0.75);
+  border-radius: var(--radius-full);
+  background: var(--color-rule-strong);
+  transition: background-color var(--duration-base) var(--ease-standard);
+}
+
+.live[data-state="on"] .liveDot {
+  background: var(--color-indigo);
+}
+
+.liveText {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--spacing-xs);
+}
+
+.liveLabel {
+  font-size: var(--text-label);
+  font-weight: var(--text-label--font-weight);
+  color: var(--color-indigo-deep);
+}
+
+.liveUrl {
+  font-stretch: 85%;
+  font-size: var(--text-spec);
+  font-weight: var(--text-spec--font-weight);
+  letter-spacing: var(--text-spec--letter-spacing);
+  color: var(--color-ink-2);
+  transition: color var(--duration-base) var(--ease-standard);
+}
+
+.live[data-state="off"] .liveLabel,
+.live[data-state="off"] .liveUrl {
+  color: var(--color-ink-3);
+}
+
+/* ---------- Layout: two columns on a tablet, the reference bento from a laptop up ---------- */
+
+@media (min-width: 768px) {
+  /* Each tile spans two rows, its field and its caption, and shares them with its neighbours
+     (subgrid), so every field in a row ends on the same line whatever its caption's length. */
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 0;
+  }
+
+  .tile {
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+    gap: 0;
+  }
+
+  .caption {
+    align-content: start;
+    padding-top: var(--spacing-md);
+    padding-bottom: var(--spacing-xl);
+  }
+
+  .edit,
+  .build {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 1024px) {
+  .head {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--l-gap);
+    align-items: end;
+  }
+
+  .kicker {
+    grid-column: 1 / -1;
+  }
+
+  .title {
+    grid-column: 1 / span 8;
+  }
+
+  .lead {
+    grid-column: 9 / span 4;
+    padding-bottom: var(--spacing-xxs);
+  }
+
+  .grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-areas:
+      "edit edit edit edit edit edit edit date date date date date"
+      "edit edit edit edit edit edit edit date date date date date"
+      "ask ask ask ask yours yours yours conf conf conf conf conf"
+      "ask ask ask ask yours yours yours conf conf conf conf conf"
+      "build build build build build build build build build build build build"
+      "build build build build build build build build build build build build";
+  }
+
+  .edit {
+    grid-area: edit;
+  }
+
+  .date {
+    grid-area: date;
+  }
+
+  .ask {
+    grid-area: ask;
+  }
+
+  .yours {
+    grid-area: yours;
+  }
+
+  .conf {
+    grid-area: conf;
+  }
+
+  .build {
+    grid-area: build;
+  }
+
+  .edit .field {
+    padding: var(--spacing-xxl);
+  }
+}
+
+@media (max-width: 767px) {
+  .field {
+    min-height: 0;
+    padding: var(--spacing-xxl) var(--spacing-md) var(--spacing-lg);
+    border-radius: var(--radius-lg);
+  }
+
+  .corner {
+    top: var(--spacing-sm);
+    right: var(--spacing-sm);
+  }
+
+  .meterGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .meter {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    padding: var(--spacing-md);
+  }
+
+  .meterNum {
+    grid-row: span 2;
+    font-size: var(--text-display-sm);
+  }
+
+  .chain {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .link {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .bridge {
+    width: calc(var(--spacing-xs) + var(--spacing-xxs) / 2);
+    height: var(--spacing-md);
+    margin: calc(var(--hair) * -1) 0 calc(var(--hair) * -1) calc(var(--spacing-lg) + var(--spacing-xxs));
+    box-shadow:
+      inset var(--hair) 0 0 color-mix(in srgb, var(--color-ink) 8%, transparent),
+      inset calc(var(--hair) * -1) 0 0 color-mix(in srgb, var(--color-ink) 8%, transparent);
+  }
+
+  .bridge i {
+    left: 50%;
+    right: auto;
+    top: 0;
+    bottom: 0;
+    width: calc(var(--hair) * 2);
+    height: auto;
+    margin: 0 0 0 calc(var(--hair) * -1);
+  }
+
+  .arrowItem {
+    margin: var(--spacing-xs) 0;
+  }
+
+  .live {
+    max-width: 100%;
+    white-space: normal;
+  }
+
+  .liveUrl {
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .step,
+  .stepNum,
+  .liveDot,
+  .liveUrl {
+    transition: none;
+  }
+}

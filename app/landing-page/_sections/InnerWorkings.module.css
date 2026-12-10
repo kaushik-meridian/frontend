@@ -75,6 +75,37 @@
   margin-bottom: -0.14em;
 }
 
+/* The heading with the pair set into it (pair/Pair.module.css): two lines broken by hand, with
+   air between them for the pieces. */
+.title.loop {
+  line-height: 1.16;
+  white-space: nowrap;
+}
+
+/* Below a laptop the heading wraps where it must and the prompt takes a line of its own, at the
+   kit's size; the screen never gets smaller than a display-md line. */
+@media (max-width: 1023px) {
+  .title.loop {
+    white-space: normal;
+  }
+
+  .loopBreak {
+    display: none;
+  }
+
+  .loop .loopPrompt {
+    display: flex;
+    width: 100%;
+    max-width: calc(var(--spacing-section) * 4);
+    margin-block: var(--spacing-sm);
+    font-size: var(--text-display-lg);
+  }
+
+  .loop .loopChip {
+    font-size: max(1em, var(--text-display-md));
+  }
+}
+
 /* Where the card sits before it grows. It only exists while the theatre is pinned. */
 .slotWrap {
   display: none;
@@ -333,19 +364,81 @@
 }
 
 /* The playing clip's progress. */
-.line {
-  position: relative;
-  height: var(--stroke);
-  overflow: hidden;
-  background: var(--on-3);
+/* Every stage, inside the theatre: one segment each. The one playing fills with the clip's
+   progress, the ones before it are full, and each is a press away. */
+.bar {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: var(--spacing-xs);
 }
 
-.lineFill {
+.seg {
+  display: grid;
+  align-content: start;
+  gap: var(--spacing-sm);
+  width: 100%;
+  padding: var(--spacing-sm) 0;
+  border: 0;
+  background: none;
+  color: var(--on-2);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: color var(--duration-fast) var(--ease-standard);
+}
+
+.seg:hover,
+.seg[data-state="now"] {
+  color: var(--on);
+}
+
+.segTrack {
+  position: relative;
+  display: block;
+  height: var(--stroke);
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--on-3);
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+
+.seg:hover .segTrack {
+  background: var(--on-2);
+}
+
+.segFill {
   position: absolute;
   inset: 0;
   background: var(--on);
-  transform: scaleX(var(--p));
+  transform: scaleX(0);
   transform-origin: left;
+}
+
+.seg[data-state="done"] .segFill {
+  transform: none;
+}
+
+.seg[data-state="now"] .segFill {
+  transform: scaleX(var(--p));
+}
+
+.segLabel {
+  display: flex;
+  align-items: baseline;
+  gap: var(--spacing-xs);
+  min-width: 0;
+  font-size: var(--text-label);
+  font-weight: var(--text-label--font-weight);
+  line-height: var(--text-label--line-height);
+}
+
+.segNum {
+  font-variant-numeric: tabular-nums;
+}
+
+/* On a phone there is room for the numbers only; the chapter card above names the stage. */
+.segName {
+  display: none;
 }
 
 /* ---------- The episode rail ---------- */
@@ -538,7 +631,7 @@
   .screen {
     /* Air over the picture, below the header; room under it for the chapter card, which overlaps only its faded edge. */
     --top: calc(var(--l-header) + var(--spacing-lg));
-    --reserve: calc(var(--spacing-xxxl) * 2.5);
+    --reserve: calc(var(--spacing-xxxl) * 2.5 + var(--spacing-gutter));
     height: min(100svh, 62.5vw);
   }
 
@@ -602,8 +695,15 @@
     flex-wrap: nowrap;
   }
 
-  .line {
+  .bar {
     grid-column: 1 / -1;
+    gap: var(--l-gap);
+    /* Its own top padding already stands off the chapter card. */
+    margin-top: calc(-1 * var(--spacing-md));
+  }
+
+  .segName {
+    display: block;
   }
 
   .groups {

@@ -1,92 +1,117 @@
 /*
- * What we do: one statement, set large (pin 24), then the three pillars.
- * Tokens only; the statement's size is built from the display tokens.
+ * What we do: one statement, set like a poster, with the prompt and a launched product at the
+ * end of the lines that name them (pins 22 and 24). The pieces are pair/Pair.module.css.
+ *
+ * Tokens only. The statement's size comes from the grid: one fifteenth of the wrap, which is
+ * about 88px at 1440 (between display-lg and display-xl, the kit's "big statement" role). The
+ * prompt and the product take whatever is left of their lines, so both end on the grid's right
+ * edge at every width with no measured numbers.
  */
 
 .section {
-  --hair: calc(var(--spacing-xxs) / 4);
-
   z-index: 1;
+  display: grid;
+  align-items: center;
+  /* A screen of its own under the header, so the statement is read alone. */
+  min-height: min(calc(100svh - var(--l-header)), calc(var(--spacing-section) * 6));
+  /* The product hangs below the last line; the extra foot keeps the block on the optical centre. */
+  padding-bottom: calc(var(--l-section) + var(--spacing-xxxl));
   background: var(--color-paper);
 }
 
 .inner {
-  display: grid;
-  gap: var(--spacing-xl);
+  container-type: inline-size;
 }
 
 .statement {
-  max-width: calc(var(--l-max) * 10 / 12);
+  margin: 0;
   font-stretch: 125%;
   font-weight: 400;
-  font-size: clamp(calc(var(--text-title-lg) * 1.17), 3.9vw, calc(var(--text-display-md) * 1.17));
-  line-height: 1.16;
-  letter-spacing: var(--text-display-md--letter-spacing);
-  text-wrap: pretty;
-}
-
-.first {
-  display: inline;
-  font: inherit;
-  letter-spacing: inherit;
-  color: var(--color-ink);
-}
-
-.keep {
+  font-size: clamp(var(--text-display-sm), calc(100cqi / 15), var(--text-display-xl));
+  /* Looser than a headline's: the pieces need air between the lines. */
+  line-height: 1.08;
+  letter-spacing: var(--text-display-xl--letter-spacing);
   white-space: nowrap;
-}
-
-/* The rest of the statement reads one step quieter, as in pin 24. */
-.rest {
-  display: inline;
-  color: var(--color-ink-2);
-}
-
-.pillars {
-  display: grid;
-  gap: var(--spacing-xl) var(--l-gap);
-  margin-top: var(--spacing-xxxl);
-}
-
-.pillar {
-  display: grid;
-  align-content: start;
-  gap: var(--spacing-sm);
-  padding-top: var(--spacing-lg);
-  border-top: var(--hair) solid var(--color-ink);
-}
-
-.pillarStages {
-  font-size: var(--text-label);
-  font-weight: var(--text-label--font-weight);
-  line-height: var(--text-label--line-height);
-  color: var(--color-ink-2);
-}
-
-.pillarTitle {
   color: var(--color-ink);
 }
 
-.pillarText {
-  max-width: 30em;
-  color: var(--color-ink-2);
+.row {
+  display: block;
 }
 
-@media (min-width: 768px) {
-  .pillars {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
+.row[data-fill] {
+  display: flex;
+  align-items: baseline;
+  /* A word space. */
+  column-gap: 0.28em;
+}
+
+.rowText {
+  flex: none;
+}
+
+/* What is left of the line. It holds a line box of the statement's own type, so a piece set in
+   it sits on the words' baseline and x-height exactly as it would inline. */
+.fill {
+  display: block;
+  flex: 1;
+  min-width: 0;
+}
+
+.brNarrow {
+  display: none;
+}
+
+/* The statement is 87.5px at 1440, so one of the kit's pixels is 1em / 87.5 here. */
+.fill .prompt {
+  --u: calc(1em / 87.5);
+
+  width: 100%;
+}
+
+/* Below a laptop: more lines, and each piece on a line of its own at the kit's size. */
+@media (max-width: 1023px) {
+  .section {
+    min-height: 0;
+    padding-bottom: var(--l-section);
   }
 
-  /* Unequal spans, so the three do not read as a row of identical cards. */
-  .pillar:nth-child(1) {
-    grid-column: span 5;
+  .statement {
+    font-size: clamp(var(--text-display-sm), calc(100cqi / 7.8), var(--text-display-xl));
+    line-height: 1.04;
   }
 
-  .pillar:nth-child(2) {
-    grid-column: span 4;
+  .row,
+  .row[data-fill],
+  .rowText {
+    display: contents;
   }
 
-  .pillar:nth-child(3) {
-    grid-column: span 3;
+  .brNarrow {
+    display: inline;
+  }
+
+  .fill {
+    margin-block: var(--spacing-md);
+    font-size: var(--text-display-lg);
+  }
+
+  .fill .prompt {
+    --u: calc(1em / 76);
+
+    display: flex;
+    max-width: calc(var(--spacing-section) * 4);
+  }
+
+  .fill .hang {
+    display: block;
+    height: auto;
+    margin-top: var(--spacing-lg);
+  }
+
+  .fill .card {
+    position: relative;
+    top: auto;
+    width: min(100%, calc(var(--spacing-section) * 2.4));
   }
 }

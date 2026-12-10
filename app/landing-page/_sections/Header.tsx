@@ -6,6 +6,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import ds from "../../_ds/ds.module.css";
 import { NAV, PAGES, ROUTES, SIGN_IN_URL, withChannel } from "../_config/site";
 import { cx, goToHash } from "../_lib/dom";
+import { pauseScroll, resumeScroll } from "../_lib/smooth";
 import { PromptLinks } from "../_site/PromptLinks";
 import s from "./Header.module.css";
 
@@ -124,6 +125,7 @@ export function Header() {
     const root = document.documentElement;
     const before = root.style.overflow;
     root.style.overflow = "hidden";
+    pauseScroll();
     sheet.current?.querySelector<HTMLElement>("a, button")?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -146,6 +148,7 @@ export function Header() {
     window.addEventListener("keydown", onKey);
     return () => {
       root.style.overflow = before;
+      resumeScroll();
       window.removeEventListener("keydown", onKey);
     };
   }, [open]);

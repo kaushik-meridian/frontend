@@ -24,9 +24,11 @@ import s from "./DiagramV3.module.css";
  *     lands on an even pitch, so every leader runs level straight into its own row.
  * Hovering or focusing a part or a row lights both and quiets the rest.
  *
- * Motion: once, when the field comes into view. The registration marks draw, the stack
- * opens from closed, the axis and the views draw, then each leader draws to its row and
- * the row arrives. Reduced motion shows the finished sheet.
+ * Motion: one timeline, scrubbed by scroll while the field comes up the screen (its top from
+ * 92% of the screen, over 0.6 of a screen). With onTimeline the caller gets it, paused, and
+ * drives it instead: Hardware plays it in its pinned scene, after the orange flood. The registration marks draw, the
+ * stack opens from closed, the axis and the views draw, then each leader draws to its row and
+ * the row arrives; scrolling back folds it up again. Reduced motion shows the finished sheet.
  */
 
 /* ---------- Geometry (user units: 1:1 with CSS pixels when the drawing is 736 wide, as at 1440) ---------- */
@@ -353,9 +355,11 @@ type Props = {
   action?: ReactNode;
   /** A title block along the bottom (the Hardware sheet has its own, so it leaves this out). */
   block?: [string, string][];
+  /** Hands the assembly timeline (paused) to the caller to drive, instead of scrubbing it here. */
+  onTimeline?: (tl: gsap.core.Timeline) => void;
 };
 
-export function DiagramV3({ className, action, block }: Props) {
+export function DiagramV3({ className, action, block, onTimeline }: Props) {
   const root = useRef<HTMLElement>(null);
   const [active, setActive] = useState<string | null>(null);
 
@@ -368,7 +372,24 @@ export function DiagramV3({ className, action, block }: Props) {
     const layers = all<SVGGElement>("[data-layer]").sort((a, b) => Number(a.dataset.layer) - Number(b.dataset.layer));
     const open = m.dur.scene * 1.8;
 
-    const tl = gsap.timeline({ paused: true, defaults: { ease: m.ease.enter, duration: m.dur.slow } });
+    // Measured on the enclosing section, which never moves (Hardware's sheet settles as it leaves).
+    const anchor = el.closest<HTMLElement>("section") ?? field;
+    const depth = () => layoutTop(field) - layoutTop(anchor);
+    // Scrubbed: the visitor's scroll is the easing, so tweens run linear (the kit's enter curve
+    // would spend each move in the first few wheel turns). scrub: 0.6 softens it, as in InnerWorkings.
+    const tl = gsap.timeline({
+      defaults: { ease: "none", duration: m.dur.slow },
+      paused: !!onTimeline,
+      scrollTrigger: onTimeline
+        ? undefined
+        : {
+            trigger: anchor,
+            start: () => `top+=${depth()} 92%`,
+            end: () => `top+=${depth() + Math.round(window.innerHeight * 0.6)} 92%`,
+            scrub: 0.6,
+            invalidateOnRefresh: true,
+          },
+    });
     // 1. The frame: registration marks draw, zone marks and crosses come up.
     tl.from(all("[data-reg] > *"), { drawSVG: 0, duration: m.dur.scene, stagger: m.stagger / 2 }, 0);
     tl.from(all("[data-zone]"), { autoAlpha: 0, duration: m.dur.base, stagger: m.stagger / 4 }, m.dur.fast);
@@ -391,14 +412,8 @@ export function DiagramV3({ className, action, block }: Props) {
       tl.from(all(`[data-row="${i}"], [data-num="${i}"]`), { autoAlpha: 0, x: m.rise / 3 }, at + m.dur.fast);
     });
     tl.from(all("[data-list-note]"), { autoAlpha: 0 }, at0 + 5 * m.stagger * 1.6);
+    onTimeline?.(tl);
 
-    // Measured on the enclosing section, which never moves (Hardware's sheet settles as it leaves):
-    // the same start as "the field's top at 72% of the screen".
-    const anchor = el.closest<HTMLElement>("section") ?? field;
-    const depth = () => layoutTop(field) - layoutTop(anchor);
-    const before = new Set(ScrollTrigger.getAll());
-    ScrollTrigger.create({ trigger: anchor, start: () => `top+=${depth()} 72%`, once: true, onEnter: () => tl.play() });
-    settleScrollTriggers(ScrollTrigger.getAll().filter((t) => !before.has(t)));
   });
 
   const light = (id: string | null) => () => setActive(id);

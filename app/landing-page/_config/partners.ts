@@ -33,5 +33,3 @@ export const PARTNERS: Partner[] = [
   { name: "ElevenLabs", file: "/logos/elevenlabs.svg", aspect: 694 / 90, scale: 0.68 },
 ];
 
-/** DRAFT wording: neutral until each relationship is confirmed. */
-export const PARTNERS_LABEL = "Backed by and built with";

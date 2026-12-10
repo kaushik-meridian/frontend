@@ -3,17 +3,16 @@
  * row supports the page instead of competing with it; the one under the pointer turns ink.
  *
  * Settle (design/landing/reanimate/transitions.md 4.2): this row is the front edge of the paper
- * sheet that slides over the lagging hero, so it sits above it (z-index), is opaque, and carries
- * a hairline on its top edge as well as the rule under it.
+ * sheet that slides over the lagging hero, so it sits above it (z-index) and is opaque. It has no
+ * rules: the row sits in the paper with nothing boxing it in.
  */
 .section {
   position: relative;
   z-index: 1;
-  padding-block: calc(var(--spacing-xxl) + var(--spacing-xs));
+  /* More air above than below: the next section brings its own top space. */
+  padding-top: calc(var(--spacing-xxxl) + var(--spacing-xxl));
+  padding-bottom: calc(var(--spacing-xxl) + var(--spacing-xs));
   background: var(--color-paper);
-  box-shadow:
-    0 -1px 0 var(--color-rule),
-    inset 0 -1px 0 var(--color-rule);
 }
 
 .inner {
@@ -44,26 +43,19 @@
   mask-image: linear-gradient(to right, transparent 0, var(--color-ink) var(--fade), var(--color-ink) calc(100% - var(--fade)), transparent 100%);
 }
 
+/* The moving strip: two identical tracks, one gap apart. Script slides it by one track + gap. */
+.strip {
+  display: flex;
+  flex: none;
+  gap: var(--gap);
+  will-change: transform;
+}
+
 .track {
   display: flex;
   flex: none;
   align-items: center;
   gap: var(--gap);
-  padding-right: var(--gap);
-  animation: drift var(--duration-drift) linear infinite;
-  will-change: transform;
-}
-
-/* Hover or keyboard focus holds the row still. */
-.viewport:hover .track,
-.viewport:focus-within .track {
-  animation-play-state: paused;
-}
-
-@keyframes drift {
-  to {
-    transform: translate3d(-100%, 0, 0);
-  }
 }
 
 .item {
@@ -118,13 +110,12 @@
     mask-image: none;
   }
 
+  .strip,
   .track {
     flex: 1;
     flex-wrap: wrap;
-    justify-content: flex-start;
+    justify-content: center;
     row-gap: var(--spacing-lg);
-    padding-right: 0;
-    animation: none;
   }
 
   .track + .track,

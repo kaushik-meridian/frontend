@@ -2,100 +2,56 @@
 
 import { useRef } from "react";
 import { cx } from "../_lib/dom";
-import { gsap, SplitText } from "../_lib/motion";
-import { useGsap } from "../_lib/useGsap";
 import l from "../landing.module.css";
-import { DateChip, ProductChip, PromptChip, VerdictChip } from "./bento/Chips";
+import { ProductCard, Prompt, useArrival, usePair, W } from "./pair/Pair";
 import s from "./WhatWeDo.module.css";
 
 /*
- * What we do: a statement you read, not a row of cards (after the client's pin 24).
- * The first sentence is in ink; the rest is set in ink 2 and inks in, word by word, as
- * the page moves. Small pieces of the product sit in the line where they are named
- * (pins 22 and 23): the prompt, a real showcase screen from the feed, the verdicts and
- * the date's weeks.
+ * What we do: the page's one statement, set like a poster (after the client's pins 22 and 24:
+ * very large type with real pieces of the product set among the words, never small, never empty).
  *
- * Copy: Meridian's own lines. The first sentence is PRODUCT.what (app/_brand/content.ts);
- * the second is the positioning line in DESIGN.md (Brand > Purpose and promise); the
- * pillars are DESIGN.md's three pillars. The stage ranges over the pillars are DRAFT.
+ * Three lines broken by hand where the sense breaks: who, from, to. The two things the sentence
+ * names stand at the end of their lines, at real size, and run to the grid's right edge: the
+ * prompt after "sentence", the product's card after "product." (pair/Pair.tsx).
+ *
+ * Nothing is tied to the scroll: the statement arrives once, in reading order (useArrival).
+ *
+ * Copy: PRODUCT.what (app/_brand/content.ts). The words are written out here because each one
+ * is its own piece of the arrival; keep the two in step.
  */
-
-const PILLARS = [
-  { stages: "Stages 1 to 4", title: "Validate ideas", text: "Real and synthetic customers are asked first; every feature gets a verdict." },
-  { stages: "Stages 5 and 6", title: "Launch your MVP", text: "Coding agents build from the validated spec; one-click deploy, a live URL, a changelog per release." },
-  { stages: "Stage 7", title: "Get pilot users", text: "Launch posts drafted and published to LinkedIn and other channels." },
-];
 
 export function WhatWeDo() {
   const root = useRef<HTMLElement>(null);
-
-  useGsap(root, ({ m, reduced, root: el }) => {
-    if (reduced) return;
-    const rest = el.querySelector<HTMLElement>("[data-ink]");
-    if (rest) {
-      const split = SplitText.create(rest, { type: "words", aria: "none", ignore: "[data-chip]" });
-      gsap.fromTo(
-        split.words,
-        { opacity: 0.2 },
-        { opacity: 1, ease: "none", stagger: 0.1, scrollTrigger: { trigger: rest, start: "top 80%", end: "bottom 55%", scrub: true } },
-      );
-    }
-    el.querySelectorAll<HTMLElement>("[data-chip]").forEach((chip) => {
-      gsap.from(chip, {
-        scale: 0.86,
-        autoAlpha: 0,
-        duration: m.dur.slow,
-        ease: m.ease.enter,
-        scrollTrigger: { trigger: chip, start: "top 82%", once: true },
-      });
-    });
-    gsap.from(el.querySelectorAll("[data-pillar]"), {
-      y: m.rise,
-      autoAlpha: 0,
-      duration: m.dur.slow,
-      ease: m.ease.enter,
-      stagger: m.stagger * 1.5,
-      scrollTrigger: { trigger: el.querySelector("[data-pillars]"), start: "top 85%", once: true },
-    });
-  });
+  const pair = usePair(root);
+  useArrival(root, pair.arrived);
 
   return (
     <section ref={root} id="what" className={cx(l.section, s.section)} aria-labelledby="what-title">
       <div className={cx(l.wrap, s.inner)}>
-        <p className={l.kicker}>What Meridian does</p>
-        <div className={s.statement}>
-          {/* Each chip is held to the word before it, so it never starts a line on its own. */}
-          <h2 id="what-title" className={s.first}>
-            Meridian takes a founder from one{" "}
-            <span className={s.keep}>
-              sentence <PromptChip />
+        <h2 id="what-title" className={s.statement} data-statement>
+          <span className={s.row}>
+            <W>Meridian</W> <W>takes</W> <br className={s.brNarrow} />
+            <W>a</W> <W>founder</W>
+          </span>{" "}
+          <span className={s.row} data-fill>
+            <span className={s.rowText}>
+              <W>from</W> <br className={s.brNarrow} />
+              <W>one</W> <W>sentence</W>
             </span>{" "}
-            to a launched{" "}
-            <span className={s.keep}>
-              product <ProductChip />.
+            <span className={s.fill}>
+              <Prompt pair={pair} className={s.prompt} />
             </span>
-          </h2>{" "}
-          <p className={s.rest} data-ink>
-            Before any code it tests demand with real and synthetic customers, gives every feature a{" "}
-            <span className={s.keep}>
-              verdict <VerdictChip />
+          </span>{" "}
+          <span className={s.row} data-fill>
+            <span className={s.rowText}>
+              <W>to</W> <W>a</W> <W>launched</W> <br className={s.brNarrow} />
+              <W>product.</W>
             </span>{" "}
-            and forecasts the day the product will pay for{" "}
-            <span className={s.keep}>
-              itself <DateChip />.
+            <span className={s.fill}>
+              <ProductCard pair={pair} className={s.hang} cardClassName={s.card} />
             </span>
-          </p>
-        </div>
-
-        <ul className={s.pillars} data-pillars>
-          {PILLARS.map((p) => (
-            <li key={p.title} className={s.pillar} data-pillar>
-              <span className={s.pillarStages}>{p.stages}</span>
-              <h3 className={cx(l.sm, s.pillarTitle)}>{p.title}</h3>
-              <p className={s.pillarText}>{p.text}</p>
-            </li>
-          ))}
-        </ul>
+          </span>
+        </h2>
       </div>
     </section>
   );

@@ -8,7 +8,6 @@ import { Header } from "./_sections/Header";
 import { HeroNoon } from "./_sections/HeroNoon";
 import { InnerWorkings } from "./_sections/InnerWorkings";
 import { Marquee } from "./_sections/Marquee";
-import { Media } from "./_sections/Media";
 import { Showcase } from "./_sections/Showcase";
 import { ShowcaseDialog } from "./_sections/ShowcaseDialog";
 import { Testimonials } from "./_sections/Testimonials";
@@ -32,13 +31,15 @@ export default function LandingPage() {
           <main id="main">
             <HeroNoon />
             <Marquee />
-            <WhatWeDo />
+            
+            {/* <WhatWeDo /> */}
             {/* The hero's p.m. half is the page's one indigo field (DESIGN.md, Proportion), so inner workings sits on haze. */}
             <InnerWorkings ground="haze" />
+            <Hardware />
             <Bento />
             <Showcase />
-            <Hardware />
-            <Media />
+            
+            {/* <Media />: its posts now take turns with the quotes in the testimonials carousel. */}
             <Testimonials />
             <Closing />
           </main>

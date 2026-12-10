@@ -275,9 +275,9 @@ span.pic {
     width: 100%;
   }
 
-  /* A phone shows bigger tiles (a 44vw pitch) and bends less (Showcase.tsx); the lead goes under the strip. */
+  /* A phone shows bigger tiles (66vw wide) and bends less (Showcase.tsx); the lead goes under the strip. */
   .stage {
-    aspect-ratio: 1000 / 875;
+    aspect-ratio: 1000 / 740;
   }
 
   .band {

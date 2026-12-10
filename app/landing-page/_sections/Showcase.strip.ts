@@ -8,7 +8,7 @@
  * the right edge. CSS 3D cannot draw that (a perspective also squeezes the pictures sideways),
  * so it is drawn on a 2D canvas:
  *
- *   1. The tiles are painted once into a flat atlas: a 4:5 cover crop of each preview image on a
+ *   1. The tiles are painted once into a flat atlas: a cover crop of each preview image (16:10, or the gif's 4:5 in the fixture) on a
  *      white card with the kit's hairline ring and card shadow, transparent gaps, and the first
  *      tile repeated at the end so a copy never wraps.
  *   2. Each frame copies the atlas into the canvas in vertical slices, each slice stretched
@@ -44,6 +44,9 @@ export const REF18 = {
 export const bend = (u: number, k: number = REF18.bendK) =>
   1 / Math.cos(k * Math.pow(Math.min(1, Math.max(0, u)), REF18.bendP));
 
+/** The section's tiles: product screens are landscape, so they are cut 16:10 (the gif's are 4:5). */
+export const TILE_ASPECT = 16 / 10;
+
 export type StripTile = { key: string; name: string; src?: string | null };
 
 export type StripOptions = {
@@ -55,6 +58,11 @@ export type StripOptions = {
   radius: number;
   /** Draw the kit's card shadow under each tile (not in the measuring fixture). */
   shadow: boolean;
+  /** Tile width over height, with the gap in CSS px. Omitted: the gif's 4:5 tiles and gap. */
+  aspect?: number;
+  gap?: number;
+  /** The hovered tile pops: it grows by `scale` and rises `lift` CSS px, over its neighbours. */
+  pop?: { scale: number; lift: number };
 };
 
 type Geometry = {
@@ -72,6 +80,10 @@ type Geometry = {
   pad: number;
   /** How far the canvas reaches below its box, so the shadow is never cut. */
   below: number;
+  /** How far it reaches above, so a popped tile is never cut. */
+  above: number;
+  popScale: number;
+  popLift: number;
   /** Vertical oversampling of the atlas, so the tall right side stays sharp. */
   vres: number;
 };
@@ -159,8 +171,8 @@ export class StripRenderer {
   private readonly fadeEase: (p: number) => number;
   private lastOffset = 0;
   private sizeKey = "";
-  /** Hover lifts in CSS px, by ring slot (a tile's place on the strip, not its picture). */
-  private readonly lifts = new Map<number, number>();
+  /** Hover pops from 0 to 1, by ring slot (a tile's place on the strip, not its picture). */
+  private readonly pops = new Map<number, number>();
   /** Called when something changed that needs a frame (a picture arrived). */
   onDirty: (() => void) | null = null;
 
@@ -182,6 +194,11 @@ export class StripRenderer {
 
   get geometry() {
     return this.g;
+  }
+
+  /** One picture plus its gap, in CSS px. */
+  get pitch() {
+    return this.g ? this.g.pitch : 0;
   }
 
   /** Distance of one turn (12 pictures) in CSS px. */
@@ -248,38 +265,62 @@ export class StripRenderer {
     if (key === this.sizeKey) return;
     this.sizeKey = key;
     this.palette = readPalette(this.canvas);
-    const pitch = Math.max(REF18.pitch * w, opts.minPitch);
     const smax = bend(1, opts.k);
-    // The band keeps the gif's proportions; it shrinks only if the box is too short for it.
-    let h0 = (pitch * REF18.h0) / REF18.pitch;
+    let tileW: number;
+    let gap: number;
+    let h0: number;
+    if (opts.aspect) {
+      // Wide tiles: the gif's band height, each tile as wide as its aspect makes it.
+      gap = opts.gap ?? REF18.gap * w;
+      tileW = Math.max(REF18.h0 * w * opts.aspect, opts.minPitch - gap);
+      h0 = tileW / opts.aspect;
+    } else {
+      const pitch = Math.max(REF18.pitch * w, opts.minPitch);
+      gap = (pitch * REF18.gap) / REF18.pitch;
+      tileW = pitch - gap;
+      h0 = (pitch * REF18.h0) / REF18.pitch;
+    }
+    // The band keeps its proportions; it shrinks only if the box is too short for it.
     const room = h - 2;
-    if (h0 * smax > room) h0 = room / smax;
-    const p = (pitch * h0) / ((pitch * REF18.h0) / REF18.pitch);
+    if (h0 * smax > room) {
+      const f = room / (h0 * smax);
+      h0 *= f;
+      tileW *= f;
+      if (!opts.aspect) gap *= f;
+    }
     // The kit's card shadow is drawn for cards about 360 px tall; smaller tiles get a smaller one.
     const sh = opts.shadow ? this.palette.shadow : null;
     const k = Math.min(1, h0 / 360);
     const pad = sh ? Math.max(0, (sh.y + sh.spread + sh.blur) * k) : 0;
-    const below = Math.ceil(pad * smax);
+    const popScale = opts.pop?.scale ?? 1;
+    const popLift = opts.pop?.lift ?? 0;
+    const grow = (h0 * smax * (popScale - 1)) / 2;
+    const below = Math.ceil((pad * smax + grow) * popScale);
+    const above = Math.ceil(grow + popLift * smax) + 2;
     this.g = {
       w,
       h,
       dpr,
       horizon: h / 2,
       h0,
-      pitch: p,
-      tileW: p * (1 - REF18.gap / REF18.pitch),
+      pitch: tileW + gap,
+      tileW,
       k: opts.k,
       smax,
       radius: opts.radius,
       pad,
       below,
+      above,
+      popScale,
+      popLift,
       vres: Math.min(1.5, smax),
     };
     if (!sh) this.palette.shadow = null;
     else this.palette.shadow = { ...sh, y: sh.y * k, blur: sh.blur * k, spread: sh.spread * k };
-    this.canvas.style.height = `${h + below}px`;
+    this.canvas.style.top = `${-above}px`;
+    this.canvas.style.height = `${h + above + below}px`;
     this.canvas.width = Math.round(w * dpr);
-    this.canvas.height = Math.round((h + below) * dpr);
+    this.canvas.height = Math.round((h + above + below) * dpr);
     this.slices = this.cut();
     this.buildAtlas();
   }
@@ -399,7 +440,7 @@ export class StripRenderer {
       }
     }
     if (ok && img) {
-      // Cover crop to the tile's 4:5, centred; the image's own pixels, never stretched.
+      // Cover crop to the tile's shape, centred; the image's own pixels, never stretched.
       const ir = img.naturalWidth / img.naturalHeight;
       const tr = w / h;
       let sw = img.naturalWidth;
@@ -407,10 +448,11 @@ export class StripRenderer {
       if (ir > tr) sw = shh * tr;
       else shh = sw / tr;
       const sx = (img.naturalWidth - sw) / 2;
+      const sy = (img.naturalHeight - shh) / 2;
       a.globalAlpha = this.alpha[i] ?? 1;
       a.imageSmoothingEnabled = true;
       a.imageSmoothingQuality = "high";
-      a.drawImage(img, sx, 0, sw, shh, x, 0, w, h);
+      a.drawImage(img, sx, sy, sw, shh, x, 0, w, h);
       a.globalAlpha = 1;
     }
     a.restore();
@@ -424,10 +466,20 @@ export class StripRenderer {
     a.restore();
   }
 
-  /** Lifts the tile in a ring slot by `px` CSS px (0 removes it). The DESIGN.md hover: things that open something lift. */
-  setLift(slot: number, px: number) {
-    if (px <= 0.01) this.lifts.delete(slot);
-    else this.lifts.set(slot, px);
+  /** Pops the tile in a ring slot, from 0 (resting) to 1 (fully popped). */
+  setPop(slot: number, p: number) {
+    if (p <= 0.001) this.pops.delete(slot);
+    else this.pops.set(slot, p);
+  }
+
+  /** A popped tile's scale, its centre on screen and its rise, in CSS px. */
+  private popOf(slot: number, offset: number) {
+    const g = this.g!;
+    const p = this.pops.get(slot) ?? 0;
+    const cx = slot * g.pitch + g.tileW / 2 - offset;
+    const sc = 1 + (g.popScale - 1) * p;
+    const lift = g.popLift * p * bend(cx / g.w, g.k);
+    return { p, sc, cx, lift };
   }
 
   /** Draws the strip with its left edge `offset` CSS px into the ring. */
@@ -441,7 +493,7 @@ export class StripRenderer {
     const n = Math.max(1, this.tiles.length);
     const period = n * g.pitch * d;
     const srcH = this.atlas.height;
-    const horizon = g.horizon * d;
+    const horizon = (g.horizon + g.above) * d;
     const base = mod(offset * d, period);
     const full = (g.h0 + g.pad) * d;
     const gap = g.pitch - g.tileW;
@@ -449,27 +501,45 @@ export class StripRenderer {
     c.clearRect(0, 0, this.canvas.width, this.canvas.height);
     c.imageSmoothingEnabled = true;
     c.imageSmoothingQuality = "medium";
-    const slice = (x: number, w: number, s: number, lift: number) => {
+    // One slice of the atlas, bent by s; scaled by sc about (cx, horizon) and raised by rise (device px).
+    const blit = (x: number, w: number, s: number, sc = 1, cx = 0, rise = 0) => {
       if (w <= 0) return;
       let sx = base + x;
       if (sx >= period) sx -= period;
-      c.drawImage(this.atlas, sx, 0, w, srcH, x, horizon - (s * g.h0 * d) / 2 - lift * s * d, w, s * full);
+      const y = horizon - (s * g.h0 * d) / 2;
+      // A scaled slice's edges are rounded to whole device pixels, so neighbours meet without a seam
+      // and never overlap (the shadow is translucent: an overlap would draw it twice, in stripes).
+      const x0 = sc === 1 ? x : Math.round(cx + (x - cx) * sc);
+      const x1 = sc === 1 ? x + w : Math.round(cx + (x + w - cx) * sc);
+      if (x1 <= x0) return;
+      c.drawImage(this.atlas, sx, 0, w, srcH, x0, horizon + (y - horizon) * sc - rise, x1 - x0, s * full * sc);
     };
+    if (!this.pops.size) {
+      for (const sl of this.slices) blit(sl.x, sl.w, sl.s);
+      return;
+    }
+    // With a tile popped, slices are cut at the gaps' middles (transparent, so no seam) and the
+    // popped tiles are drawn last, over their neighbours.
+    const later = new Map<number, Slice[]>();
     for (const sl of this.slices) {
-      if (!this.lifts.size) {
-        slice(sl.x, sl.w, sl.s, 0);
-        continue;
+      const end = sl.x + sl.w;
+      let x = sl.x;
+      while (x < end) {
+        const slot = Math.floor((x / d + offset + gap / 2) / g.pitch);
+        const next = Math.round(((slot + 1) * g.pitch - gap / 2 - offset) * d);
+        const stop = Math.min(end, Math.max(next, x + 1));
+        if (this.pops.has(slot)) {
+          let list = later.get(slot);
+          if (!list) later.set(slot, (list = []));
+          list.push({ x, w: stop - x, s: sl.s });
+        } else blit(x, stop - x, sl.s);
+        x = stop;
       }
-      // With a tile lifted, a slice that spans a gap is cut at the gap's middle (transparent, so no seam).
-      const s0 = Math.floor((sl.x / d + offset) / g.pitch);
-      const s1 = Math.floor(((sl.x + sl.w) / d + offset - 1e-6) / g.pitch);
-      if (s0 === s1) {
-        slice(sl.x, sl.w, sl.s, this.lifts.get(s0) ?? 0);
-        continue;
-      }
-      const cut = Math.min(sl.x + sl.w, Math.max(sl.x, Math.round((s1 * g.pitch - gap / 2 - offset) * d)));
-      slice(sl.x, cut - sl.x, sl.s, this.lifts.get(s0) ?? 0);
-      slice(cut, sl.x + sl.w - cut, sl.s, this.lifts.get(s1) ?? 0);
+    }
+    const order = [...later.keys()].sort((a, b) => (this.pops.get(a) ?? 0) - (this.pops.get(b) ?? 0));
+    for (const slot of order) {
+      const { sc, cx, lift } = this.popOf(slot, offset);
+      for (const sl of later.get(slot)!) blit(sl.x, sl.w, sl.s, sc, cx * d, lift * d);
     }
   }
 
@@ -488,22 +558,39 @@ export class StripRenderer {
     }
   }
 
+  /** True if a point (CSS px inside the box) is on the band: over a tile or the gap between two. */
+  inBand(x: number, y: number) {
+    const g = this.g;
+    if (!g || x < 0 || x > g.w) return false;
+    return Math.abs(y - g.horizon) <= (bend(x / g.w, g.k) * g.h0) / 2;
+  }
+
   /** The tile under a point (CSS px inside the box), with its rectangle on screen. */
   hit(x: number, y: number, offset = this.lastOffset): StripHit | null {
     const g = this.g;
     if (!g || !this.tiles.length) return null;
     const n = this.tiles.length;
+    const found = (slot: number, sc: number, cx: number, lift: number): StripHit => {
+      const height = bend(cx / g.w, g.k) * g.h0 * sc;
+      const width = g.tileW * sc;
+      const index = mod(slot, n);
+      return { index, slot, tile: this.tiles[index], rect: { left: cx - width / 2, top: g.horizon - height / 2 - lift, width, height } };
+    };
+    // A popped tile is bigger than its place and lies over its neighbours: it is hit first.
+    const popped = [...this.pops.keys()].sort((a, b) => (this.pops.get(b) ?? 0) - (this.pops.get(a) ?? 0));
+    for (const slot of popped) {
+      const { sc, cx, lift } = this.popOf(slot, offset);
+      if (Math.abs(x - cx) > (g.tileW * sc) / 2) continue;
+      const s = bend((cx + (x - cx) / sc) / g.w, g.k);
+      if (Math.abs(y + lift - g.horizon) <= (s * g.h0 * sc) / 2) return found(slot, sc, cx, lift);
+    }
     const X = x + offset;
     const slot = Math.floor(X / g.pitch);
     const local = X - slot * g.pitch;
     if (local > g.tileW) return null;
     const s = bend(x / g.w, g.k);
     if (Math.abs(y - g.horizon) > (s * g.h0) / 2) return null;
-    const left = x - local;
-    const sc = bend((left + g.tileW / 2) / g.w, g.k);
-    const height = sc * g.h0;
-    const index = mod(slot, n);
-    return { index, slot, tile: this.tiles[index], rect: { left, top: g.horizon - height / 2, width: g.tileW, height } };
+    return found(slot, 1, x - local + g.tileW / 2, 0);
   }
 
   destroy() {

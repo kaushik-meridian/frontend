@@ -1,0 +1,281 @@
+/*
+ * The pair's pieces. Tokens only.
+ *
+ * The prompt and the chip are the kit's own sizes (ds.module.css: the prompt bar is 66 tall with
+ * 24 at the left, 8 round a 50 send button, 12 between, and body-lg text), scaled with the line
+ * they sit in. --u is one of the kit's pixels in that line's ems: a host whose type is not
+ * display-lg sets --u to 1em over its own size at 1440.
+ */
+
+/* ---------- A word in its mask ---------- */
+
+/* The mask leaves room for descenders and never touches the layout. */
+.w {
+  display: inline-block;
+  clip-path: inset(-0.3em -0.4em -0.14em -0.4em);
+}
+
+.wi {
+  display: inline-block;
+}
+
+/* ---------- The prompt ---------- */
+
+.prompt {
+  --u: calc(1em / 76);
+
+  display: inline-flex;
+  align-items: center;
+  gap: calc(12 * var(--u));
+  width: calc(336 * var(--u));
+  height: calc(66 * var(--u));
+  padding: 0 calc(8 * var(--u)) 0 calc(24 * var(--u));
+  /* Centred on the x-height, like a word's own middle. */
+  vertical-align: middle;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-prompt);
+  color: var(--color-ink);
+  font-stretch: 100%;
+  letter-spacing: 0;
+  line-height: 1;
+  white-space: nowrap;
+  text-align: left;
+}
+
+/* The sentence is longer than the field, as a real one is: it runs out softly at the right. */
+.field {
+  position: relative;
+  flex: 1;
+  align-self: stretch;
+  min-width: 0;
+  overflow: hidden;
+  font-size: calc(19 * var(--u));
+  /* A mask paints nothing; any opaque colour works. */
+  -webkit-mask-image: linear-gradient(to right, var(--color-ink) calc(100% - 2.4em), transparent);
+  mask-image: linear-gradient(to right, var(--color-ink) calc(100% - 2.4em), transparent);
+}
+
+.said {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  opacity: 0;
+  transition: opacity var(--duration-scene) var(--ease-standard);
+}
+
+.said[data-on] {
+  opacity: 1;
+}
+
+.hint {
+  color: var(--color-ink-2);
+}
+
+.run {
+  white-space: pre;
+}
+
+.caret {
+  display: inline-block;
+  width: calc(var(--spacing-xxs) / 2);
+  height: 1.15em;
+  margin-left: calc(var(--spacing-xxs) / 2);
+  border-radius: var(--radius-pill);
+  background: var(--color-indigo);
+  vertical-align: -0.22em;
+  animation: blink calc(var(--duration-scene) * 1.6) steps(1, end) infinite;
+}
+
+.hint .caret {
+  display: none;
+}
+
+.send {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: calc(50 * var(--u));
+  height: calc(50 * var(--u));
+  border-radius: var(--radius-full);
+  background: var(--color-indigo);
+  color: var(--color-on-indigo);
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+
+/* The kit's disabled send button: an empty prompt cannot send. */
+.send[data-rest] {
+  background: var(--color-neutral-100);
+  color: var(--color-ink-3);
+}
+
+.send svg {
+  width: calc(20 * var(--u));
+  height: calc(20 * var(--u));
+}
+
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+/* ---------- The screens ---------- */
+
+.shot {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--color-mist);
+}
+
+/* A hairline inside the screen, so a white screenshot still has an edge and a dark one sits in. */
+.shot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 9%, transparent);
+  pointer-events: none;
+}
+
+.img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0;
+  opacity: 0;
+  transition: opacity var(--duration-scene) var(--ease-standard);
+}
+
+.img[data-on] {
+  opacity: 1;
+}
+
+/* ---------- The product at the height of the line ---------- */
+
+.chip {
+  --u: calc(1em / 76);
+
+  display: inline-block;
+  width: calc(108 * var(--u));
+  height: calc(66 * var(--u));
+  padding: calc(4 * var(--u));
+  vertical-align: middle;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-prompt);
+}
+
+.chip .shot {
+  height: 100%;
+  aspect-ratio: auto;
+  border-radius: var(--radius-sm);
+}
+
+/* Until the sentence is sent the screen has nothing to show. */
+.chip[data-asleep] .img[data-on] {
+  opacity: 0;
+}
+
+/* ---------- The product as the hero's card ---------- */
+
+/* An anchor on the baseline, as wide as its place in the line and with no height: the card
+   hangs from the capitals' height into the space below without moving a line. */
+.hang {
+  position: relative;
+  display: inline-block;
+  width: 100%;
+  height: 0;
+  vertical-align: baseline;
+}
+
+/* A white card on paper, a screen inset at md, a name and its stage. */
+.card {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -0.69em;
+  top: -1cap;
+  display: block;
+  padding: var(--spacing-xs);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  color: var(--color-ink);
+  font-stretch: 100%;
+  letter-spacing: 0;
+  line-height: 1;
+  white-space: nowrap;
+  text-align: left;
+  /* It is there only once it has a screen to show: no empty state. */
+  opacity: 0;
+  transform: translate3d(0, var(--motion-rise), 0);
+  transition:
+    opacity var(--duration-slow) var(--ease-enter),
+    transform var(--duration-slow) var(--ease-enter);
+}
+
+.card[data-ready] {
+  opacity: 1;
+  transform: none;
+}
+
+.meta {
+  display: grid;
+  justify-items: start;
+  gap: var(--spacing-xs);
+  min-width: 0;
+  padding: var(--spacing-sm) var(--spacing-xxs) var(--spacing-xxs) var(--spacing-sm);
+}
+
+/* The names of every showcase share one line and cross-fade in it. */
+.names {
+  position: relative;
+  width: 100%;
+  height: calc(var(--text-title-md) * var(--text-title-md--line-height));
+}
+
+.name {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  font-stretch: 112%;
+  font-size: var(--text-title-md);
+  font-weight: var(--text-title-md--font-weight);
+  line-height: var(--text-title-md--line-height);
+  letter-spacing: var(--text-title-md--letter-spacing);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  opacity: 0;
+  transition: opacity var(--duration-scene) var(--ease-standard);
+}
+
+.name[data-on] {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .caret {
+    animation: none;
+  }
+
+  .said,
+  .img,
+  .name,
+  .card,
+  .send {
+    transition: none;
+  }
+}

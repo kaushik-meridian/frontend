@@ -149,10 +149,13 @@
 
 .sentence {
   font-stretch: 125%;
-  font-size: var(--text-display-sm);
+  /* The bento may set it larger (--edit-sentence); the default is the kit's display-sm. */
+  font-size: var(--edit-sentence, var(--text-display-sm));
   font-weight: 400;
   line-height: 1.18;
   letter-spacing: var(--text-display-sm--letter-spacing);
+  /* When it wraps, it breaks where the sense breaks: never one word alone on a line. */
+  text-wrap: balance;
 }
 
 .word {

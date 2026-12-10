@@ -4,10 +4,12 @@ import { useEffect, useEffectEvent, useRef, useState, type CSSProperties, type K
 import ds from "../../_ds/ds.module.css";
 import { CLIPS, type Clip } from "../_config/videos";
 import { cx } from "../_lib/dom";
+import { scrollToY } from "../_lib/smooth";
 import { gsap, motion, SplitText, type ScrollTrigger } from "../_lib/motion";
 import { useGsap, useReducedMotion } from "../_lib/useGsap";
 import l from "../landing.module.css";
 import s from "./InnerWorkings.module.css";
+import { Prompt, ScreenChip, useArrival, usePair, W } from "./pair/Pair";
 
 /*
  * Inner workings: the product at work, told through the clips in _config/videos.ts.
@@ -68,9 +70,13 @@ function Theatre({ clips, ground }: Required<Props>) {
   const cards = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const rail = useRef<HTMLOListElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
   const pinned = useRef<ScrollTrigger | null>(null);
 
   const reduced = useReducedMotion();
+  // The idea and the product it became, set into the heading; they are dealt in with its words.
+  const pair = usePair(heading);
+  useArrival(heading, pair.arrived, "top 85%");
   const [index, setIndex] = useState(0);
   /** The chapter fading out underneath, during a crossfade. */
   const [prev, setPrev] = useState<number | null>(null);
@@ -212,34 +218,28 @@ function Theatre({ clips, ground }: Required<Props>) {
   // The headline rises out of its mask; on a desktop the theatre pins and the screen grows.
   useGsap(root, ({ m, reduced: calm, root: el }) => {
     if (calm) return;
-    const title = el.querySelector<HTMLElement>("[data-head-title]");
-    if (title) {
-      const split = SplitText.create(title, { type: "lines", mask: "lines", linesClass: "iw-line", aria: "none" });
-      gsap.from(split.lines, {
-        yPercent: 110,
-        duration: m.dur.scene,
+    // Either set can be empty (the rail is out for now): GSAP warns on a tween with no targets.
+    const rise = el.querySelectorAll("[data-rise]");
+    if (rise.length)
+      gsap.from(rise, {
+        y: m.rise,
+        autoAlpha: 0,
+        duration: m.dur.slow,
         ease: m.ease.enter,
-        stagger: m.stagger * 1.5,
-        scrollTrigger: { trigger: title, start: "top 85%", once: true },
+        stagger: m.stagger,
+        scrollTrigger: { trigger: el, start: "top 85%", once: true },
       });
-    }
-    gsap.from(el.querySelectorAll("[data-rise]"), {
-      y: m.rise,
-      autoAlpha: 0,
-      duration: m.dur.slow,
-      ease: m.ease.enter,
-      stagger: m.stagger,
-      scrollTrigger: { trigger: title ?? el, start: "top 85%", once: true },
-    });
     const railWrap = el.querySelector("[data-rail-wrap]");
-    gsap.from(el.querySelectorAll("[data-rail-in]"), {
-      y: m.rise,
-      autoAlpha: 0,
-      duration: m.dur.slow,
-      ease: m.ease.enter,
-      stagger: m.stagger,
-      scrollTrigger: { trigger: railWrap, start: "top 88%", once: true },
-    });
+    const railIn = el.querySelectorAll("[data-rail-in]");
+    if (railWrap && railIn.length)
+      gsap.from(railIn, {
+        y: m.rise,
+        autoAlpha: 0,
+        duration: m.dur.slow,
+        ease: m.ease.enter,
+        stagger: m.stagger,
+        scrollTrigger: { trigger: railWrap, start: "top 88%", once: true },
+      });
 
     const mm = gsap.matchMedia();
     mm.add("(min-width: 1024px)", () => {
@@ -334,7 +334,7 @@ function Theatre({ clips, ground }: Required<Props>) {
   const reveal = () => {
     const st = pinned.current;
     if (!st || chrome) return;
-    window.scrollTo({ top: Math.round(st.start + (st.end - st.start) * (CHROME_AT + 0.1)), behavior: "auto" });
+    scrollToY(Math.round(st.start + (st.end - st.start) * (CHROME_AT + 0.1)), { immediate: true });
   };
 
   // A chapter picked on the rail with the pointer is brought into view to be watched: the open
@@ -348,7 +348,7 @@ function Theatre({ clips, ground }: Required<Props>) {
     const st = pinned.current;
     const header = parseFloat(getComputedStyle(el).getPropertyValue("--l-header")) || 0;
     const top = st ? st.start + (st.end - st.start) * (CHROME_AT + 0.1) : box.top + window.scrollY - header;
-    window.scrollTo({ top: Math.round(top), behavior: reduced ? "auto" : "smooth" });
+    scrollToY(Math.round(top), { immediate: reduced });
   };
 
   const onScreenKey = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -395,11 +395,13 @@ function Theatre({ clips, ground }: Required<Props>) {
 
       <div className={s.theatre} data-theatre>
         <header className={cx(l.wrap, s.head)} data-head>
-          <p className={cx(l.kicker, s.kicker)} data-rise>
-            How it works
-          </p>
-          <h2 id="how-title" className={cx(l.lg, s.title)} data-head-title>
-            One loop, idea to revenue.
+          
+          {/* The heading carries the two things the loop joins (the client's pin 22; pair/Pair.tsx):
+              the prompt before "idea", a launched product's screen before "revenue". It took over
+              from the separate "What we do" statement on 10 December 2026. Copy: LINES.oneLoop. */}
+          <h2 ref={heading} id="how-title" className={cx(l.lg, s.title, s.loop)} data-statement>
+            <W>One</W> <W>loop,</W> <Prompt pair={pair} className={s.loopPrompt} /> <W>idea</W> <br className={s.loopBreak} />
+            <W>to</W> <ScreenChip pair={pair} className={s.loopChip} /> <W>revenue.</W>
           </h2>
         </header>
 
@@ -524,18 +526,39 @@ function Theatre({ clips, ground }: Required<Props>) {
                 )}
               </div>
 
-              <div className={s.line} aria-hidden>
-                <span className={s.lineFill} />
-              </div>
+              {/* Every stage, inside the theatre: where the clip is in the loop, and one press to any other.
+                  It took over from the rail under the theatre (10 Dec 2026): scrolling down to that rail took
+                  the screen out of view, so the stages and the picture were never seen together. */}
+              <ol ref={rail} className={s.bar} style={{ "--n": n } as CSSProperties} aria-label="The stages, in order" onKeyDown={onRailKey}>
+                {clips.map((c, i) => (
+                  <li key={c.id}>
+                    <button
+                      type="button"
+                      className={s.seg}
+                      data-state={i < index ? "done" : i === index ? "now" : "next"}
+                      aria-current={i === index ? "true" : undefined}
+                      aria-label={c.stage ? `Stage ${c.stage}: ${c.title}` : c.title}
+                      tabIndex={i === index ? 0 : -1}
+                      onClick={() => go(i, "user")}
+                    >
+                      <span className={s.segTrack}>
+                        <span className={s.segFill} />
+                      </span>
+                      <span className={s.segLabel}>
+                        <span className={s.segNum}>{c.stage ? pad(c.stage) : "·"}</span>
+                        <span className={s.segName}>{c.title}</span>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ol>
             </div>
           </div>
         </div>
       </div>
 
-      <div className={cx(l.wrap, s.railWrap)} data-rail-wrap>
-        <p className={cx(l.lead, s.lead)} data-rail-in>
-          Seven stages, one chat. Astra carries your idea through each of them.
-        </p>
+      {/* <div className={cx(l.wrap, s.railWrap)} data-rail-wrap>
+        
         {groups.length > 0 && (
           <div className={s.groups} style={{ "--n": n } as CSSProperties} aria-hidden data-rail-in>
             {groups.map((g) => (
@@ -590,7 +613,7 @@ function Theatre({ clips, ground }: Required<Props>) {
             );
           })}
         </ol>
-      </div>
+      </div> */}
 
       <p className={l.srOnly} aria-live="polite">
         {said}

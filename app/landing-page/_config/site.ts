@@ -53,7 +53,8 @@ export const NAV: NavItem[] = [
   { label: "How it works", href: "#how" },
   { label: "Showcases", href: "#showcases" },
   { label: "Hardware", href: "#hardware" },
-  { label: "Media", href: "#media" },
+  // The media posts now sit in the testimonials carousel.
+  { label: "Media", href: "#testimonials" },
 ];
 
 /** The pages that sit beside the landing (the marketing site's About, Blog, FAQ and Contact). */

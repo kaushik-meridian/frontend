@@ -11,20 +11,21 @@ import { useGsap, useReducedMotion } from "../_lib/useGsap";
 import l from "../landing.module.css";
 import { Reel } from "./Reel";
 import s from "./Showcase.module.css";
-import { REF18, StripRenderer, type StripOptions, type StripTile } from "./Showcase.strip";
+import { REF18, StripRenderer, TILE_ASPECT, type StripOptions, type StripTile } from "./Showcase.strip";
 
 /*
  * Showcases: products built on Meridian, from the live feed (GET /api/public/showcases).
  *
  * The strip is the client's pin 18, rebuilt from the gif's own numbers
- * (design/landing/reanimate/ref18/spec.md): a band of real product screens, short and flat at
- * the left, bending to twice the height at the right edge. Every 4.36 s it turns by twelve
- * pictures in one move, slow to start, fast through the middle, then a long glide to rest with a
- * picture flush on the left edge. The drawing is in Showcase.strip.ts.
+ * (design/landing/reanimate/ref18/spec.md): a band of real product screens, cut wide (16:10),
+ * short and flat at the left, bending to twice the height at the right edge. It flows right to
+ * left at one steady speed, one picture every 4.2 s; the gif's stop-and-go turn is kept only for
+ * the measuring fixture. The drawing is in Showcase.strip.ts.
  *
  * Hovering the strip, opening a project, the pause button, a hidden tab or leaving the screen
- * hold it: the turn eases to a stop instead of freezing. The headline's reel spins with each
- * turn, so the section has one rhythm. Under reduced motion both are still.
+ * hold it: the flow eases to a stop instead of freezing. The tile under the mouse pops out over
+ * its neighbours. The headline's reel spins every two pictures, so the section has one rhythm.
+ * Under reduced motion both are still.
  *
  * The strip is for the eye and the pointer. The list under it holds the same projects for a
  * keyboard and a screen reader; either opens the project's detail view.
@@ -35,13 +36,20 @@ const KNOWN_NAMES = ["SafeGuard Lanyard", "InsightLink Navigator", "PledgeConnec
 /** The API cuts taglines at 140 characters, sometimes mid-word. End on a whole word instead. */
 export const tidyLine = (t = "") => (t.length >= 138 && !/[.!?…]$/.test(t) ? `${t.replace(/[\s,;:]+\S*$/, "")}…` : t);
 
-/** Desktop keeps the gif's bend; a phone bends less so the band stays inside a short screen. */
-const optionsFor = (width: number, radius: number, mode: "section" | "ref18"): StripOptions =>
-  mode === "ref18"
-    ? { minPitch: 0, k: REF18.bendK, radius: 0, shadow: false }
-    : width < 768
-      ? { minPitch: width * 0.44, k: 0.92, radius, shadow: true }
-      : { minPitch: 0, k: REF18.bendK, radius, shadow: true };
+/** How much a hovered tile grows. Its rise is a token (--spacing-md), read in the strip. */
+const POP_SCALE = 1.2;
+
+/** Desktop keeps the gif's bend; a phone shows bigger tiles and bends less so the band stays inside a short screen. */
+const optionsFor = (width: number, el: Element, mode: "section" | "ref18"): StripOptions => {
+  if (mode === "ref18") return { minPitch: 0, k: REF18.bendK, radius: 0, shadow: false };
+  const css = getComputedStyle(el);
+  const px = (name: string) => parseFloat(css.getPropertyValue(name)) || 0;
+  const radius = px("--strip-radius") || 14;
+  const pop = { scale: POP_SCALE, lift: px("--spacing-md") };
+  return width < 768
+    ? { minPitch: width * 0.66, k: 0.92, radius, shadow: true, aspect: TILE_ASPECT, gap: px("--spacing-xs"), pop }
+    : { minPitch: 0, k: REF18.bendK, radius, shadow: true, aspect: TILE_ASPECT, gap: px("--spacing-sm"), pop };
+};
 
 type StripProps = {
   items: Item[];
@@ -106,17 +114,16 @@ export function ShowcaseStrip({ items, status, paused = false, onOpen, onTurn, m
         return; // no 2D canvas: the list below still shows every project
       }
       renderer.current = r;
-      const radius = parseFloat(getComputedStyle(el).getPropertyValue("--strip-radius")) || 14;
       const fit = () => {
         const w = el.clientWidth;
         const h = el.clientHeight;
-        r.resize(w, h, Math.min(window.devicePixelRatio || 1, 2), optionsFor(w, radius, mode));
+        r.resize(w, h, Math.min(window.devicePixelRatio || 1, 2), optionsFor(w, el, mode));
       };
       fit();
       r.setTiles(tiles, reduced || still);
 
+      // The fixture replays the gif's turn: six scene durations (4.2 s, the gif's 4.22), then two instants at rest.
       const turnEase = CustomEase.create("ref18-turn", REF18.ease) as (p: number) => number;
-      // The turn is six scene durations (4.2 s, the gif's 4.22); the rest is two instants (the gif's 0.12 to 0.14 s).
       const TURN = m.dur.scene * 6;
       const REST = m.dur.instant * 2;
       const CYCLE = TURN + REST;
@@ -126,6 +133,13 @@ export function ShowcaseStrip({ items, status, paused = false, onOpen, onTurn, m
         const local = time - k * CYCLE;
         const p = local >= TURN ? 1 : turnEase(local / TURN);
         return { k, x: r.restOffset + (k + p) * r.turnDistance };
+      };
+      // The section flows: one picture every six scene durations, and the reel spins every two pictures.
+      const TILE = m.dur.scene * 6;
+      const CUE = 2;
+      const flow = (time: number) => {
+        const tiles = Math.max(0, time) / TILE;
+        return { k: Math.floor(tiles / CUE) - 1, x: r.restOffset + tiles * r.pitch };
       };
 
       let dirty = true;
@@ -142,35 +156,42 @@ export function ShowcaseStrip({ items, status, paused = false, onOpen, onTurn, m
       });
       ro.observe(el);
 
-      // Hover (DESIGN.md, Micro-interactions): the tile under a mouse lifts 4px and its name follows the pointer.
-      // Under reduced motion only the name appears; nothing travels.
-      const LIFT = parseFloat(getComputedStyle(el).getPropertyValue("--spacing-xxs")) || 0;
-      const lifts = new Map<number, { v: number }>();
+      // Hover: the tile under a mouse pops out over its neighbours (it grows and rises) and its name
+      // follows the pointer. Bigger than DESIGN.md's 4px card lift, at the client's ask: the tiles are small
+      // screens, and the pop is what says they open. Under reduced motion only the name appears; nothing travels.
+      const pops = new Map<number, { v: number }>();
       let hovered: number | null = null;
-      const liftTo = (slot: number, to: number) => {
-        let o = lifts.get(slot);
-        if (!o) lifts.set(slot, (o = { v: 0 }));
+      const popTo = (slot: number, to: number) => {
+        let o = pops.get(slot);
+        if (!o) pops.set(slot, (o = { v: 0 }));
         const obj = o;
         gsap.to(obj, {
           v: to,
-          duration: m.dur.fast,
+          duration: m.dur.base,
           ease: m.ease.standard,
           overwrite: true,
           onUpdate: () => {
-            r.setLift(slot, obj.v);
+            r.setPop(slot, obj.v);
             if (reduced || still) r.redraw();
             else dirty = true;
           },
-          onComplete: () => void (to === 0 && lifts.delete(slot)),
+          onComplete: () => void (to === 0 && pops.delete(slot)),
         });
       };
       track.current = () => {
         const p = pointer.current;
         const hit = p.inside && p.mouse && interactiveRef.current ? r.hit(p.x, p.y, offset.current) : null;
         const slot = hit ? hit.slot : null;
+        // The flow holds only while the pointer is on the band itself (a tile, a popped tile or a gap
+        // between two), not anywhere in the strip's box: the box is mostly air above and below the band.
+        const over = p.inside && (!!hit || r.inBand(p.x, p.y));
+        if (hold.current.hover !== over) {
+          hold.current.hover = over;
+          applyHold.current();
+        }
         if (slot !== hovered) {
-          if (hovered !== null) liftTo(hovered, 0);
-          if (slot !== null && !reduced) liftTo(slot, LIFT);
+          if (hovered !== null) popTo(hovered, 0);
+          if (slot !== null && !reduced) popTo(slot, 1);
           hovered = slot;
         }
         const cursor = hit ? "pointer" : "";
@@ -185,7 +206,7 @@ export function ShowcaseStrip({ items, status, paused = false, onOpen, onTurn, m
         lab.dataset.on = hit ? "true" : "false";
       };
       const unhover = () => {
-        lifts.forEach((o) => gsap.killTweensOf(o));
+        pops.forEach((o) => gsap.killTweensOf(o));
         track.current = () => {};
       };
 
@@ -199,8 +220,8 @@ export function ShowcaseStrip({ items, status, paused = false, onOpen, onTurn, m
         };
       }
 
-      // The strip's own clock, in seconds. It rests a moment before the first turn.
-      let clock = manualStart ? -Infinity : -m.dur.scene * 1.5;
+      // The strip's own clock, in seconds. The fixture rests a moment before its first turn; the section starts flowing at once.
+      let clock = manualStart ? -Infinity : mode === "ref18" ? -m.dur.scene * 1.5 : 0;
       let lastTurn = -1;
       let visible = false;
       const speed = { v: 1 };
@@ -213,6 +234,8 @@ export function ShowcaseStrip({ items, status, paused = false, onOpen, onTurn, m
         // Everything else eases the turn to a stop instead of freezing it.
         gsap.to(speed, { v: want, duration: h.dialog ? 0 : m.dur.slow, ease: m.ease.standard, overwrite: true });
       };
+      // A fresh strip has no pointer on it until the pointer next moves.
+      hold.current.hover = false;
       speed.v = mode === "section" && (hold.current.paused || hold.current.dialog) ? 0 : 1;
 
       const io = new IntersectionObserver(
@@ -231,7 +254,7 @@ export function ShowcaseStrip({ items, status, paused = false, onOpen, onTurn, m
         if (dt > 0 && clock !== -Infinity) clock += dt;
         if (dt <= 0 && !dirty && !r.busy) return;
         dirty = false;
-        const { k, x } = at(clock);
+        const { k, x } = mode === "ref18" ? at(clock) : flow(clock);
         if (k !== lastTurn) {
           lastTurn = k;
           if (k >= 0) turned.current?.(k);
@@ -282,7 +305,7 @@ export function ShowcaseStrip({ items, status, paused = false, onOpen, onTurn, m
     };
   }, [items, manualStart, status]);
 
-  // Holds: the pause button and an open project. Hover is handled on the element.
+  // Holds: the pause button and an open project. Hover is held from the pointer's tracking, over the band only.
   useEffect(() => {
     hold.current.paused = paused;
     hold.current.dialog = !!open;
@@ -306,16 +329,8 @@ export function ShowcaseStrip({ items, status, paused = false, onOpen, onTurn, m
       className={cx(s.stage, mode === "ref18" && s.fixture, className)}
       data-strip
       aria-hidden="true"
-      onPointerEnter={(e) => {
-        hold.current.hover = true;
-        applyHold.current();
-        follow(e, true);
-      }}
-      onPointerLeave={(e) => {
-        hold.current.hover = false;
-        applyHold.current();
-        follow(e, false);
-      }}
+      onPointerEnter={(e) => follow(e, true)}
+      onPointerLeave={(e) => follow(e, false)}
       onPointerMove={(e) => follow(e, true)}
       onClick={(e) => {
         if (!interactive) return;
@@ -403,7 +418,7 @@ export function Showcase() {
     <section id="showcases" className={cx(l.section, s.section)} aria-labelledby="showcases-title">
       <div className={l.wrap}>
         <header className={cx(l.head, s.head)}>
-          <p className={l.kicker}>Showcases</p>
+
           <h2 id="showcases-title" className={cx(l.lg, s.title)}>
             <span className={s.prefix}>Founders built</span>{" "}
             <Reel className={s.reel} entries={names} label={names.join(", ")} cue={hasStrip && feed.status === "ready" ? turn : undefined} paused={paused} />
@@ -447,7 +462,7 @@ export function Showcase() {
 
         {feed.status === "error" && (
           <div className={s.quiet}>
-            <p className={s.lead}>Real products vibed from a single prompt: validated, shipped, and piloting.</p>
+            
             <div className={s.state} role="alert">
               <p>The showcases could not be loaded just now.</p>
               <button type="button" className={cx(ds.btn, ds.secondary)} onClick={retry}>
@@ -464,7 +479,7 @@ export function Showcase() {
           </div>
         )}
 
-        {feed.showcases.length > 0 && (
+        {/* {feed.showcases.length > 0 && (
           <ul className={s.list}>
             {feed.showcases.map((item) => (
               <li key={item.slug}>
@@ -491,7 +506,7 @@ export function Showcase() {
               </li>
             ))}
           </ul>
-        )}
+        )} */}
       </div>
     </section>
   );

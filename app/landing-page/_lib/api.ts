@@ -71,6 +71,20 @@ export type MediaEntry = {
   published_at?: string;
 };
 
+/** A media entry's ISO date as "29 August 2026", or "" when it has none. */
+export const mediaDay = (iso?: string) => {
+  if (!iso) return "";
+  const d = new Date(`${iso}T00:00:00Z`);
+  return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+};
+
+/** A media entry's source as people write it: "Linkedin" → "LinkedIn". */
+export const mediaSource = (x?: string) => {
+  const t = (x ?? "").trim();
+  if (/^linkedin$/i.test(t)) return "LinkedIn";
+  return t ? t[0].toUpperCase() + t.slice(1) : "";
+};
+
 async function getJson<T>(path: string, signal?: AbortSignal): Promise<T> {
   const res = await fetch(path, { credentials: "omit", signal, headers: { Accept: "application/json" } });
   if (!res.ok) throw new Error(`${path} ${res.status}`);
