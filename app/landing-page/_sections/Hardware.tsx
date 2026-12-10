@@ -43,7 +43,23 @@ import s from "./Hardware.module.css";
  */
 const PIN = { text: 0.85, drawing: 0.95, draw: 1.4, rest: 0.25, screens: 2.4 };
 
-export function Hardware() {
+/**
+ * Armature Labs' mark, from their brand files (armatureailabs.com/branding, mark-light-transparent),
+ * drawn in currentColor so it takes the band's ink. Their word is set in our Archivo beside it.
+ */
+function ArmatureMark({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 100 100" aria-hidden>
+      <g fill="currentColor" stroke="currentColor" strokeWidth={9} strokeLinejoin="round">
+        <path d="M69.31 22.62A33.5 33.5 0 0 1 77.38 30.69L74.69 32.09A30.5 30.5 0 0 0 67.91 25.31ZM77.38 69.31A33.5 33.5 0 0 1 69.31 77.38L67.91 74.69A30.5 30.5 0 0 0 74.69 67.91ZM55.7 83.01A33.5 33.5 0 0 1 44.3 83.01L45.2 80.12A30.5 30.5 0 0 0 54.8 80.12ZM30.69 77.38A33.5 33.5 0 0 1 22.62 69.31L25.31 67.91A30.5 30.5 0 0 0 32.09 74.69ZM22.62 30.69A33.5 33.5 0 0 1 30.69 22.62L32.09 25.31A30.5 30.5 0 0 0 25.31 32.09ZM44.3 16.99A33.5 33.5 0 0 1 55.7 16.99L54.8 19.88A30.5 30.5 0 0 0 45.2 19.88ZM83.01 44.3A33.5 33.5 0 0 1 83.01 55.7L80.12 54.8A30.5 30.5 0 0 0 80.12 45.2ZM16.99 55.7A33.5 33.5 0 0 1 16.99 44.3L19.88 45.2A30.5 30.5 0 0 0 19.88 54.8Z" />
+      </g>
+      <circle cx="50" cy="50" r="9.5" fill="currentColor" />
+    </svg>
+  );
+}
+
+/** `poweredBy`: centre "Powered by Armature Labs" on the orange flood (on the landing page and in the lab). */
+export function Hardware({ poweredBy = false }: { poweredBy?: boolean }) {
   const root = useRef<HTMLElement>(null);
   const drawing = useRef<gsap.core.Timeline | null>(null);
   const { feed, openShowcase } = useLanding();
@@ -189,7 +205,17 @@ export function Hardware() {
       className={s.section}
       aria-labelledby="hardware-title"
     >
-      <div className={s.flood} aria-hidden data-flood />
+      <div className={s.flood} aria-hidden data-flood>
+        {poweredBy ? (
+          <div className={s.powered}>
+            <span className={ds.spec}>{HARDWARE.poweredBy}</span>
+            <span className={s.poweredLockup}>
+              <ArmatureMark className={s.poweredMark} />
+              <span className={s.poweredWord}>{HARDWARE.partner}</span>
+            </span>
+          </div>
+        ) : null}
+      </div>
 
       <div
         className={s.sheet}

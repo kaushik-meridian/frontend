@@ -24,11 +24,50 @@ export const getLenis = () => lenis;
 
 const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+type Glide = {
+  immediate?: boolean;
+  /** Seconds; Lenis's own glide when left out. */
+  duration?: number;
+  easing?: (t: number) => number;
+  /** Wheel and touch can't interrupt the glide. */
+  lock?: boolean;
+  onComplete?: () => void;
+};
+
 /** Scrolls the page to a y position: animated, or at once under reduced motion or `immediate`. */
-export function scrollToY(top: number, { immediate = false }: { immediate?: boolean } = {}) {
+export function scrollToY(top: number, { immediate = false, duration, easing, lock = false, onComplete }: Glide = {}) {
   const now = immediate || calm();
-  if (lenis) lenis.scrollTo(top, { immediate: now, force: true });
-  else window.scrollTo({ top, behavior: now ? "auto" : "smooth" });
+  if (lenis) {
+    lenis.scrollTo(top, { immediate: now, force: true, duration, easing, lock, onComplete });
+    if (now) onComplete?.();
+    return;
+  }
+  window.scrollTo({ top, behavior: now ? "auto" : "smooth" });
+  if (onComplete) window.setTimeout(onComplete, now ? 0 : (duration ?? 0.8) * 1000);
+}
+
+/*
+ * One section at a time may take the wheel (a pinned sequence that moves a step per gesture).
+ * The gate gets each wheel's deltaY before Lenis does and returns true when it has used it:
+ * Lenis then leaves that event alone and the page's own scroll is held off too.
+ */
+type WheelGate = (deltaY: number) => boolean;
+let gate: WheelGate | null = null;
+
+/** Takes the wheel; the returned function gives it back. */
+export function takeWheel(g: WheelGate) {
+  gate = g;
+  return () => {
+    if (gate === g) gate = null;
+  };
+}
+
+/** Lenis's virtualScroll option: false means the gate used the event. */
+export function wheelGate({ deltaY, event }: { deltaY: number; event: WheelEvent | TouchEvent }) {
+  if (!gate || event.type !== "wheel" || event.ctrlKey) return true;
+  if (!gate(deltaY)) return true;
+  if (event.cancelable) event.preventDefault();
+  return false;
 }
 
 /** Scrolls an element to the top of the view, honouring its scroll-margin-top (the header). */

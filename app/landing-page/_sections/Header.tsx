@@ -14,7 +14,7 @@ import s from "./Header.module.css";
  * The header: the wordmark, the page's sections, sign in, and the one action, Book a call.
  *
  * At the top it is the kit's top-nav, 92px and transparent over the hero. Once the page moves it
- * condenses to 64px on a plate with a hairline (no glass, no blur: DESIGN.md, Elevation).
+ * condenses to 64px on a plate, with no rule under it (no glass, no blur: DESIGN.md, Elevation).
  * Only transforms, opacity and colour move. Below the laptop width the sections move into a
  * full-screen menu that wipes down, traps focus, closes on Escape and locks the page behind it.
  *
@@ -31,7 +31,7 @@ import s from "./Header.module.css";
  */
 
 /** What lies under the header's bar. "warm" is paper on its way to mist (the bento, 4.6). */
-type Ground = "paper" | "mist" | "warm" | "sheet" | "split" | "dark" | "indigo";
+type Ground = "paper" | "mist" | "warm" | "sheet" | "dawn" | "split" | "dark" | "indigo";
 
 /** The home page's sections, by id, and the ground each one lays under the header (DESIGN.md, Rhythm). */
 const GROUNDS: Record<string, Ground> = {
@@ -48,8 +48,10 @@ const GROUNDS: Record<string, Ground> = {
 
 function groundOf(el: HTMLElement): Ground {
   if (el.id === "top") {
-    // A hero with an indigo side says so itself: H2 sets data-header-tone="split".
+    // A hero with an indigo side says so itself: H2 sets data-header-tone="split", or "light" on a
+    // phone, where the top of its hero is all dawn ("dawn": ink type, no plate over the gradient).
     const tone = el.dataset.headerTone;
+    if (tone === "light") return "dawn";
     return tone === "split" || tone === "dark" ? tone : "paper";
   }
   if (el.id === "how" && el.dataset.ground === "indigo") return "indigo";

@@ -25,7 +25,7 @@ export default function HardwareLab() {
                 <p className={l.lead}>Scroll down: the orange arrives as a field and pulls back into the band, then the drawing assembles.</p>
               </div>
             </section>
-            <Hardware />
+            <Hardware poweredBy />
             <section className={s.tail}>
               <div className={l.wrap}>
                 <p className={l.kicker}>End of the sheet</p>

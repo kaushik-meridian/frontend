@@ -747,8 +747,9 @@
  * not a clip, so the shadow shows), and grows to the edges as the visitor scrolls. --open
  * runs 0 to 1 with it.
  */
+/* No padding under it either: the rail that sat below moved into the theatre, so the screen meets the next section. */
 .section[data-mode="pin"] {
-  padding-top: 0;
+  padding-block: 0;
 }
 
 .section[data-mode="pin"] .theatre {

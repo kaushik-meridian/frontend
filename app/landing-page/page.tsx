@@ -35,7 +35,7 @@ export default function LandingPage() {
             {/* <WhatWeDo /> */}
             {/* The hero's p.m. half is the page's one indigo field (DESIGN.md, Proportion), so inner workings sits on haze. */}
             <InnerWorkings ground="haze" />
-            <Hardware />
+            <Hardware poweredBy />
             <Bento />
             <Showcase />
             

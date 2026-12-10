@@ -55,6 +55,48 @@
   will-change: clip-path;
 }
 
+/*
+ * "Powered by Armature Labs", centred on the field while it holds: black on orange.
+ * High in the field under the band (small screens) or centred in the section (desktop, below).
+ * It goes as the field pulls back (gone by half the pull: on desktop the clip reaches it later).
+ */
+.powered {
+  position: absolute;
+  inset-inline: 0;
+  top: var(--band-h);
+  /* Small screens: the field pulls back while the section is still coming up, so it sits high. */
+  height: 45svh;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--spacing-md);
+  padding-inline: var(--l-margin);
+  /* Black, as in Armature's own files: the kit has no black token, so the CSS keyword stands in. */
+  color: black;
+  opacity: clamp(0, 1 - var(--t) * 2, 1);
+  transform: translate3d(0, calc(var(--t) * -1 * var(--spacing-xl)), 0);
+}
+
+.poweredLockup {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--l-lg) * 0.3);
+}
+
+.poweredMark {
+  flex: none;
+  width: calc(var(--l-lg) * 1.15);
+  height: calc(var(--l-lg) * 1.15);
+}
+
+.poweredWord {
+  font-stretch: 125%;
+  font-size: var(--l-lg);
+  line-height: var(--text-display-lg--line-height);
+  letter-spacing: var(--text-display-lg--letter-spacing);
+  white-space: nowrap;
+}
+
 .sheet {
   position: relative;
   display: grid;
@@ -321,6 +363,12 @@
   /* The band is the left column, full height: the field pulls back from the right onto it. */
   .flood {
     clip-path: inset(0 calc(var(--pull) * (100% - var(--band-w))) 0 0);
+  }
+
+  .powered {
+    inset: 0;
+    height: auto;
+    opacity: clamp(0, 1 - var(--t) * 3, 1);
   }
 
   .sheet {

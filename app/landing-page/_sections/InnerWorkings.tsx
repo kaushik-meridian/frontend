@@ -4,7 +4,7 @@ import { useEffect, useEffectEvent, useRef, useState, type CSSProperties, type K
 import ds from "../../_ds/ds.module.css";
 import { CLIPS, type Clip } from "../_config/videos";
 import { cx } from "../_lib/dom";
-import { scrollToY } from "../_lib/smooth";
+import { getLenis, scrollToY, takeWheel } from "../_lib/smooth";
 import { gsap, motion, SplitText, type ScrollTrigger } from "../_lib/motion";
 import { useGsap, useReducedMotion } from "../_lib/useGsap";
 import l from "../landing.module.css";
@@ -14,16 +14,21 @@ import { Prompt, ScreenChip, useArrival, usePair, W } from "./pair/Pair";
 /*
  * Inner workings: the product at work, told through the clips in _config/videos.ts.
  *
- * A theatre on the page's one indigo field. On a desktop it pins for about one screen of
- * scroll while the screen grows from a card under the headline to full bleed (one transform,
- * so the whole picture shows at every size), then the chapter card and the controls come up.
+ * A theatre on the page's one indigo field. On a desktop it pins while the screen grows from a
+ * card under the headline to full bleed (one transform, so the whole picture shows at every
+ * size), then the chapter card and the controls come up, and it stays pinned for one stretch
+ * of scroll per stage: scrolling on walks through every stage before the page moves on. There
+ * the scroll position is the stage, and one wheel gesture moves exactly one stage, gliding to
+ * the middle of its stretch; a clip that ends plays again, and a stage picked on the bar or
+ * with the keys jumps the scroll to its stretch (at once: the picture is pinned).
  * The clips are screen recordings, so they are never enlarged past their own size: the screen
  * is the kit's deep indigo, and the picture sits in it with its edges feathered.
  * Below 1024px nothing pins: the screen grows from an inset card to the edges as it scrolls
  * in (StringTune progress). An episode rail sits under the theatre.
  *
  * One clip plays at a time, muted and inline, only while the screen can be seen and the tab
- * is open. When it ends the next chapter starts, crossfading on the new clip's first frame.
+ * is open. Where nothing pins, when it ends the next chapter starts, crossfading on the new
+ * clip's first frame.
  * Under reduced motion nothing plays by itself, nothing pins and every change is a cut:
  * the poster shows with a play button. A clip whose file is missing shows a designed slate.
  */
@@ -32,10 +37,19 @@ import { Prompt, ScreenChip, useArrival, usePair, W } from "./pair/Pair";
 const SLATE_MS = 6000;
 /** The longest the screen waits for a new clip's first frame before showing it anyway, in ms. */
 const READY_MS = 1500;
-/** Pin progress after which the chapter card and controls show. */
-const CHROME_AT = 0.78;
+/*
+ * The desktop pin, measured in screens of scroll: the grow, then one stretch per stage.
+ */
+/** Screens of scroll the screen takes to grow to full bleed. */
+const GROW = 0.7;
+/** Screens of scroll each stage holds once the screen is open. */
+const STAGE = 0.6;
+/** Screens into the pin after which the chapter card and controls show. */
+const CHROME_AT = 0.74;
+/** A wheel event this long after the last one starts a new gesture, in ms. */
+const GESTURE_GAP = 140;
 
-type How = "auto" | "user";
+type How = "auto" | "user" | "scroll";
 type Ground = "indigo" | "haze";
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -113,7 +127,7 @@ function Theatre({ clips, ground }: Required<Props>) {
     const target = clips[i];
     // The new layer waits for its first real frame only if it is about to play by itself
     // (the posters are not the first frames, so fading through one would flash).
-    const willPlay = canRun && !isMissing(target) && !reduced && (how === "user" || !held);
+    const willPlay = canRun && !isMissing(target) && !reduced && (how !== "auto" || !held);
     video.current?.pause();
     setPrev(index);
     setIndex(i);
@@ -124,6 +138,21 @@ function Theatre({ clips, ground }: Required<Props>) {
       setHeld(false);
       setSaid(target.stage ? `Stage ${target.stage} of ${n}: ${target.title}` : target.title);
     }
+  };
+
+  /** Where a stage's stretch of the pin sits on the page: its middle. */
+  const bandY = (i: number) => {
+    const st = pinned.current;
+    if (!st) return null;
+    return Math.round(st.start + (st.end - st.start) * ((GROW + (i + 0.5) * STAGE) / (GROW + n * STAGE)));
+  };
+
+  /** A stage the visitor picked. While pinned, the scroll goes to its stretch too, or it would pull back. */
+  const pick = (to: number) => {
+    const i = ((to % n) + n) % n;
+    go(i, "user");
+    const y = bandY(i);
+    if (y !== null) scrollToY(y, { immediate: true });
   };
 
   const toggle = () => {
@@ -176,18 +205,27 @@ function Theatre({ clips, ground }: Required<Props>) {
     return () => cancelAnimationFrame(raf);
   }, [playing, index]);
 
-  // A slate holds for a few seconds, with its own progress, then the next chapter starts.
-  const slateDone = useEffectEvent(() => go(index + 1, "auto"));
+  // A slate holds for a few seconds, with its own progress, then the next chapter starts
+  // (or, while pinned, where the scroll is the stage, it starts over).
+  const slateDone = useEffectEvent(() => {
+    if (pinned.current) root.current?.style.setProperty("--p", "0");
+    else go(index + 1, "auto");
+  });
   useEffect(() => {
     if (!noFile || !autoRun || n < 2) return;
     const el = root.current;
-    const start = performance.now();
+    let start = performance.now();
     let raf = 0;
     const tick = (t: number) => {
       const p = Math.min(1, (t - start) / SLATE_MS);
       el?.style.setProperty("--p", p.toFixed(4));
-      if (p >= 1) slateDone();
-      else raf = requestAnimationFrame(tick);
+      if (p >= 1) {
+        slateDone();
+        if (pinned.current) {
+          start = t;
+          raf = requestAnimationFrame(tick);
+        }
+      } else raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
@@ -214,6 +252,13 @@ function Theatre({ clips, ground }: Required<Props>) {
     if (!list || !item || list.scrollWidth <= list.clientWidth) return;
     list.scrollTo({ left: item.offsetLeft - list.offsetLeft, behavior: reduced ? "auto" : "smooth" });
   }, [index, reduced]);
+
+  // While pinned, the stage follows the scroll (go does nothing when it is already there).
+  // The pin's callback outlives renders, so it reaches the latest go through a ref.
+  const toBand = useRef<(i: number) => void>(() => {});
+  useEffect(() => {
+    toBand.current = (i) => go(i, "scroll");
+  });
 
   // The headline rises out of its mask; on a desktop the theatre pins and the screen grows.
   useGsap(root, ({ m, reduced: calm, root: el }) => {
@@ -270,35 +315,110 @@ function Theatre({ clips, ground }: Required<Props>) {
       };
       show(false);
 
+      // The timeline's durations are screens of scroll, so its progress maps straight onto them.
+      const total = GROW + n * STAGE;
+      const bandOf = (at: number) => Math.min(n - 1, Math.max(0, Math.floor((at - GROW) / STAGE)));
+      /** The stage a glide is heading for: the scroll it passes through doesn't change the stage. */
+      let steering: number | null = null;
+      const sync = (self: ScrollTrigger) => {
+        const at = self.progress * total;
+        show(at > CHROME_AT);
+        if (steering === null) toBand.current(at < GROW ? 0 : bandOf(at));
+      };
+
+      // One wheel gesture, one stage. While the screen is open the wheel moves a whole stage and
+      // glides to the middle of its stretch; the rest of that gesture (a trackpad's inertia
+      // included) is used up, so a fling never skips stages and nothing stops between two.
+      // Past the last stage, or back above the first, the wheel scrolls the page as usual.
+      const glideEase = gsap.parseEase(m.ease.standard);
+      const glideFor = m.dur.scene * 1.2;
+      let gliding = false;
+      let spent = false;
+      let lastAt = 0;
+      let lastDy = 0;
+      let settle = 0;
+      const landed = () => {
+        window.clearTimeout(settle);
+        gliding = false;
+        steering = null;
+      };
+      const glide = (i: number) => {
+        const y = bandY(i);
+        if (y === null) return;
+        gliding = true;
+        spent = true;
+        steering = i;
+        toBand.current(i);
+        scrollToY(y, { duration: glideFor, easing: glideEase, lock: true, onComplete: landed });
+        // In case the glide is cut short and never completes.
+        settle = window.setTimeout(landed, glideFor * 1000 + 200);
+      };
+      /** Where a wheel step from `at` toward `at2` should go: a stage, or null for the page's own scroll. */
+      const stepTo = (at: number, at2: number, down: boolean) => {
+        const edge = 1e-3;
+        if (down) {
+          if (at < GROW - edge) return at2 >= GROW ? 0 : null;
+          if (at >= total - edge) return null;
+          const b = bandOf(at);
+          return b < n - 1 ? b + 1 : null;
+        }
+        if (at >= total - edge) return at2 < total ? n - 1 : null;
+        if (at < GROW - edge) return null;
+        const b = bandOf(at);
+        return b > 0 ? b - 1 : null;
+      };
+      const giveBack = takeWheel((dy) => {
+        const st = pinned.current;
+        if (!st || !dy) return false;
+        const now = performance.now();
+        // A new gesture: a pause in the wheel, or a fresh push stronger than the fading one.
+        const fresh = now - lastAt > GESTURE_GAP || Math.sign(dy) !== Math.sign(lastDy) || Math.abs(dy) > Math.abs(lastDy) * 1.5 + 2;
+        lastAt = now;
+        lastDy = dy;
+        if (gliding || (spent && !fresh)) return true;
+        spent = false;
+        const from = getLenis()?.targetScroll ?? window.scrollY;
+        const span = st.end - st.start;
+        const at = ((from - st.start) / span) * total;
+        const at2 = ((from + dy - st.start) / span) * total;
+        const to = stepTo(at, at2, dy > 0);
+        if (to === null) return false;
+        glide(to);
+        return true;
+      });
+
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: theatre,
           start: "top top",
-          end: () => `+=${Math.round(window.innerHeight * 0.95)}`,
+          end: () => `+=${Math.round(window.innerHeight * total)}`,
           pin: true,
           scrub: 0.6,
           anticipatePin: 1,
           invalidateOnRefresh: true,
-          onUpdate: (self) => show(self.progress > CHROME_AT),
-          onRefresh: (self) => show(self.progress > CHROME_AT),
+          onUpdate: sync,
+          onRefresh: sync,
         },
       });
       // The grow is scrubbed: the visitor's scroll is its easing, so it maps evenly onto the
       // distance (the kit's curves are for timed moves; on a scrub they would spend the whole
-      // grow in the first few wheel turns). scrub: 0.6 softens it. Then a short hold.
+      // grow in the first few wheel turns). scrub: 0.6 softens it. Then the screen holds, one
+      // stretch per stage, while the scroll walks the stages (sync).
       tl.fromTo(
         stage,
         { scale: () => fit().scale, y: () => fit().y, "--r": () => `${radius / fit().scale}px` },
-        { scale: 1, y: 0, "--r": "0px", duration: 0.72, ease: "none" },
+        { scale: 1, y: 0, "--r": "0px", duration: GROW, ease: "none" },
         0,
       )
-        .fromTo(theatre, { "--open": 0 }, { "--open": 1, duration: 0.72, ease: "none" }, 0)
+        .fromTo(theatre, { "--open": 0 }, { "--open": 1, duration: GROW, ease: "none" }, 0)
         // Opacity, not visibility: the headline stays in the accessibility tree.
-        .to(head, { opacity: 0, y: -m.rise * 2, duration: 0.4, ease: m.ease.standard }, 0)
-        .to({}, { duration: 0.28 });
+        .to(head, { opacity: 0, y: -m.rise * 2, duration: GROW * 0.55, ease: m.ease.standard }, 0)
+        .to({}, { duration: n * STAGE }, GROW);
       pinned.current = tl.scrollTrigger ?? null;
 
       return () => {
+        giveBack();
+        window.clearTimeout(settle);
         pinned.current = null;
         el.removeAttribute("data-mode");
         theatre.style.removeProperty("--k");
@@ -306,7 +426,7 @@ function Theatre({ clips, ground }: Required<Props>) {
       };
     });
     return () => mm.revert();
-  });
+  }, [n]);
 
   // Each chapter's title rises word by word out of its mask, and its lines follow.
   useGsap(
@@ -332,9 +452,9 @@ function Theatre({ clips, ground }: Required<Props>) {
 
   // A keyboard visitor who tabs into the controls before the screen has grown is taken to it.
   const reveal = () => {
-    const st = pinned.current;
-    if (!st || chrome) return;
-    scrollToY(Math.round(st.start + (st.end - st.start) * (CHROME_AT + 0.1)), { immediate: true });
+    const y = bandY(index);
+    if (y === null || chrome) return;
+    scrollToY(y, { immediate: true });
   };
 
   // A chapter picked on the rail with the pointer is brought into view to be watched: the open
@@ -345,15 +465,14 @@ function Theatre({ clips, ground }: Required<Props>) {
     const box = el.getBoundingClientRect();
     const seen = Math.max(0, Math.min(box.bottom, window.innerHeight) - Math.max(box.top, 0)) / Math.min(box.height, window.innerHeight);
     if (seen > 0.6) return;
-    const st = pinned.current;
     const header = parseFloat(getComputedStyle(el).getPropertyValue("--l-header")) || 0;
-    const top = st ? st.start + (st.end - st.start) * (CHROME_AT + 0.1) : box.top + window.scrollY - header;
+    const top = bandY(index) ?? box.top + window.scrollY - header;
     scrollToY(Math.round(top), { immediate: reduced });
   };
 
   const onScreenKey = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (e.key === "ArrowRight") go(index + 1, "user");
-    else if (e.key === "ArrowLeft") go(index - 1, "user");
+    if (e.key === "ArrowRight") pick(index + 1);
+    else if (e.key === "ArrowLeft") pick(index - 1);
     else if (e.key === "k" || e.key === "K") toggle();
     else return;
     e.preventDefault();
@@ -368,7 +487,7 @@ function Theatre({ clips, ground }: Required<Props>) {
     else return;
     e.preventDefault();
     const i = ((to % n) + n) % n;
-    go(i, "user");
+    pick(i);
     requestAnimationFrame(() => rail.current?.querySelectorAll<HTMLButtonElement>("button")[i]?.focus());
   };
 
@@ -463,7 +582,17 @@ function Theatre({ clips, ground }: Required<Props>) {
                           : undefined
                       }
                       onPause={current ? () => setPlaying(false) : undefined}
-                      onEnded={current && !c.loop ? () => go(index + 1, "auto") : undefined}
+                      onEnded={
+                        current && !c.loop
+                          ? (e) => {
+                              // While pinned the scroll is the stage, so the clip plays again.
+                              if (pinned.current) {
+                                e.currentTarget.currentTime = 0;
+                                e.currentTarget.play().catch(() => {});
+                              } else go(index + 1, "auto");
+                            }
+                          : undefined
+                      }
                       onLoadedMetadata={(e) => {
                         const d = e.currentTarget.duration;
                         if (Number.isFinite(d)) setLengths((x) => (x[c.id] === d ? x : { ...x, [c.id]: d }));
@@ -510,7 +639,7 @@ function Theatre({ clips, ground }: Required<Props>) {
 
               <div className={s.controls}>
                 {n > 1 && (
-                  <button type="button" className={s.next} onClick={() => go(index + 1, "user")} aria-label={`Next stage: ${next.title}`}>
+                  <button type="button" className={s.next} onClick={() => pick(index + 1)} aria-label={`Next stage: ${next.title}`}>
                     <span>
                       <span className={s.nextWord}>Next:</span> {next.title}
                     </span>
@@ -539,7 +668,7 @@ function Theatre({ clips, ground }: Required<Props>) {
                       aria-current={i === index ? "true" : undefined}
                       aria-label={c.stage ? `Stage ${c.stage}: ${c.title}` : c.title}
                       tabIndex={i === index ? 0 : -1}
-                      onClick={() => go(i, "user")}
+                      onClick={() => pick(i)}
                     >
                       <span className={s.segTrack}>
                         <span className={s.segFill} />

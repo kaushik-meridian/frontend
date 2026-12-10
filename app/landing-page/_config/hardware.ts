@@ -40,6 +40,9 @@ export const HARDWARE = {
     ["Partner", "Armature Labs"],
     ["Sheet", "1 of 1"],
   ] as [string, string][],
+  /** Centred on the orange flood while it holds (Hardware's poweredBy prop). */
+  poweredBy: "Powered by",
+  partner: "Armature Labs",
   /** Shown in the partner cell until the logo is agreed (DESIGN.md, Surfaces > build-sheet). */
   partnerLogo: "Partner’s logo here",
 };

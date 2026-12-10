@@ -9,9 +9,8 @@
 .section {
   position: relative;
   z-index: 1;
-  /* More air above than below: the next section brings its own top space. */
-  padding-top: calc(var(--spacing-xxxl) + var(--spacing-xxl));
-  padding-bottom: calc(var(--spacing-xxl) + var(--spacing-xs));
+  /* Equal air above and below: the next section sits on another ground, so the row centres in its band. */
+  padding-block: calc(var(--spacing-xxxl) + var(--spacing-xxl));
   background: var(--color-paper);
 }
 

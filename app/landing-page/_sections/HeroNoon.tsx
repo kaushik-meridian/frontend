@@ -144,39 +144,6 @@ function swell(radius: number, half: number, neck: number) {
 /** The send button is 64 across (spacing-xxxl) on a line 2 wide; its box is 72 by 104, centred on it. */
 const SWELL = swell(32, 1, 22);
 
-/* ── the hours ────────────────────────────────────────────────── */
-
-/*
- * A hairline ruler along the top edge in ten-minute steps, six hours either side of the
- * line, a longer tick on each hour. No numerals and no mark at noon: the line is noon.
- */
-const STEPS = 78;
-const NOON = STEPS / 2;
-
-function Hours() {
-  const ticks = [];
-  for (let i = 1; i < STEPS; i++) {
-    if (i === NOON) continue;
-    const hour = (i - 3) % 6 === 0;
-    const half = i % 6 === 0;
-    ticks.push(
-      <line
-        key={i}
-        x1={i}
-        x2={i}
-        y1={0}
-        y2={hour ? 10 : half ? 6 : 3.5}
-        className={cx(i < NOON ? s.tickBefore : s.tickAfter, !hour && !half && s.tickMinor)}
-      />,
-    );
-  }
-  return (
-    <svg className={s.hours} viewBox={`0 0 ${STEPS} 10`} preserveAspectRatio="none" aria-hidden>
-      {ticks}
-    </svg>
-  );
-}
-
 /* ── the faces ────────────────────────────────────────────────── */
 
 type Face =
@@ -802,7 +769,6 @@ export function HeroNoon() {
         <div className={cx(s.ground, s.dawn, ds.dawn)} aria-hidden />
         <div className={cx(s.ground, s.noon, ds.noon)} aria-hidden />
         <div className={cx(ds.grain, s.grain)} aria-hidden />
-        <Hours />
 
         {/* The kit's Line: 2px white with its glow, and a second glow that swells as a tile crosses. */}
         <div className={s.lineGlow} aria-hidden />
@@ -891,7 +857,7 @@ export function HeroNoon() {
               )}
             </button>
           </div>
-          <p className={cx(ds.promptNote, s.note)}>No account needed. An idea is all you need.</p>
+          
           <ul className={s.chips} aria-label="Example ideas">
             {EXAMPLE_IDEAS.map((idea) => (
               <li key={idea}>

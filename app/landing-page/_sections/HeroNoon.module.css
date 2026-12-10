@@ -97,37 +97,6 @@
   z-index: 1;
 }
 
-/* ---------- The hours ---------- */
-
-.hours {
-  position: absolute;
-  z-index: 2;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: calc(var(--spacing-xs) + var(--spacing-xxs) / 2);
-  pointer-events: none;
-  animation: fade var(--duration-scene) var(--ease-standard) calc(var(--beat) * 12) backwards;
-}
-
-.hours line {
-  stroke-width: 1px;
-  vector-effect: non-scaling-stroke;
-  shape-rendering: crispEdges;
-}
-
-.tickBefore {
-  stroke: color-mix(in srgb, var(--color-ink) 26%, transparent);
-}
-
-.tickAfter {
-  stroke: color-mix(in srgb, var(--color-on-indigo) 46%, transparent);
-}
-
-.tickMinor {
-  opacity: 0.5;
-}
-
 /* ---------- The line: the kit's Line, 2px white with its glow ---------- */
 
 .lineGlow,
@@ -970,10 +939,6 @@
     grid-column: 1 / -1;
   }
 
-  .tickAfter {
-    stroke: color-mix(in srgb, var(--color-ink) 26%, transparent);
-  }
-
   /* "Build" over "anything.", set left, both in ink on the dawn. */
   .headline {
     display: block;
@@ -1108,7 +1073,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .noon,
-  .hours,
   .lineGlow,
   .line,
   .wordIn,

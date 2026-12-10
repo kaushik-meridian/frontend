@@ -4,7 +4,7 @@ import Lenis from "lenis";
 import "lenis/dist/lenis.css";
 import { useEffect } from "react";
 import { gsap, ScrollTrigger } from "./motion";
-import { setLenis } from "./smooth";
+import { setLenis, wheelGate } from "./smooth";
 
 /*
  * Starts Lenis for the landing pages and stops it when the visitor leaves them.
@@ -15,11 +15,12 @@ import { setLenis } from "./smooth";
  * - Reduced motion: Lenis tracks the wheel 1:1 and programmatic scrolls jump (its default).
  * - Nested scrollers (the showcase card, sideways rails) scroll natively.
  * - Clicking an internal link stops any glide, so the next page starts still.
+ * - A section can take the wheel for a while (takeWheel in smooth.ts): a pinned sequence.
  */
 export function SmoothScroll() {
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
-    const lenis = new Lenis({ allowNestedScroll: true, stopInertiaOnNavigate: true });
+    const lenis = new Lenis({ allowNestedScroll: true, stopInertiaOnNavigate: true, virtualScroll: wheelGate });
     setLenis(lenis);
 
     const tick = (time: number) => lenis.raf(time * 1000);

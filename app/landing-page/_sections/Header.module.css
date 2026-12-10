@@ -1,7 +1,7 @@
 /*
  * The kit's top-nav: 92px at the top of the page (DESIGN.md, Navigation), condensed to 64px on a
  * plate once the page moves. The header box keeps its 92px and overlays the page, so the hero
- * sits under it; only the bar's position, the plate and the hairline change, by transform,
+ * sits under it; only the bar's position and the plate change, by transform,
  * opacity and colour. The box lets clicks through; only its links and buttons take them.
  */
 .header {
@@ -17,9 +17,6 @@
   --h-split: 50%;
   --h-plate: var(--color-paper);
   --h-plate-right: var(--h-plate);
-  --h-rule: var(--color-rule);
-  --h-rule-right: var(--h-rule);
-  --h-on-indigo-rule: color-mix(in srgb, var(--color-on-indigo) 16%, transparent);
   position: sticky;
   top: 0;
   z-index: 50;
@@ -29,7 +26,7 @@
   pointer-events: none;
 }
 
-/* The plate and its hairline, drawn only once the header condenses. */
+/* The plate, drawn only once the header condenses. No rule under it: the plate's colour is the edge. */
 .plate {
   position: absolute;
   inset: 0 0 auto;
@@ -44,23 +41,19 @@
   position: absolute;
   top: 0;
   bottom: 0;
-  transition:
-    background-color var(--duration-base) var(--ease-standard),
-    box-shadow var(--duration-base) var(--ease-standard);
+  transition: background-color var(--duration-base) var(--ease-standard);
 }
 
 .plate::before {
   left: 0;
   width: var(--h-split);
   background-color: var(--h-plate);
-  box-shadow: 0 1px 0 var(--h-rule);
 }
 
 .plate::after {
   left: var(--h-split);
   right: 0;
   background-color: var(--h-plate-right);
-  box-shadow: 0 1px 0 var(--h-rule-right);
 }
 
 .header[data-condensed="true"] .plate {
@@ -78,25 +71,25 @@
   --h-plate: color-mix(in oklab, var(--color-paper), var(--color-mist) calc(var(--h-warm, 0) * 100%));
 }
 
-/* The build sheet's cool drafting grey and its own rule. */
+/* The build sheet's cool drafting grey. */
 .header[data-under="sheet"] {
   --h-plate: var(--color-sheet);
-  --h-rule: var(--color-sheet-rule);
 }
 
 /* H2's hero: dawn and paper before the line, indigo after it. */
 .header[data-under="split"] {
   --h-plate-right: var(--color-indigo);
-  --h-rule-right: var(--h-on-indigo-rule);
 }
 
 .header[data-under="dark"] {
   --h-plate: var(--color-indigo);
-  --h-rule: var(--h-on-indigo-rule);
 }
 
-/* Over a full indigo field the plate steps back: white type on the field itself. */
-.header[data-under="indigo"] .plate {
+/*
+ * Over a full indigo field, and over H2's hero (split, or dawn on a phone), the plate steps back:
+ * the type sits on the ground itself, so the bar never cuts a hard edge across the hero's gradient.
+ */
+.header:is([data-under="indigo"], [data-under="split"], [data-under="dawn"]) .plate {
   opacity: 0;
 }
 

@@ -146,14 +146,14 @@ export function InsideMotion({ className, children }: { className?: string; chil
       open();
       gsap.set(shackle, { y: LIFT });
       const tl = gsap.timeline({ paused: true, repeat: -1 });
-      // Open: wait for the tile to land (slow), then hold a beat (scene).
-      tl.to(shackle, { y: 0, duration: m.dur.slow, ease: m.ease.exit }, m.dur.slow + m.dur.scene);
+      // Open: hold a beat (scene, long enough for the tile to land on the first pass), then drop.
+      tl.to(shackle, { y: 0, duration: m.dur.base, ease: m.ease.exit }, m.dur.scene);
       tl.call(shut);
       tl.to(chip, { scale: 0.92, duration: m.dur.instant, ease: m.ease.standard }, "<");
-      tl.to(chip, { scale: 1, duration: m.dur.base, ease: m.ease.standard });
+      tl.to(chip, { scale: 1, duration: m.dur.fast, ease: m.ease.standard });
       // Locked: hold, then lift open again, ending where the loop starts.
-      tl.call(open, undefined, `+=${m.dur.scene * 2}`);
-      tl.to(shackle, { y: LIFT, duration: m.dur.scene, ease: m.ease.enter }, "<");
+      tl.call(open, undefined, `+=${m.dur.scene}`);
+      tl.to(shackle, { y: LIFT, duration: m.dur.base, ease: m.ease.enter }, "<");
       // Run only while the line is on screen.
       triggers.push(
         ScrollTrigger.create({
